@@ -367,7 +367,7 @@ export const thiercelieux: Skin = {
       // Le vol ne se raconte qu’ici : la carte prise, ou la sienne gardée —
       // le log ne dit ni le talon ni la main (R110).
       voleur: {
-        prise: 'Le Voleur a pris la carte {role}.',
+        prise: 'Le Voleur a pris une autre carte : {role}.',
         garde: 'Le Voleur a gardé sa carte : aucun pouvoir n’a été joué.',
       },
       chienLoup: {

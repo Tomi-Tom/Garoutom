@@ -326,8 +326,8 @@ export const openspace: Skin = {
       protection: 'Le Syndicaliste a plaidé pour {nom}.',
       voyance: 'La Contrôleuse de gestion a inspecté {nom} : {role}.',
       loups: {
-        cible: 'Les managers ont licencié {nom}.',
-        personne: 'Les managers n’ont licencié personne.',
+        cible: 'Les managers ont inscrit {nom} au plan social.',
+        personne: 'Les managers n’ont inscrit personne au plan social.',
       },
       sauvetage: 'Le bon remède a réveillé {nom}.',
       poison: 'Le mauvais remède a emporté {nom}.',
@@ -338,8 +338,8 @@ export const openspace: Skin = {
         personne: 'Le Directeur des ventes a gardé sa relance.',
       },
       vote: {
-        condamne: 'La cafétéria a livré {nom} aux RH.',
-        personne: 'La cafétéria n’a livré personne aux RH.',
+        condamne: 'La cafétéria a convoqué {nom} chez les RH.',
+        personne: 'La cafétéria n’a convoqué personne.',
       },
       resistance: 'Les managers ont foncé sur {nom} : l’Ancien a tenu bon.',
       rancune: 'En livrant {nom}, son Ancien, la cafétéria a perdu ses moyens.',
@@ -366,7 +366,7 @@ export const openspace: Skin = {
       // Le chapardage ne se raconte qu’ici : la carte prise, ou la sienne
       // gardée — le log ne dit ni le tiroir ni la main (R110).
       voleur: {
-        prise: 'Le Piqueur de stylos a pris la carte {role}.',
+        prise: 'Le Piqueur de stylos a pris une autre carte : {role}.',
         garde: 'Le Piqueur de stylos a gardé sa carte : aucun pouvoir n’a été joué.',
       },
       chienLoup: {

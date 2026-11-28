@@ -324,8 +324,8 @@ export const farwest: Skin = {
       protection: 'Le Juge de paix a veillé sur {nom}.',
       voyance: 'La Cartomancienne a tiré les cartes de {nom} : {role}.',
       loups: {
-        cible: 'Les hors-la-loi ont descendu {nom}.',
-        personne: 'Les hors-la-loi n’ont descendu personne.',
+        cible: 'Les hors-la-loi ont mis {nom} en joue.',
+        personne: 'Les hors-la-loi n’ont mis personne en joue.',
       },
       sauvetage: 'Le bon remède a réveillé {nom}.',
       poison: 'Le mauvais remède a emporté {nom}.',
@@ -364,7 +364,7 @@ export const farwest: Skin = {
       // Le chapardage ne se raconte qu’ici : la carte prise, ou la sienne
       // gardée — le log ne dit ni le talon ni la main (R110).
       voleur: {
-        prise: 'Le Filou a pris la carte {role}.',
+        prise: 'Le Filou a pris une autre carte : {role}.',
         garde: 'Le Filou a gardé sa carte : aucun pouvoir n’a été joué.',
       },
       chienLoup: {

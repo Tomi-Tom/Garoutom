@@ -329,8 +329,8 @@ export const giletsjaunes: Skin = {
       protection: 'L’Avocat a plaidé pour {nom}.',
       voyance: 'La Fouilleuse a fouillé {nom} : {role}.',
       loups: {
-        cible: 'Les CRS ont embarqué {nom}.',
-        personne: 'Les CRS n’ont embarqué personne.',
+        cible: 'Les CRS ont désigné {nom}.',
+        personne: 'Les CRS n’ont désigné personne.',
       },
       sauvetage: 'La bonne dose a réveillé {nom}.',
       poison: 'La mauvaise dose a emporté {nom}.',
@@ -341,8 +341,8 @@ export const giletsjaunes: Skin = {
         personne: 'Le Chasseur a gardé sa cartouche.',
       },
       vote: {
-        condamne: 'L’assemblée a livré {nom} au fourgon.',
-        personne: 'L’assemblée n’a livré personne au fourgon.',
+        condamne: 'L’assemblée a condamné {nom} au fourgon.',
+        personne: 'L’assemblée n’a condamné personne.',
       },
       resistance: 'Les CRS ont foncé sur {nom} : l’Ancien a tenu bon.',
       rancune: 'En livrant {nom}, son Ancien, l’assemblée a perdu ses moyens.',
@@ -369,7 +369,7 @@ export const giletsjaunes: Skin = {
       // Le chapardage ne se raconte qu’ici : la carte prise, ou la sienne
       // gardée — le log ne dit ni le talon ni la main (R110).
       voleur: {
-        prise: 'Le Chapardeur a pris la carte {role}.',
+        prise: 'Le Chapardeur a pris une autre carte : {role}.',
         garde: 'Le Chapardeur a gardé sa carte : aucun pouvoir n’a été joué.',
       },
       chienLoup: {

@@ -332,8 +332,8 @@ export const pirates: Skin = {
       protection: 'Le Charpentier a calfaté la couchette de {nom}.',
       voyance: 'La Vigie a sondé {nom} : {role}.',
       loups: {
-        cible: 'Les mutins ont jeté {nom} à la mer.',
-        personne: 'Les mutins n’ont jeté personne à la mer.',
+        cible: 'Les mutins ont désigné {nom} pour la mer.',
+        personne: 'Les mutins n’ont désigné personne pour la mer.',
       },
       sauvetage: 'Le bon remède a repêché {nom}.',
       poison: 'Le mauvais remède a envoyé {nom} par le fond.',
@@ -344,8 +344,8 @@ export const pirates: Skin = {
         personne: 'Le Canonnier a tiré à blanc.',
       },
       vote: {
-        condamne: 'Le conseil a fait marcher {nom} sur la planche.',
-        personne: 'Le conseil n’a fait marcher personne sur la planche.',
+        condamne: 'Le conseil a condamné {nom} à la planche.',
+        personne: 'Le conseil n’a condamné personne.',
       },
       resistance: 'Les mutins ont foncé sur {nom} : l’Ancien a tenu bon.',
       rancune: 'En livrant {nom}, son Ancien, le conseil a perdu ses moyens.',
@@ -372,7 +372,7 @@ export const pirates: Skin = {
       // Le chapardage ne se raconte qu’ici : la carte prise, ou la sienne
       // gardée — le log ne dit ni le talon ni la main (R110).
       voleur: {
-        prise: 'Le Forban a pris la carte {role}.',
+        prise: 'Le Forban a pris une autre carte : {role}.',
         garde: 'Le Forban a gardé sa carte : aucun pouvoir n’a été joué.',
       },
       chienLoup: {

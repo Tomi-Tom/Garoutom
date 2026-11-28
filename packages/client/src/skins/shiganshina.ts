@@ -353,8 +353,8 @@ export const shiganshina: Skin = {
         personne: 'Le Caporal a rendu sa lame au fourreau.',
       },
       vote: {
-        condamne: 'Le district a livré {nom} aux Titans.',
-        personne: 'Le district n’a livré personne aux Titans.',
+        condamne: 'Le district a condamné {nom} à passer les Portes.',
+        personne: 'Le district n’a condamné personne.',
       },
       resistance: 'Un Titan a attaqué {nom} : le Vétéran a tenu bon.',
       rancune: 'En abattant {nom}, son Vétéran, le district a perdu ses pouvoirs.',
@@ -381,7 +381,7 @@ export const shiganshina: Skin = {
       // Esquisse : le vol et ses compagnons, mêmes variables que Thiercelieux
       // — le log ne dit ni le talon ni la main (R110, R111, R112).
       voleur: {
-        prise: 'L’Escamoteur a pris la carte {role}.',
+        prise: 'L’Escamoteur a pris une autre carte : {role}.',
         garde: 'L’Escamoteur a gardé sa carte : aucun pouvoir n’a été joué.',
       },
       chienLoup: {
