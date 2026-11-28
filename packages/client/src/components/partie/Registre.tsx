@@ -12,12 +12,12 @@
  */
 import { useMemo } from 'react';
 
-import { campOf, type GameEvent, type RoleId } from '@garoutom/engine';
+import type { GameEvent, RoleId } from '@garoutom/engine';
 
 import { useNoms, useSkinId, useVoix } from '../../lib/partie.js';
 import { useStore, type EvenementRecu } from '../../lib/store.js';
 import { peauDuSkin, type Skin, type Voix } from '../../skins/registre.js';
-import { Cartouche, type FormeCartouche } from '../caprices/Cartouche.js';
+import { Cartouche, formeDuRole } from '../caprices/Cartouche.js';
 import { Icone } from '../habit/Icone.js';
 import { FeuilleBasse } from './fil/FeuilleBasse.js';
 import { dire, raconter } from './Narrateur.js';
@@ -35,12 +35,6 @@ interface Bloc {
   heure: string;
   titre: string;
   annonces: Annonce[];
-}
-
-/** La forme du cartouche d'un rôle révélé : le village à l'écu, la meute mordue, le Loup Blanc seul. */
-export function formeDuRole(role: RoleId): FormeCartouche {
-  if (role === 'loupBlanc') return 'seul';
-  return campOf(role) === 'loups' ? 'mordu' : 'ecu';
 }
 
 /**

@@ -10,6 +10,11 @@ export function capitale(texte: string): string {
   return texte.charAt(0).toLocaleUpperCase('fr') + texte.slice(1);
 }
 
+/** La première lettre en minuscule : « Nuit 2 » au milieu d'un statut, « Sonder Anna » après « Confirmer : ». */
+export function minuscule(texte: string): string {
+  return texte.charAt(0).toLocaleLowerCase('fr') + texte.slice(1);
+}
+
 /** « de » devant un groupe à article : « du capitaine », « de la Voyante », « des Titans », « de l’Ancien ». */
 export function de(groupe: string): string {
   if (/^le\s/i.test(groupe)) return `du ${groupe.slice(3)}`;

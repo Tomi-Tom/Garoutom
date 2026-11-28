@@ -24,10 +24,7 @@ import { useNoms, useSkinId, useVoix } from '../../../lib/partie.js';
 import { useStore, type EvenementRecu } from '../../../lib/store.js';
 import { peauDuSkin } from '../../../skins/registre.js';
 import { dire } from '../Narrateur.js';
-import { CadrePlanche, DUREE_PLANCHE_MS } from './PlanchePassagere.js';
-
-/** Combien de temps la planche reste posée : celui de toutes les planches passagères. */
-export const DUREE_DEPOUILLEMENT_MS = DUREE_PLANCHE_MS;
+import { CadrePlanche } from './PlanchePassagere.js';
 
 type EvenementVote = Extract<GameEvent, { type: 'vote' }>;
 

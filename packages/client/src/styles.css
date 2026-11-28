@@ -43,19 +43,6 @@
   --color-action-texte: var(--action-texte);
   --color-action-bord: var(--action-bord);
 
-  /* Alias de l'habit d'avant, le temps de la vague 2 : les écrans écrivent
-     encore `bg-nuit`, `text-papier`, `text-lanterne`… Ils pointent vers les
-     sémantiques de Caprices (voir aussi les variables nues plus bas). */
-  --color-nuit: var(--fond);
-  --color-nuit-creux: var(--creux);
-  --color-nuit-relief: var(--surface);
-  --color-papier: var(--encre);
-  --color-papier-doux: var(--encre-2);
-  --color-lune: var(--encre-narrateur);
-  --color-lanterne: var(--encre);
-  --color-sang: var(--camp-meute);
-  --color-sang-creux: var(--camp-meute);
-
   --font-identite: 'IM Fell French Canon', Georgia, serif;
   --font-identite-sc: 'IM Fell French Canon SC', 'IM Fell French Canon', Georgia, serif;
   --font-corps: 'Source Serif 4 Variable', 'Source Serif 4', Georgia, serif;
@@ -328,21 +315,6 @@
   --arcade-trait: var(--filet-doux);
   --arcade-accent: var(--action-fond);
   --arcade-fond-sur-accent: var(--action-texte);
-
-  /* Alias de l'habit d'avant (vague 2) : les écrans écrivent encore
-     `var(--papier)`, `var(--lune)`, `var(--sang)`… dans leurs styles. La
-     lanterne n'existe plus : le village est l'encre. À retirer quand plus
-     personne ne les lit. */
-  --nuit: var(--fond);
-  --nuit-creux: var(--creux);
-  --nuit-relief: var(--surface);
-  --papier: var(--encre);
-  --papier-doux: var(--encre-2);
-  --lune: var(--encre-narrateur);
-  --lanterne: var(--encre);
-  --sang: var(--camp-meute);
-  --sang-creux: var(--camp-meute);
-  --serment: var(--camp-serment);
 }
 
 @media (width < 22.5rem) {

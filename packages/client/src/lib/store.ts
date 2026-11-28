@@ -270,13 +270,6 @@ export const useStore = create<StoreState>((set) => ({
 /* Sélecteurs                                                          */
 /* ------------------------------------------------------------------ */
 
-/** Le joueur local, tel que la table le décrit — `undefined` hors table. */
-export function selectMe(state: { room: RoomView | null; playerId: string | null }) {
-  if (state.room === null || state.playerId === null) return undefined;
-  const id = state.playerId;
-  return state.room.players.find((player) => player.id === id);
-}
-
 /** L'heure du serveur vue du navigateur, pour lire les échéances du contrat. */
 export function heureServeur(state: { decalageHorloge: number | null }): number {
   return Date.now() + (state.decalageHorloge ?? 0);

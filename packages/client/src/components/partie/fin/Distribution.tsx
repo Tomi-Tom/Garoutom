@@ -12,6 +12,7 @@
 
 import type { DeathCause, GameView } from '@garoutom/engine';
 
+import { minuscule } from '../../../lib/francais.js';
 import { useNoms, useSkinId } from '../../../lib/partie.js';
 import { peauDuSkin, resoudre } from '../../../skins/registre.js';
 import { CarteRole } from '../../habit/CarteRole.js';
@@ -27,11 +28,6 @@ const SORTS: Record<DeathCause, string> = {
   chagrin: 'mort·e de chagrin',
   abandon: 'parti·e',
 };
-
-/** « Nuit 2 » → « nuit 2 » : l'heure se lit en minuscule au milieu d'un statut. */
-function minuscule(texte: string): string {
-  return texte.charAt(0).toLocaleLowerCase('fr') + texte.slice(1);
-}
 
 /** Pour chaque mort, sa cause et son heure — lue dans le découpage du récit. */
 function sortsDuLog(game: GameView, recit: { nuit: string; jour: string }): Map<number, string> {

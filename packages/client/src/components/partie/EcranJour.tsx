@@ -32,23 +32,16 @@ import { useGame, useVoix } from '../../lib/partie.js';
 import { regleDuChoix, useActionDuJour, marqueDuJour, votantsDuJour } from './Action.js';
 import { Fil } from './Fil.js';
 import { FORME_CANAL } from './fil/logique.js';
-import { Place, useMedia } from './Place.js';
+import { useEstLarge } from '../useEstLarge.js';
+import { Place } from './Place.js';
 import { useZonesCommunes } from './zones.js';
 
 export { compteDesVotes, marqueDuJour, votantsDuJour } from './Action.js';
 
-/** Le seuil du desktop (§ 7.1). */
-const GRAND_ECRAN = '(min-width: 1024px)';
-
-/** Vrai au-delà de 1024 px, suivi en direct quand la fenêtre change de taille. */
-export function useGrandEcran(): boolean {
-  return useMedia(GRAND_ECRAN);
-}
-
 export function EcranJour() {
   const game = useGame();
   const voix = useVoix();
-  const grand = useGrandEcran();
+  const grand = useEstLarge();
   const [choix, setChoix] = useState<number | null>(null);
   // Le Bouc émissaire désigne plusieurs votants : une sélection, pas un choix.
   const [selection, setSelection] = useState<number[]>([]);

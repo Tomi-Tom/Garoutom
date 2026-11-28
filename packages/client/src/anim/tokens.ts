@@ -3,8 +3,7 @@
  *
  * Rien ne glisse, rien ne rebondit : tout s'imprime. Le mouvement procède
  * par crans (`steps()`), comme la morsure d'un acide ou le passage d'une
- * presse. Les trois ressorts d'avant sont retirés ; leurs noms survivent, le
- * temps de la vague 2, comme alias vers les crans (en bas de ce fichier).
+ * presse : aucun ressort.
  *
  * Les valeurs vivent ici pour le code (motion, minuteries) et dans
  * `styles.css` (`--m-*`) pour le CSS ; un test les compare.
@@ -74,16 +73,3 @@ export const DUREES_CSS = {
   '--m-bruni-mort': `${String(BRUNI_MORT.cranMs * BRUNI_MORT.crans)}ms`,
   '--m-choix': `${String(CHOIX.duree)}ms`,
 } as const;
-
-/* -- Alias de transition (vague 2) --------------------------------------
-   Les écrans d'avant importent encore les trois ressorts. Ils pointent
-   désormais vers l'impression de Caprices : plus de rebond nulle part, et
-   les écrans de la vague 2 les remplaceront par les noms ci-dessus. À retirer
-   quand plus personne ne les importe. */
-
-/** @deprecated Caprices : `IMPRESSION`, ou `TIRAGE_FEUILLE` pour une feuille basse. */
-export const RESSORT_PANNEAU = IMPRESSION;
-/** @deprecated Caprices : `IMPRESSION`. */
-export const RESSORT_CARTE = IMPRESSION;
-/** @deprecated Caprices : `IMPRESSION` (l'interrupteur devient une case gravée, § 5.17). */
-export const RESSORT_JETON = IMPRESSION;

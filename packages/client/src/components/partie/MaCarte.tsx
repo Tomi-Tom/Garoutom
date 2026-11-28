@@ -35,7 +35,7 @@ import { motion } from 'motion/react';
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 
-import { campOf, type GameView, type RoleId } from '@garoutom/engine';
+import type { GameView, RoleId } from '@garoutom/engine';
 
 import { APPUI_ARMEMENT_MS, APPUI_CRANS, LECTURE_MAX_MS } from '../../anim/tokens.js';
 import { guillemets } from '../../lib/francais.js';
@@ -43,7 +43,7 @@ import { useGame, useNoms, useSkinId, useVoix } from '../../lib/partie.js';
 import { useReglages } from '../../lib/reglages.js';
 import { peauDuSkin, resoudre, type Voix } from '../../skins/registre.js';
 import { AppuiLong } from '../caprices/AppuiLong.js';
-import { Cartouche, type FormeCartouche } from '../caprices/Cartouche.js';
+import { Cartouche, formeDuRole } from '../caprices/Cartouche.js';
 import { tirageDe, type Tirage } from '../caprices/useTirage.js';
 import { CarteRole } from '../habit/CarteRole.js';
 import { Glyphe } from '../habit/glyphes.js';
@@ -217,12 +217,6 @@ export function Perimetre({ etat, format, tirage }: { etat: EtatLecture; format:
 /* ------------------------------------------------------------------ */
 /* Le savoir privé, imprimé sur les jetons                             */
 /* ------------------------------------------------------------------ */
-
-/** La forme du cartouche d'un rôle : le village à l'écu, la meute mordue, le Loup Blanc seul. */
-export function formeDuRole(role: RoleId): FormeCartouche {
-  if (role === 'loupBlanc') return 'seul';
-  return campOf(role) === 'loups' ? 'mordu' : 'ecu';
-}
 
 /** Les sièges liés par le serment, tels que ce siège les connaît. */
 function liesDe(game: GameView): Set<number> {

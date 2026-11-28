@@ -19,7 +19,7 @@ export function Decor({ moment, className }: { moment: Moment; className?: strin
       aria-hidden="true"
       data-decor={moment}
       className={`pointer-events-none absolute inset-0 -z-10 overflow-hidden ${className ?? ''}`}
-      style={{ background: 'var(--fond, var(--nuit))' }}
+      style={{ background: 'var(--fond)' }}
     >
       {/* Les vergeures (motif `verge` de textures.svg) : visibles sur papier, fondues dans le cuivre. */}
       <svg width="100%" height="100%" style={{ position: 'absolute', inset: 0 }}>

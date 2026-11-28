@@ -14,7 +14,7 @@ import type { RoleId } from '@garoutom/engine';
 import { useEffect, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 
-import { guillemets } from '../../../lib/francais.js';
+import { guillemets, minuscule } from '../../../lib/francais.js';
 import { useSkinId, useVoix } from '../../../lib/partie.js';
 import { useStore } from '../../../lib/store.js';
 import { peauDuSkin, type Skin } from '../../../skins/registre.js';
@@ -86,29 +86,6 @@ export function LigneResume({ children, outil }: { children?: ReactNode; outil?:
 /** La table de textes entière du skin réglé — les prompts n'ont pas de méthode dans `Voix`. */
 export function usePeau(): Skin {
   return peauDuSkin(useSkinId());
-}
-
-const GRAND_ECRAN = '(min-width: 64rem)';
-
-/** Le grand écran (≥ 64 rem) : la colonne droite y est toujours ouverte (SPEC § 7.1). */
-export function useGrandEcran(): boolean {
-  const [grand, setGrand] = useState(
-    () => typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia(GRAND_ECRAN).matches,
-  );
-  useEffect(() => {
-    if (typeof window.matchMedia !== 'function') return;
-    const liste = window.matchMedia(GRAND_ECRAN);
-    const suivre = () => setGrand(liste.matches);
-    suivre();
-    liste.addEventListener('change', suivre);
-    return () => liste.removeEventListener('change', suivre);
-  }, []);
-  return grand;
-}
-
-/** La première lettre en minuscule — « Sonder Anna » devient « Confirmer : sonder Anna ». */
-function minuscule(texte: string): string {
-  return texte.charAt(0).toLocaleLowerCase('fr') + texte.slice(1);
 }
 
 /**

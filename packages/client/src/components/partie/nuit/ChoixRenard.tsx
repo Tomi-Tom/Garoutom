@@ -70,7 +70,7 @@ export function ChoixRenard() {
   // Le trio en mots, pour les lecteurs d'écran : les pastilles de la place
   // sont de la géométrie muette.
   const trioEnMots = (centre: number): ReactNode => {
-    const { gauche, droite } = voisinsDu(centre, total);
+    const { gauche } = voisinsDu(centre, total);
     return (
       <section aria-label="Le trio" className="sr-only">
         <ul aria-live="polite">

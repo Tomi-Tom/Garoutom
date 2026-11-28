@@ -306,7 +306,6 @@ export function Salon({ room }: { room: RoomView }) {
   const panneauRegles = (
     <PanneauRegles
       options={room.options}
-      nombre={nombre}
       editable={hote}
       voix={voix}
       avecUnivers={!(large || !hote)}
@@ -1463,14 +1462,12 @@ function SeuilConseille({
 
 function PanneauRegles({
   options,
-  nombre,
   editable,
   voix,
   avecUnivers,
   recap,
 }: {
   options: GameOptions;
-  nombre: number;
   editable: boolean;
   voix: Voix;
   avecUnivers: boolean;

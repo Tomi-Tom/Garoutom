@@ -147,7 +147,7 @@ function simulerGrandEcran(): () => void {
   const avant = window.matchMedia;
   window.matchMedia = (query: string) =>
     ({
-      matches: /min-width:\s*1024px/.test(query),
+      matches: /min-width:\s*(1024px|64rem)/.test(query),
       media: query,
       onchange: null,
       addEventListener: () => {},

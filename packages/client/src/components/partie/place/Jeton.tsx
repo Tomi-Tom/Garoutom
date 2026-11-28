@@ -27,9 +27,9 @@
 
 import { useId, type CSSProperties, type ReactNode } from 'react';
 
-import { campOf, type PlayerView, type RoleId } from '@garoutom/engine';
+import type { PlayerView, RoleId } from '@garoutom/engine';
 
-import { Cartouche, type FormeCartouche } from '../../caprices/Cartouche.js';
+import { Cartouche, formeDuRole } from '../../caprices/Cartouche.js';
 import { CouvreChef } from '../../habit/CouvreChef.js';
 import { Glyphe, type NomGlyphe } from '../../habit/glyphes.js';
 
@@ -82,12 +82,6 @@ export interface JetonProps {
   nomCouvreChef: string;
   /** En cercle : le centre de la cellule et sa largeur. */
   position?: { left: number; top: number; width: number };
-}
-
-/** La forme du cartouche d'un rôle : écu du village, mordu de la meute, « Seul » du Loup Blanc. */
-export function formeDuRoleJeton(role: RoleId): FormeCartouche {
-  if (role === 'loupBlanc') return 'seul';
-  return campOf(role) === 'loups' ? 'mordu' : 'ecu';
 }
 
 /** Un signe posé à son emplacement, centré sur (dx, dy) depuis le centre du médaillon. */
@@ -395,7 +389,7 @@ export function Jeton(props: JetonProps) {
       )}
       {roleSousNom !== null ? (
         <span aria-hidden="true" className="flex justify-center">
-          <Cartouche forme={formeDuRoleJeton(roleSousNom)} taille={20}>
+          <Cartouche forme={formeDuRole(roleSousNom)} taille={20}>
             {mesures.roleEntier && !gracie ? nomRole(roleSousNom) : motCamp(roleSousNom)}
           </Cartouche>
         </span>

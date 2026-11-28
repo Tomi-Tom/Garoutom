@@ -103,11 +103,6 @@ export function usePause(): boolean {
   return useStore((state) => state.room?.paused === true);
 }
 
-/** Les sièges vivants, dans l'ordre de la table. */
-export function siegesVivants(game: GameView): number[] {
-  return game.players.filter((player) => player.alive).map((player) => player.seat);
-}
-
 /** Formate des secondes en `m:ss`. */
 export function formatDuree(secondes: number): string {
   const s = Math.max(0, Math.floor(secondes));

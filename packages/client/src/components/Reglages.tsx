@@ -55,7 +55,7 @@ function PanneauReglages({ onFermer }: { onFermer: () => void }) {
 
   return (
     <Panneau titre="Réglages" onFermer={onFermer} testid="panneau-reglages">
-      <p className="mb-4 text-xs" style={{ color: 'var(--papier-doux)' }}>
+      <p className="mb-4 text-xs" style={{ color: 'var(--encre-2)' }}>
         Ces préférences restent sur cet appareil : la table ne les voit pas.
       </p>
       <div className="flex flex-col gap-3">
@@ -67,7 +67,7 @@ function PanneauReglages({ onFermer }: { onFermer: () => void }) {
         >
           <label htmlFor="reglage-volume" className="flex items-baseline justify-between text-sm font-bold">
             Volume
-            <span className="font-mono text-xs font-normal" style={{ color: 'var(--papier-doux)' }}>
+            <span className="font-mono text-xs font-normal" style={{ color: 'var(--encre-2)' }}>
               {son.coupe ? 'coupé' : `${String(pourcent)} %`}
             </span>
           </label>
@@ -80,9 +80,9 @@ function PanneauReglages({ onFermer }: { onFermer: () => void }) {
             value={pourcent}
             onChange={(evenement) => son.regler(Number(evenement.target.value) / 100)}
             aria-valuetext={son.coupe ? 'coupé' : `${String(pourcent)} pour cent`}
-            className="h-11 w-full accent-[var(--lanterne)]"
+            className="h-11 w-full accent-[var(--encre)]"
           />
-          <span className="text-xs" style={{ color: 'var(--papier-doux)' }}>
+          <span className="text-xs" style={{ color: 'var(--encre-2)' }}>
             À zéro, le son est coupé : hurlements, glas et bruitages se taisent.
           </span>
         </div>

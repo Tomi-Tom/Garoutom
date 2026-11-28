@@ -18,11 +18,18 @@
  * se cale sur la largeur mesurée du mot (estimée au premier rendu).
  */
 
+import { campOf, type RoleId } from '@garoutom/engine';
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 
 import { contourCartouche, largeurTexte } from './traces.js';
 
 export type FormeCartouche = 'ecu' | 'mordu' | 'lacs' | 'bruni' | 'neutre' | 'seul';
+
+/** La forme du cartouche d'un rôle : le village à l'écu, la meute mordue, le Loup Blanc seul. */
+export function formeDuRole(role: RoleId): FormeCartouche {
+  if (role === 'loupBlanc') return 'seul';
+  return campOf(role) === 'loups' ? 'mordu' : 'ecu';
+}
 
 /** Le texte brut d'un enfant, pour estimer la largeur avant toute mesure. */
 function texteDe(noeud: ReactNode): string {

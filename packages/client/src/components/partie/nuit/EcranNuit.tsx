@@ -28,11 +28,11 @@ import { createContext, useContext, useState, type ReactNode } from 'react';
 
 import { useGame, useVoix } from '../../../lib/partie.js';
 import { BarrePouce, Gabarit, Pli, type FilOuvert, type FormeCartouche } from '../../caprices/index.js';
+import { useEstLarge } from '../../useEstLarge.js';
 import type { NomIcone } from '../../habit/Icone.js';
 import { Fil } from '../Fil.js';
 import { Place, type PlaceProps } from '../Place.js';
 import { useZonesCommunes } from '../zones.js';
-import { useGrandEcran } from './commun.js';
 import { appuiMaCarte } from './sousLePouce.js';
 
 /** Ce que l'écran de nuit dit à sa place : le fil ouvert, le grand écran. */
@@ -105,7 +105,7 @@ export function EcranNuit({
 }) {
   const game = useGame();
   const zones = useZonesCommunes();
-  const grand = useGrandEcran();
+  const grand = useEstLarge();
   const pli = usePliDeNuit(meute);
   const [fil, setFil] = useState<FilOuvert>('ferme');
   const [nonLus, setNonLus] = useState(0);

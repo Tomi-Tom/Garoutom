@@ -35,7 +35,7 @@ import type { GameView, RoomView } from '@garoutom/engine';
 
 import { Gabarit } from '../components/caprices/index.js';
 import { LegendeDuGraveur } from '../components/partie/Action.js';
-import { EcranJour, useGrandEcran } from '../components/partie/EcranJour.js';
+import { EcranJour } from '../components/partie/EcranJour.js';
 import { Fin } from '../components/partie/Fin.js';
 import { Nuit } from '../components/partie/Nuit.js';
 import { Place } from '../components/partie/Place.js';
@@ -46,6 +46,7 @@ import { estSceneTV, SceneTV } from '../components/partie/place/SceneTV.js';
 import { Revelation } from '../components/partie/Revelation.js';
 import { ChoixVoleur } from '../components/partie/nuit/ChoixVoleur.js';
 import { useZonesCommunes } from '../components/partie/zones.js';
+import { useEstLarge } from '../components/useEstLarge.js';
 import { ARCADE_ID } from '../lib/identity.js';
 import { useGame, useVoix } from '../lib/partie.js';
 import { useSonsPartie } from '../lib/useSonsPartie.js';
@@ -133,7 +134,7 @@ function Ecran({ game }: { game: GameView }) {
 function RevelationDuSpectateur() {
   const zones = useZonesCommunes();
   const voix = useVoix();
-  const grand = useGrandEcran();
+  const grand = useEstLarge();
   return (
     <Gabarit
       {...zones}

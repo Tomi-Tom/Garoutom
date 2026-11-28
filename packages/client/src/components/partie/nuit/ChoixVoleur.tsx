@@ -38,7 +38,6 @@ export function ChoixVoleur() {
   // Le talon n'appartient qu'au Voleur (R110) : tous les autres — vivants,
   // morts, spectateur — dorment comme n'importe quelle nuit.
   if (game.you === null || !game.you.alive || game.prompt?.kind !== 'voler') return <VillageDort />;
-  const moi = game.you;
   const prompt = game.prompt;
   // D46 : la vue tait sa propre carte pendant sa phase — le titre ne peut
   // venir que du geste qu'on lui demande. Seul le Voleur reçoit « voler » :

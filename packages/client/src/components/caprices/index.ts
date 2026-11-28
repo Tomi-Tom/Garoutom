@@ -6,7 +6,7 @@
 export { AppuiLong } from './AppuiLong.js';
 export { BarrePouce, useRaisonBarre } from './BarrePouce.js';
 export { Bouton, type ArmementBouton, type ProprietesBouton, type VarianteBouton } from './Bouton.js';
-export { Cartouche, type FormeCartouche } from './Cartouche.js';
+export { Cartouche, formeDuRole, type FormeCartouche } from './Cartouche.js';
 export { Cuvette } from './Cuvette.js';
 export { Frise } from './Frise.js';
 export { Gabarit, HAUTEURS_FIL_TIERS, HAUTEURS_ZONES, type FilOuvert, type ZoneGabarit } from './Gabarit.js';
