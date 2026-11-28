@@ -1,8 +1,9 @@
 // Écrit les planches du lot F dans canevas/project/ (une par une).
 import { writeFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { fermer } from './lib.mjs';
 
-const OUT = 'C:/Users/tomp6/AppData/Local/Temp/claude/C--WINDOWS-system32/7f0c4639-b273-4269-9c8e-411b1d64c068/scratchpad/canevas/project/';
+const OUT = fileURLToPath(new URL('../../maquettes/', import.meta.url));
 const PLANCHES = {
   Encres: './p-encres.mjs', Lettres: './p-lettres.mjs', Matieres: './p-matieres.mjs', Jeton: './p-jeton.mjs',
   Commandes: './p-commandes.mjs', Voix: './p-voix.mjs', Icones: './p-icones.mjs',

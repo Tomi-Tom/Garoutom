@@ -721,6 +721,38 @@
       "h": 900,
       "title": "E2-Scene-TV",
       "page": "caprices"
+    },
+    "Caprices-C-GiletsJaunes.dc.html": {
+      "x": 13570,
+      "y": 1520,
+      "w": 1600,
+      "h": 1520,
+      "title": "C-GiletsJaunes",
+      "page": "caprices"
+    },
+    "Caprices-C-FarWest.dc.html": {
+      "x": 15250,
+      "y": 1520,
+      "w": 1600,
+      "h": 1520,
+      "title": "C-FarWest",
+      "page": "caprices"
+    },
+    "Caprices-C-Pirates.dc.html": {
+      "x": 16930,
+      "y": 1520,
+      "w": 1600,
+      "h": 1520,
+      "title": "C-Pirates",
+      "page": "caprices"
+    },
+    "Caprices-C-OpenSpace.dc.html": {
+      "x": 18610,
+      "y": 1520,
+      "w": 1600,
+      "h": 1520,
+      "title": "C-OpenSpace",
+      "page": "caprices"
     }
   },
   "createdOnFiles": {
@@ -793,6 +825,10 @@
     "Caprices-C-Formats.dc.html",
     "Caprices-C-Vignettes.dc.html",
     "Caprices-C-Shiganshina.dc.html",
+    "Caprices-C-GiletsJaunes.dc.html",
+    "Caprices-C-FarWest.dc.html",
+    "Caprices-C-Pirates.dc.html",
+    "Caprices-C-OpenSpace.dc.html",
     "Caprices-C-Revelation-Dos.dc.html",
     "Caprices-C-Revelation-Appui.dc.html",
     "Caprices-C-Revelation-Loup.dc.html",

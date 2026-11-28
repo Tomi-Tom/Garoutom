@@ -1,8 +1,9 @@
 // Lot E1a (hors partie) de Caprices : génère les 11 artboards .dc.html.
 import { readFileSync, writeFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
 
-const OUT = 'C:/Users/tomp6/AppData/Local/Temp/claude/C--WINDOWS-system32/7f0c4639-b273-4269-9c8e-411b1d64c068/scratchpad/canevas/project';
+const OUT = fileURLToPath(new URL('../../maquettes/', import.meta.url));
 const TEX = readFileSync(new URL('../../textures.svg', import.meta.url), 'utf8');
 // le vrai bloc, en début de ligne (le commentaire d’en-tête de textures.svg cite aussi « <defs> »)
 const DEFS_TEX = TEX.match(/^<defs>[\s\S]*?^<\/defs>/m)[0];

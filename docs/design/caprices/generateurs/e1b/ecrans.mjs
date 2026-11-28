@@ -1,11 +1,12 @@
 // Les 18 écrans du lot E1b, dérivés du gabarit unique. Seul le contenu des zones change.
 import { writeFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import {
   CUIVRE, MORSURE2, SIEGES, FELL, FELLSC, SERIF, GEOM, ICONES, GLYPHES,
   jeton, toits, bouton, appuiLong, boutonArme, cartouchePli, page,
 } from './gabarit.mjs';
 
-const OUT = 'C:/Users/tomp6/AppData/Local/Temp/claude/C--WINDOWS-system32/7f0c4639-b273-4269-9c8e-411b1d64c068/scratchpad/canevas/project/';
+const OUT = fileURLToPath(new URL('../../maquettes/', import.meta.url));
 
 /* ── Le gabarit mobile 390 × 844 (§ 7.1) — ne JAMAIS modifier par écran ── */
 const Z = {

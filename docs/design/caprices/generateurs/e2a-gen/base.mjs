@@ -1,8 +1,9 @@
 // Caprices · lot E2a — socle du générateur d'artboards (.dc.html).
 // Tokens du SPEC § 3 ; les <defs> de textures.svg sont lues et collées telles quelles.
 import { readFileSync, writeFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 
-export const OUT = 'C:/Users/tomp6/AppData/Local/Temp/claude/C--WINDOWS-system32/7f0c4639-b273-4269-9c8e-411b1d64c068/scratchpad/canevas/project/';
+export const OUT = fileURLToPath(new URL('../../maquettes/', import.meta.url));
 const TEX = readFileSync(new URL('../../textures.svg', import.meta.url), 'utf8');
 // (l'en-tête de textures.svg cite « <defs> » dans un commentaire : on ancre en début de ligne)
 export const DEFS = TEX.match(/^<defs>[\s\S]*?^<\/defs>/m)[0];
