@@ -6,19 +6,22 @@ nuits où l'on se méfie, des jours où l'on accuse. Le douzième jeu de l'arcad
 
 Le village n'est qu'un décor parmi d'autres. Garoutom est pensé dès le départ
 pour accueillir des **skins** : le même jeu, les mêmes règles, un autre univers.
-Thiercelieux devient Shiganshina, les loups deviennent des Titans cachés parmi
-les habitants, et la Voyante, la Sorcière ou le Chasseur prennent les traits de
-personnages de cet univers.
+Six habits se partagent la table — Thiercelieux, Shiganshina, le rond-point des
+Gilets Jaunes, le bourg du Far West, le pont des Pirates et le plateau de
+l'Open Space : les loups y deviennent des Titans, des CRS, des hors-la-loi, des
+mutins ou des managers, et la Voyante, la Sorcière ou le Chasseur prennent les
+traits de chaque univers.
 
 ## Où on en est
 
-**Le moteur est écrit et testé, le chantier se visite.** Les règles pures,
-les vues secrètes et le contrat réseau vivent dans `packages/engine`, couverts
-par leurs tests. Le client ouvre le bal : l'accueil existe, sur le dos de
-boîte commun de la collection, et la table viendra avec le serveur. Les
-références, la direction artistique et le système de skins se fixent dans
-[`docs/`](docs/README.md) ; les décisions se prennent — et se gardent — dans
-[`DECISIONS.md`](docs/DECISIONS.md).
+**La table est ouverte.** Vingt et un rôles — les huit de la v1, cinq
+optionnels de la v2, huit de la v3 —, six univers gravés dans la direction
+« Caprices », et des robots pour remplir la table. Les règles pures, les vues
+secrètes et le contrat réseau vivent dans `packages/engine`, couverts par leurs
+tests ; le serveur Node et le Worker Cloudflare tiennent le même canal
+WebSocket. Les références, la direction artistique et le système de skins se
+fixent dans [`docs/`](docs/README.md) ; les décisions se prennent — et se
+gardent — dans [`DECISIONS.md`](docs/DECISIONS.md).
 
 ## Jouer
 
@@ -143,6 +146,5 @@ en local, port 8787), et dans un autre terminal
 
 ## Liens
 
-- **En ligne :** l'accueil du chantier sur
-  [garoutom.tombp.fr](https://garoutom.tombp.fr) — la table ouvrira plus tard
+- **En ligne :** [garoutom.tombp.fr](https://garoutom.tombp.fr)
 - **Collection :** [`hub-mini-games`](https://github.com/Tomi-Tom/hub-mini-games)

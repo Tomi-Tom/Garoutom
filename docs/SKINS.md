@@ -817,12 +817,14 @@ jamais en aplat ni en texte. Toutes les paires de contrastes sont
 verrouillées au centième dans `contraste.test.ts`, comme pour les autres
 habits.
 
-### Les gravures, à venir
+### Les gravures
 
-Les gravures du Far West ne sont pas encore intégrées : jusqu'au
-raccordement de l'art du skin, le repli est Thiercelieux (règle d'or
-n° 4) — silencieusement, sans bannière d'erreur. La voix et la matière,
-elles, sont déjà entières.
+Les gravures du bourg sont intégrées : la planche C-VII (`gen-C/farwest.mjs`), extraite
+par `extraire.mjs` dans `traces/farwest.ts`, donne les vingt-et-un symboles
+aux deux niveaux, le dos — la rue principale du bourg, la nuit —, les dix-huit coiffes ; `gravures.ts`
+y ajoute la frise `rue` et le chapeau de cow-boy de la miniature d'univers. Elles se
+chargent à la demande : tant qu'elles n'ont pas fini, le repli est
+Thiercelieux (règle d'or n° 4), silencieusement.
 
 ### Les limites
 
@@ -938,11 +940,14 @@ remplace. Et l'or des doublons ne brille qu'en hachure, jamais en aplat
 ni en texte. Toutes les paires de contrastes sont verrouillées au
 centième dans `contraste.test.ts`, comme pour les autres habits.
 
-### Les gravures, à venir
+### Les gravures
 
-Les gravures de Pirates ne sont pas encore intégrées : jusqu'au
-raccordement de l'art du skin, le repli est Thiercelieux (règle d'or
-n° 4). La voix et la matière, elles, sont déjà entières.
+Les gravures du bord sont intégrées : la planche C-VIII (`gen-C/pirates.mjs`), extraite
+par `extraire.mjs` dans `traces/pirates.ts`, donne les vingt-et-un symboles
+aux deux niveaux, le dos — le trois-mâts sur la houle, la nuit —, les dix-huit coiffes ; `gravures.ts`
+y ajoute la frise `bastingage` et le tricorne de la miniature d'univers. Elles se
+chargent à la demande : tant qu'elles n'ont pas fini, le repli est
+Thiercelieux (règle d'or n° 4), silencieusement.
 
 ### Les limites
 
@@ -1060,11 +1065,14 @@ se colle qu'en hachure, jamais en aplat ni en texte. Toutes les paires de
 contrastes sont verrouillées au centième dans `contraste.test.ts`,
 comme pour les autres habits.
 
-### Les gravures, à venir
+### Les gravures
 
-Les gravures de l'Open Space ne sont pas encore intégrées : jusqu'au
-raccordement de l'art du skin, le repli est Thiercelieux (règle d'or
-n° 4). La voix et la matière, elles, sont déjà entières.
+Les gravures du plateau sont intégrées : la planche C-IX (`gen-C/openspace.mjs`), extraite
+par `extraire.mjs` dans `traces/openspace.ts`, donne les vingt-et-un symboles
+aux deux niveaux, le dos — le plateau la nuit, la machine à café en veille —, les dix-huit coiffes ; `gravures.ts`
+y ajoute la frise `openspace` et le badge au cordon de la miniature d'univers. Elles se
+chargent à la demande : tant qu'elles n'ont pas fini, le repli est
+Thiercelieux (règle d'or n° 4), silencieusement.
 
 ### Les limites
 
