@@ -169,7 +169,7 @@ describe('carte de rôle', () => {
     expect(screen.queryByText(voixDuSkin('thiercelieux').legendeRole('voyante'))).toBeNull();
   });
 
-  it('le cartouche dit le camp du skin : Village, Meute, Seul — District, Titans — Rond-point, Forces de l’ordre — Bourg, Hors-la-loi — Équipage, Mutins — Plateau, Managers', () => {
+  it('le cartouche dit le camp du skin : Village, Meute, Seul — District, Titans — Rond-point, Forces de l’ordre — Bourg, Hors-la-loi — Équipage, Mutins — Plateau, Direction', () => {
     const cas: [string, RoleId, string][] = [
       ['thiercelieux', 'idiot', 'Village'],
       ['thiercelieux', 'loup', 'Meute'],
@@ -186,7 +186,7 @@ describe('carte de rôle', () => {
       ['pirates', 'loup', 'Mutins'],
       ['pirates', 'loupBlanc', 'Seul'],
       ['openspace', 'idiot', 'Plateau'],
-      ['openspace', 'loup', 'Managers'],
+      ['openspace', 'loup', 'Direction'],
       ['openspace', 'loupBlanc', 'Seul'],
     ];
     for (const [skin, role, mot] of cas) {

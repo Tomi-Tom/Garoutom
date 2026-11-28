@@ -50,7 +50,7 @@ export const openspace: Skin = {
       nom: 'la Pharmacienne',
       // Esquisse : deux remèdes dans la trousse, pas deux potions.
       description:
-        'Deux remèdes, une seule fois chacun : celui qui réveille la victime des managers, et celui qui endort pour de bon qui vous voulez.',
+        'Deux remèdes, une seule fois chacun : celui qui réveille la victime de la direction, et celui qui endort pour de bon qui vous voulez.',
     },
     chasseur: {
       nom: 'le Directeur des ventes',
@@ -68,7 +68,7 @@ export const openspace: Skin = {
       nom: 'le Syndicaliste',
       // Esquisse : le rempart du soir, saisi avant la nuit.
       description:
-        'Chaque nuit, votre rempart protège un salarié des managers — jamais le même deux nuits de suite, et le plan social passe toujours.',
+        'Chaque nuit, votre rempart protège un salarié de la direction — jamais le même deux nuits de suite, et le plan social passe toujours.',
     },
     idiot: {
       nom: 'l’Idiot de l’open space',
@@ -101,7 +101,7 @@ export const openspace: Skin = {
       // Esquisse : depuis la salle de pause, elle cadre mieux qu’elle ne vote.
       nom: 'la Stagiaire',
       description:
-        'Pendant que les managers choisissent leur cible, vous photographiez depuis la salle de pause : vous voyez combien de costumes visent chaque vivant — jamais lesquels.',
+        'Pendant que la direction choisit sa cible, vous photographiez depuis la salle de pause : vous voyez combien de costumes visent chaque vivant — jamais lesquels.',
     },
     loupBlanc: {
       // Esquisse : les affaires internes, celles que la direction n’aime pas voir remonter.
@@ -137,13 +137,13 @@ export const openspace: Skin = {
       // Esquisse : deux camps, une seule mission.
       nom: 'l’Intérimaire',
       description:
-        'La première nuit, vous choisissez votre camp pour toujours. Rangé au plateau, vous n’avez aucun pouvoir ; rangé chez les managers, vous licenciez avec eux — et la direction vous prend pour l’un des siens.',
+        'La première nuit, vous choisissez votre camp pour toujours. Rangé au plateau, vous n’avez aucun pouvoir ; rangé à la direction, vous licenciez avec elle — et la direction vous prend pour l’un des siens.',
     },
     enfantSauvage: {
       // Esquisse : il regarde faire, puis refait pareil.
       nom: 'le Cadet',
       description:
-        'La première nuit, désignez votre modèle parmi les vivants, vous compris : il ne le saura jamais. Le jour où il part, quoi qu’il arrive, vous rejoignez les managers.',
+        'La première nuit, désignez votre modèle parmi les vivants, vous compris : il ne le saura jamais. Le jour où il part, quoi qu’il arrive, vous rejoignez la direction.',
     },
     soeurs: {
       nom: 'les Deux Sœurs',
@@ -157,10 +157,10 @@ export const openspace: Skin = {
     },
   },
 
-  camps: { village: 'le plateau', loups: 'les managers' },
+  camps: { village: 'le plateau', loups: 'la direction' },
   vainqueurs: {
     village: 'le plateau',
-    loups: 'les managers',
+    loups: 'la direction',
     amoureux: 'les tourtereaux',
     loupBlanc: 'le Consultant',
     personne: 'personne',
@@ -195,7 +195,7 @@ export const openspace: Skin = {
     },
 
     morts: {
-      loups: 'Les managers ont licencié {nom}.',
+      loups: 'La direction a licencié {nom}.',
       poison: 'Le mauvais remède a emporté {nom}.',
       vote: 'La cafétéria a livré {nom} aux RH.',
       chasseur: 'La dernière relance a atteint {nom}.',
@@ -260,13 +260,13 @@ export const openspace: Skin = {
     devorer: 'La direction a ses ordres. Désignez qui passera par la porte RH — ou laissez le plateau dormir.',
     sorciere: {
       victime:
-        'Les managers ont désigné leur cible : {victime}. Réveillez-la avec votre bon remède, ou laissez-la partir — et votre mauvais remède peut frapper un autre vivant.',
+        'La direction a désigné sa cible : {victime}. Réveillez-la avec votre bon remède, ou laissez-la partir — et votre mauvais remède peut frapper un autre vivant.',
       sansVictime:
         'Personne n’a été licencié cette nuit. Votre mauvais remède peut encore frapper — ou vous ne faites rien.',
       // La Pharmacienne vouvoyée au féminin applique la règle d’accord : c’est
       // « la Pharmacienne » que le prompt regarde, pas la personne qui la joue.
       soiMemeInterdit:
-        'C’est vous que les managers ont licenciée. La table interdit le remède qui réveille sur soi : l’autre, lui, reste.',
+        'C’est vous que la direction a licenciée. La table interdit le remède qui réveille sur soi : l’autre, lui, reste.',
     },
     tirer: 'Votre dernière relance : visez un vivant — ou laissez sonner.',
     successeur: 'Dernier ordre : désignez qui portera le marqueur.',
@@ -283,7 +283,7 @@ export const openspace: Skin = {
     // L’Analyste de flux peut se compter dans son trio (D29), et s’abstenir (R107).
     flairer:
       'Désignez un vivant, vous compris : vous flairerez son trio — lui et ses deux voisins vivants. Un costume s’y trouve, votre nez répond, et votre flair demeure ; un trio sain vous le retire à vie. Ou ne flairez personne.',
-    trahir: 'La direction dort. Licenciez l’un des leurs — ou épargnez-la cette nuit.',
+    trahir: 'La direction dort. Licenciez l’un des siens — ou épargnez-la cette nuit.',
     designerVotants: 'Votre dernier mot : désignez qui votera demain — au moins un vivant. Les autres se tairont à la cafétéria.',
     // Le tiroir n’appartient qu’au Piqueur de stylos (R110) : l’obligation ne
     // vaut que quand les deux cartes sont des Managers.
@@ -293,7 +293,7 @@ export const openspace: Skin = {
       obligatoire:
         'Deux cartes sont à vous seul, et ce sont deux Managers : il faut en prendre une. Celle que vous laissez sort du jeu.',
     },
-    seRanger: 'La première nuit, rangez-vous pour toujours : au plateau, sans pouvoir — ou chez les managers, avec leurs réunions.',
+    seRanger: 'La première nuit, rangez-vous pour toujours : au plateau, sans pouvoir — ou à la direction, avec ses réunions.',
     designerModele:
       'La première nuit, désignez votre modèle parmi les vivants, vous compris : il ne le saura jamais. Le jour où il part, vous rejoindrez la direction.',
   },
@@ -326,8 +326,8 @@ export const openspace: Skin = {
       protection: 'Le Syndicaliste a plaidé pour {nom}.',
       voyance: 'La Contrôleuse de gestion a inspecté {nom} : {role}.',
       loups: {
-        cible: 'Les managers ont inscrit {nom} au plan social.',
-        personne: 'Les managers n’ont inscrit personne au plan social.',
+        cible: 'La direction a inscrit {nom} au plan social.',
+        personne: 'La direction n’a inscrit personne au plan social.',
       },
       sauvetage: 'Le bon remède a réveillé {nom}.',
       poison: 'Le mauvais remède a emporté {nom}.',
@@ -341,7 +341,7 @@ export const openspace: Skin = {
         condamne: 'La cafétéria a convoqué {nom} chez les RH.',
         personne: 'La cafétéria n’a convoqué personne.',
       },
-      resistance: 'Les managers ont foncé sur {nom} : l’Ancien a tenu bon.',
+      resistance: 'La direction a foncé sur {nom} : l’Ancien a tenu bon.',
       rancune: 'En livrant {nom}, son Ancien, la cafétéria a perdu ses moyens.',
       corbeau: 'L’Enquête annuelle a désigné {nom}.',
       // Le log ne dit que le centre du trio (R107) : les voisins se lisent
@@ -371,7 +371,7 @@ export const openspace: Skin = {
       },
       chienLoup: {
         village: 'L’Intérimaire {nom} s’est rangé au plateau.',
-        loups: 'L’Intérimaire {nom} s’est rangé chez les managers.',
+        loups: 'L’Intérimaire {nom} s’est rangé à la direction.',
       },
       modele: 'Le Cadet {enfant} a pris {nom} pour modèle — {nom} n’en a jamais rien su.',
       // Le changement de camp ne se crie pas (D33) : le récit seul le relit,

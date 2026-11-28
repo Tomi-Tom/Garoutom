@@ -973,8 +973,8 @@ de la machine à café et les managers qui réorganisent dans le vide se
 valent à l'écran — on se moque du processus, pas des personnes. Le
 narrateur tient le langage d'entreprise sans jamais militer. Aucun nom
 propre réel ne passe jamais (règle de plume n° 1), aucun camp favori. Et
-la mort n'est jamais une violence : c'est un licenciement — « Les
-managers ont licencié {nom}. » — et les partis bavardent ensemble à la
+la mort n'est jamais une violence : c'est un licenciement — « La
+direction a licencié {nom}. » — et les partis bavardent ensemble à la
 machine à café.
 
 ### Le jour et la nuit, traduits
@@ -1005,7 +1005,7 @@ machine à café.
 | `corbeau` | l'Enquête annuelle | un mot glissé dans la boîte à idées anonyme, jamais signé |
 | `bouc` | l'Alternant | littéral : l'égalité des voix retombe sur lui |
 | `petiteFille` | la Stagiaire | depuis la salle de pause, elle photographie les réunions — jamais lesquels |
-| `loupBlanc` | le Consultant | les managers le prennent pour l'un des siens ; il ne gagne que seul |
+| `loupBlanc` | le Consultant | la direction le prend pour l'un des siens ; il ne gagne que seul |
 | `villageois2` | le Salarié moteur | son contrat dit « salarié moteur » sur les deux faces — le porteur n'en sait rien |
 | `renard` | l'Analyste de flux | il flaire le trio d'un vivant et de ses deux voisins de cloison |
 | `ours` | le Gardien de nuit | son chien aboie à l'aube si un badge bleu s'installe chez les voisins — son silence est une information |
@@ -1015,8 +1015,9 @@ machine à café.
 | `soeurs` | les Deux Sœurs | un murmure ouvert jour et nuit, la machine à café seule le referme |
 | `freres` | les Trois Frères | trois fois le même badge, la même idée |
 
-Les camps suivent : le village devient « le plateau », la meute « les
-managers ».
+Les camps suivent : le village devient « le plateau », la meute « la
+direction » (un camp au singulier : « la direction a licencié » ; le
+cartouche des cartes dit « Direction »). La carte, elle, reste « Manager ».
 
 ### Les canaux
 
@@ -1043,7 +1044,7 @@ managers ».
 | `debut` | Le plateau s'installe autour de la machine à café. Que le sprint commence. |
 | `phase` — `nuit` | La nuit tombe sur le plateau. Les écrans passent en veille. |
 | `phase` — `jour` | Le jour se lève sur le plateau. La cafétéria délibère. |
-| `morts`, cause `loups` | Les managers ont licencié {nom}. |
+| `morts`, cause `loups` | La direction a licencié {nom}. |
 | `morts`, cause `vote` | La cafétéria a livré {nom} aux RH. |
 | `morts`, cause `abandon` | {nom} a désactivé son badge sans un mot. |
 | `aube-paisible` | Personne n'a été licencié cette nuit. Le café du matin est chaud. |

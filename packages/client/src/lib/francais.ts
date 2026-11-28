@@ -22,7 +22,7 @@ export function de(groupe: string): string {
   return `de ${groupe}`;
 }
 
-/** Vrai quand le groupe est au pluriel (« les managers », « les forces de l’ordre »). */
+/** Vrai quand le groupe est au pluriel (« les forces de l’ordre », « les Titans »). */
 export function estPluriel(groupe: string): boolean {
   return /^les\s/i.test(groupe);
 }
