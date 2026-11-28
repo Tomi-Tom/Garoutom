@@ -1,10 +1,12 @@
 # Chantier « la table » — contrat entre les briques
 
-**Ouvert le 11 octobre 2026.** Le moteur, le serveur de salons, l'accueil et le
-salon existent. Ce chantier construit tout le reste : l'écran de partie, ses
-sons, les réglages, l'hébergement multijoueur et un banc de robots pour tester
-à six et plus. Plusieurs agents travaillent **en parallèle** ; ce document fixe
-qui possède quel fichier et quelles signatures sont gelées.
+**Ouvert le 11 octobre 2026, clos depuis : la table se joue de bout en
+bout.** Ce document reste comme la carte du partage d'alors. Le moteur, le
+serveur de salons, l'accueil et le salon existent. Ce chantier construit
+tout le reste : l'écran de partie, ses sons, les réglages, l'hébergement
+multijoueur et un banc de robots pour tester à six et plus. Plusieurs agents
+travaillent **en parallèle** ; ce document fixe qui possède quel fichier et
+quelles signatures sont gelées.
 
 ## Règles communes
 
@@ -30,7 +32,7 @@ qui possède quel fichier et quelles signatures sont gelées.
 7. Cibles ≥ 44 px, rien ne se coupe à 320 px, `prefers-reduced-motion`
    respecté, contrastes AA.
 8. Vérifier avant de rendre : `npm run typecheck -w @garoutom/client` (ou du
-   paquet concerné) et `npm test -w <paquet>` depuis `D:\TomArcade\Garoutom`.
+   paquet concerné) et `npm test -w <paquet>` depuis la racine du dépôt.
    D'autres agents écrivent en même temps : une erreur dans un fichier qui
    n'est pas le vôtre n'est pas la vôtre — signalez-la, ne la corrigez pas.
 9. Pas de commit git : le chef d'orchestre s'en charge.

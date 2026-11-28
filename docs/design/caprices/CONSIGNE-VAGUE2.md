@@ -42,7 +42,7 @@ commitée : tokens, polices, matières, primitives, iconographie, légendes.
   rendu pour ce qui est nouveau. Les alias de compatibilité de la vague 1
   (`.btn-village`, `RESSORT_*`, anciennes variables CSS) peuvent disparaître
   de TES fichiers ; ne les supprime pas des fichiers communs.
-- Vérifie depuis `D:\TomArcade\Garoutom` : `npm run typecheck -w
+- Vérifie depuis la racine du dépôt : `npm run typecheck -w
   @garoutom/client` et `npm test -w @garoutom/client`. Des erreurs venant des
   lots parallèles ne sont pas les tiennes : signale-les.
 - Contrôle visuel souhaité si tu as les outils Chrome (`mcp__claude-in-chrome__*`) :
