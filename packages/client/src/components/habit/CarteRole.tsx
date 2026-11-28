@@ -190,6 +190,82 @@ export function motDuCartouche(role: RoleId, voix: Voix): string {
   return nom.charAt(0).toUpperCase() + nom.slice(1);
 }
 
+/** La chasse moyenne d'un caractère du corps, en cadratins (Source Serif, minuscules). */
+const CHASSE = 0.55;
+
+/**
+ * Le mot du cartouche tel qu'il s'imprime : au corps du format s'il tient
+ * dans le cartouche, sinon coupé en deux lignes à une espace (« Forces de /
+ * l'ordre ») ou réduit sur une seule — le plus lisible des deux. Un nom de
+ * camp long ne déborde jamais de son cartouche, même sur la petite carte.
+ */
+export function miseDuCartouche(
+  mot: string,
+  largeur: number,
+  hauteur: number,
+  corpsNominal: number,
+): { lignes: string[]; corps: number } {
+  const utile = largeur - 8;
+  const tient = (n: number, px: number): boolean => n * px * CHASSE <= utile;
+  if (tient(mot.length, corpsNominal)) return { lignes: [mot], corps: corpsNominal };
+  const surUne = utile / (mot.length * CHASSE);
+  let meilleure: { lignes: string[]; corps: number } = { lignes: [mot], corps: surUne };
+  for (let i = mot.indexOf(' '); i > 0; i = mot.indexOf(' ', i + 1)) {
+    const lignes = [mot.slice(0, i), mot.slice(i + 1)];
+    const longue = Math.max(...lignes.map((l) => l.length));
+    const corps = Math.min(corpsNominal, hauteur / 2.1, utile / (longue * CHASSE));
+    if (corps > meilleure.corps) meilleure = { lignes, corps };
+  }
+  return meilleure;
+}
+
+/**
+ * La chasse d'un caractère d'IM Fell, en cadratins, par familles de lettres :
+ * l'œil se trompe moins sur « Villageois·e » (des i, des l) que sur
+ * « Chapardeur » (des h, des d) avec une moyenne seule.
+ */
+function chasseFell(lettre: string): number {
+  if (/[iìíîïlj·'’.,;:!|]/.test(lettre)) return 0.27;
+  if (/[rtfs ]/.test(lettre)) return 0.38;
+  if (/[aàâäceéèêëoôögzœ-]/.test(lettre)) return 0.46;
+  if (/[mw]/.test(lettre)) return 0.8;
+  if (/[MWŒ]/.test(lettre)) return 0.95;
+  if (lettre !== lettre.toLowerCase()) return 0.7;
+  return 0.55;
+}
+
+/** La largeur d'un texte en cadratins d'IM Fell. */
+const cadratins = (texte: string): number => [...texte].reduce((somme, lettre) => somme + chasseFell(lettre), 0);
+
+/**
+ * Le corps du nom de rôle : celui du format (plus petit au-delà de seize
+ * lettres), réduit point par point tant que le nom, coupé aux espaces et aux
+ * traits d'union, ne tient pas dans les lignes de sa boîte — jamais un mot
+ * coupé en son milieu (« la Guérisseuse » sur la petite carte). La largeur
+ * utile garde 5 % de marge : l'estimation n'est pas une mesure.
+ */
+export function corpsDuNom(nom: string, f: Pick<Format, 'W' | 'nom'>): number {
+  const largeur = (f.W - 16) * 0.95;
+  const lignesMax = Math.max(1, Math.floor(f.nom.h / f.nom.lh));
+  const mots = nom.split(/(?<=[ -])/).map((mot) => ({ plein: cadratins(mot), nu: cadratins(mot.trimEnd()) }));
+  const lignes = (px: number): number => {
+    const capacite = largeur / px;
+    let n = 1;
+    let courante = 0;
+    for (const mot of mots) {
+      if (mot.nu > capacite) return Infinity;
+      if (courante > 0 && courante + mot.nu > capacite) {
+        n += 1;
+        courante = mot.plein;
+      } else courante += mot.plein;
+    }
+    return n;
+  };
+  let px = nom.length > 16 ? f.nom.fsLong : f.nom.fs;
+  while (px > 10 && lignes(px) > lignesMax) px -= 1;
+  return px;
+}
+
 /* ------------------------------------------------------------------ */
 /* La gravure de la face (sans texte)                                  */
 /* ------------------------------------------------------------------ */
@@ -471,7 +547,8 @@ export function CarteRole({
           ? e.meute
           : e.encre;
     const [kx, ky, kw, kh] = f.cartouche;
-    const fsNom = nom.length > 16 ? f.nom.fsLong : f.nom.fs;
+    const fsNom = corpsDuNom(nom, f);
+    const cartouche = miseDuCartouche(motDuCartouche(role, voix), kw, kh, f.fsCartouche);
     mots = (
       <>
         {f.cartel !== null && (
@@ -492,13 +569,14 @@ export function CarteRole({
           style={{
             ...boite(f, kx, ky, kw, kh),
             fontFamily: SERIF,
-            fontSize: corps(f, f.fsCartouche),
+            fontSize: corps(f, cartouche.corps),
             fontWeight: meute && !morte ? 600 : 400,
             lineHeight: 1,
+            whiteSpace: 'pre',
             color: couleurMot,
           }}
         >
-          {motDuCartouche(role, voix)}
+          {cartouche.lignes.join('\n')}
         </span>
         <span
           style={{
