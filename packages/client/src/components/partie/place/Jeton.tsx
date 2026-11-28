@@ -154,8 +154,10 @@ export function Jeton(props: JetonProps) {
   const gracie = alive && !canVote;
   // Un rôle se lit sur la place s'il est public (un mort, un gracié) ; un rôle
   // connu en privé (complice, carnet) ne paraît que sous le pouce (§ 5.1.6).
-  // Le sien ne s'y lit jamais : il vit dans « Ma carte ».
-  const rolePublic = role !== null && !estMoi && (!alive || gracie) ? role : null;
+  // Le sien, vivant, ne s'y lit jamais : il vit dans « Ma carte ». Mort ou
+  // gracié, il se lit comme celui des autres — jamais « Carte cachée » sous
+  // une carte que l'on tient en main.
+  const rolePublic = role !== null && (!alive || gracie) ? role : null;
   const rolePrive = role !== null && !estMoi && alive && !gracie && sousLePouce ? role : null;
   const lacs = isLover && sousLePouce && !estMoi;
   const nonChoisissable = enChoix && !choisissable && !choisi && alive;
