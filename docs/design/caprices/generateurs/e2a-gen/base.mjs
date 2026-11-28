@@ -3,7 +3,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 
 export const OUT = 'C:/Users/tomp6/AppData/Local/Temp/claude/C--WINDOWS-system32/7f0c4639-b273-4269-9c8e-411b1d64c068/scratchpad/canevas/project/';
-const TEX = readFileSync('D:/TomArcade/Garoutom/docs/design/caprices/textures.svg', 'utf8');
+const TEX = readFileSync(new URL('../../textures.svg', import.meta.url), 'utf8');
 // (l'en-tête de textures.svg cite « <defs> » dans un commentaire : on ancre en début de ligne)
 export const DEFS = TEX.match(/^<defs>[\s\S]*?^<\/defs>/m)[0];
 

@@ -118,7 +118,7 @@ const D = {
       carton(3.2, 17.8, 9, 8.4) + carton(12.6, 17.8, 9, 8.4) + carton(21, 17.8, 7.8, 8.4),
       carton(7.6, 9.4, 9, 7.8) + carton(16.8, 9.4, 9, 7.8),
     ];
-    return st(rows, o.ink, o.sw * 0.9)
+    return st(rows.join(' '), o.ink, o.sw * 0.9)
       + st('M5 15.2H9.6M14.6 15.2H19M8 23H11M15 23H18.6M24 23H27', o.ink, o.sw * 0.5);
   },
   idiot(o) {

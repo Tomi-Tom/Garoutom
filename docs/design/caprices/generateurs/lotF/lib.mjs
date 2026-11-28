@@ -32,7 +32,7 @@ export const FELL = "'IM Fell French Canon', Georgia, serif";
 export const SC = "'IM Fell French Canon SC', Georgia, serif";
 export const SERIF = "'Source Serif 4', Georgia, serif";
 
-const TEXTURES = 'D:/TomArcade/Garoutom/docs/design/caprices/textures.svg';
+const TEXTURES = new URL('../../textures.svg', import.meta.url);
 export const TEXTURE_DEFS = readFileSync(TEXTURES, 'utf8').match(/^<defs>[\s\S]*?^<\/defs>/m)[0];
 
 export const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');

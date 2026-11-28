@@ -2,7 +2,7 @@
 import fs from 'node:fs';
 
 export const OUT = 'C:/Users/tomp6/AppData/Local/Temp/claude/C--WINDOWS-system32/7f0c4639-b273-4269-9c8e-411b1d64c068/scratchpad/canevas/project/';
-const TEX = 'D:/TomArcade/Garoutom/docs/design/caprices/textures.svg';
+const TEX = new URL('../../textures.svg', import.meta.url);
 
 // <defs> de textures.svg, collées telles quelles (balises vides fermées explicitement).
 let DEFS = fs.readFileSync(TEX, 'utf8').match(/^<defs>[\s\S]*?^<\/defs>/m)[0];

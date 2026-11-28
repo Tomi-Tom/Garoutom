@@ -3,7 +3,7 @@
 // contenu des zones. Les hauteurs, les classes et l'ordre ne bougent jamais.
 import { readFileSync } from 'node:fs';
 
-const TEX = 'D:/TomArcade/Garoutom/docs/design/caprices/textures.svg';
+const TEX = new URL('../../textures.svg', import.meta.url);
 export const DEFS_TEX = readFileSync(TEX, 'utf8').match(/^<defs>[\s\S]*?^<\/defs>/m)[0];
 
 export const FONTS = 'https://fonts.googleapis.com/css2?family=IM+Fell+French+Canon:ital@0;1&amp;family=IM+Fell+French+Canon+SC&amp;family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&amp;display=swap';

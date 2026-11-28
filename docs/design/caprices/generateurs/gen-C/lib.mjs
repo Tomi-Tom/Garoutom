@@ -32,7 +32,7 @@ export const setPfx = (p) => { PFX = p; N = 0; };
 export const uid = (s = 'i') => `${PFX}-${s}${++N}`;
 
 // ---- les <defs> de textures.svg, collées telles quelles (balises fermées explicitement)
-const TEX = readFileSync('D:/TomArcade/Garoutom/docs/design/caprices/textures.svg', 'utf8');
+const TEX = readFileSync(new URL('../../textures.svg', import.meta.url), 'utf8');
 const D0 = TEX.indexOf('<defs>', TEX.indexOf('<svg '));
 const DEFS = TEX.slice(D0, TEX.indexOf('</defs>', D0) + 7);
 export const closeTags = (s) => s.replace(/<([a-zA-Z][\w:-]*)((?:\s+[\w:-]+="[^"]*")*)\s*\/>/g, '<$1$2></$1>');
