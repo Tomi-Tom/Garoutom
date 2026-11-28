@@ -3,7 +3,8 @@
  * `C-Fin-Distribution`) : la grille des **petites cartes** — trois colonnes
  * sur mobile, six sur desktop —, le pseudo dessous, puis le sort en statut
  * (« dévoré·e nuit 1 », « exécuté·e jour 2 », « en vie à la fin »), et les
- * marques : gagnant·e, la charge, le serment.
+ * marques : gagnant·e, la charge, le serment — et le camp où le Chien-Loup
+ * s'est rangé, que sa carte ne dit pas (R111).
  *
  * Les gagnants se signalent par un **double filet** autour de la carte, et le
  * mot le confirme — jamais par une couleur.
@@ -64,11 +65,13 @@ export function Distribution({ game }: { game: GameView }) {
       </div>
       <ul className="m-0 mt-4 grid list-none grid-cols-3 gap-x-2 gap-y-1.5 p-0 lg:grid-cols-6 lg:gap-y-[18px]">
         {game.players.map((joueur) => {
-          const gagnant = estGagnant(game.winner, joueur);
+          const gagnant = estGagnant(game.winner, joueur, game.log);
           const moi = game.you?.seat === joueur.seat;
           const sort = joueur.alive ? 'en vie à la fin' : (sorts.get(joueur.seat) ?? 'mort·e');
+          const rangement = game.log?.find((ligne) => ligne.type === 'chienLoup' && ligne.seat === joueur.seat);
           const marques = [
             gagnant ? 'gagnant·e' : null,
+            rangement?.type === 'chienLoup' && rangement.camp === 'loups' ? `rangé·e avec ${peau.camps.loups}` : null,
             joueur.isCaptain ? peau.charge : null,
             joueur.isLover ? 'lié·e' : null,
           ].filter((mot) => mot !== null);

@@ -81,7 +81,7 @@ export function Fin() {
   if (game === null) return null;
 
   const siege = game.you?.seat ?? null;
-  const sort = verdictDuSiege(game.winner, game.players, siege);
+  const sort = verdictDuSiege(game.winner, game.players, siege, game.log);
   const estHote = room !== null && playerId !== null && room.hostId === playerId;
   const chiffre = chiffreDe(game, recit);
   const actions = (disposition: 'grille' | 'barre' | 'portes') => (

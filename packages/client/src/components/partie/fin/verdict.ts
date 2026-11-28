@@ -8,18 +8,32 @@
  * range chez les loups), mais il ne gagne que seul — et la victoire de la
  * meute n'est pas la sienne. Pour l'issue `amoureux`, seul le couple gagne,
  * quelle que soit sa faction.
+ *
+ * La faction est celle de la fin, effective (R109, D27) : l'Enfant Sauvage
+ * transformé porte déjà la carte `loup`, mais le Chien-Loup rangé chez les
+ * loups garde la sienne — seul le journal, livré avec la partie finie, dit
+ * le camp qu'il a choisi (R111).
  */
 
-import { factionOf, type PlayerView, type Winner } from '@garoutom/engine';
+import { factionOf, type Faction, type LogEntry, type PlayerView, type RoleId, type Winner } from '@garoutom/engine';
+
+/** La faction du joueur à la fin : celle de sa carte, ou le camp où le Chien-Loup s'est rangé. */
+function factionFinale(role: RoleId, siege: number, log: readonly LogEntry[] | null): Faction {
+  if (role === 'chienLoup') {
+    const rangement = log?.find((ligne) => ligne.type === 'chienLoup' && ligne.seat === siege);
+    if (rangement?.type === 'chienLoup') return rangement.camp;
+  }
+  return factionOf(role);
+}
 
 /** Ce joueur fait-il partie des gagnants de l'issue ? `personne` ne gagne personne. */
-export function estGagnant(winner: Winner | null, joueur: PlayerView): boolean {
+export function estGagnant(winner: Winner | null, joueur: PlayerView, log: readonly LogEntry[] | null = null): boolean {
   if (winner === null || joueur.role === null) return false;
   switch (winner) {
     case 'village':
     case 'loups':
     case 'loupBlanc':
-      return factionOf(joueur.role) === winner;
+      return factionFinale(joueur.role, joueur.seat, log) === winner;
     case 'amoureux':
       return joueur.isLover;
     case 'personne':
@@ -61,9 +75,10 @@ export function verdictDuSiege(
   winner: Winner | null,
   joueurs: readonly PlayerView[],
   siege: number | null,
+  log: readonly LogEntry[] | null = null,
 ): VerdictSiege {
   if (winner === 'personne') return verdict('PARTIE NULLE', 'neutre');
   const moi = siege === null ? undefined : joueurs.find((joueur) => joueur.seat === siege);
   if (winner === null || moi === undefined) return verdict('FIN', 'neutre');
-  return estGagnant(winner, moi) ? verdict('GAGNÉ', 'gagne') : verdict('PERDU', 'perdu');
+  return estGagnant(winner, moi, log) ? verdict('GAGNÉ', 'gagne') : verdict('PERDU', 'perdu');
 }
