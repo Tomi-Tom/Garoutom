@@ -21,6 +21,7 @@ import type { GameView, Prompt, RoleId } from '@garoutom/engine';
 import { useState, type ReactNode } from 'react';
 
 import { jouer } from '../../../lib/actions.js';
+import { capitale } from '../../../lib/francais.js';
 import { useGame, useNoms, useVoix } from '../../../lib/partie.js';
 import { Bouton } from '../../caprices/index.js';
 import { Icone } from '../../habit/Icone.js';
@@ -147,10 +148,6 @@ function Sorciere({
       }
     />
   );
-}
-
-function capitale(texte: string): string {
-  return texte.charAt(0).toLocaleUpperCase('fr') + texte.slice(1);
 }
 
 function resume(

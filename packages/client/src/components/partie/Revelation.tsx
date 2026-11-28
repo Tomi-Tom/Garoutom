@@ -36,6 +36,7 @@ import { campOf, type GameView, type RoleId } from '@garoutom/engine';
 
 import { CRAN_BRUNIR_PX } from '../../anim/tokens.js';
 import { jouer } from '../../lib/actions.js';
+import { guillemets } from '../../lib/francais.js';
 import { useGame, useNoms, useSkinId, useVoix } from '../../lib/partie.js';
 import { peauDuSkin } from '../../skins/registre.js';
 import { AppuiLong, BarrePouce, Bouton, Cartouche, Gabarit, Pli } from '../caprices/index.js';
@@ -281,7 +282,7 @@ function PliRegistre() {
 }
 
 function Legende({ texte, className = '' }: { texte: string; className?: string }) {
-  return <p className={`t-legende m-0 text-center ${className}`}>« {texte} »</p>;
+  return <p className={`t-legende m-0 text-center ${className}`}>{guillemets(texte)}</p>;
 }
 
 export function Revelation() {
@@ -483,7 +484,7 @@ export function Revelation() {
                 <>
                   <p className="m-0">Vous êtes</p>
                   <h2 className="m-0">{voix.nomRole(role)}</h2>
-                  <p className="m-0">« {voix.legendeRole(role)} »</p>
+                  <p className="m-0">{guillemets(voix.legendeRole(role))}</p>
                 </>
               )}
             </div>

@@ -21,6 +21,7 @@ import {
 } from '@garoutom/engine';
 import { useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 
+import { accord, capitale, de } from '../lib/francais.js';
 import { useRoom, useSkinId, useVoix } from '../lib/partie.js';
 import { peauDuSkin, type Voix } from '../skins/registre.js';
 import { Bouton } from './caprices/index.js';
@@ -107,10 +108,6 @@ const DETAIL: Record<OptionalRoleId | OptionalRoleIdV3, string> = {
   freres:
     'Trois cartes d’un seul cochage. Ils se reconnaissent à la révélation, comme les amoureux, et partagent un murmure permanent — la nuit comme le jour, que seule la mort referme. La connaissance, elle, ne meurt pas : un mort garde les siens à l’œil. Ni pouvoir, ni annonce : ils gagnent avec le village.',
 };
-
-function majuscule(texte: string): string {
-  return texte.replace(/^./, (lettre) => lettre.toUpperCase());
-}
 
 type Chapitre = 'but' | 'manche' | 'roles' | 'table';
 
@@ -202,18 +199,18 @@ function PanneauRegles({ onFermer }: { onFermer: () => void }) {
         {actif === 'but' && (
           <Section titre="Le but">
             <p>
-              Deux camps : {village} et {loups}. Chaque joueur reçoit une carte secrète. {village}{' '}
+              Deux camps : {village} et {loups}. Chaque joueur reçoit une carte secrète. {capitale(village)}{' '}
               gagne quand il ne reste plus un seul {voix.compteLoups(1).replace(/^1 /, '')} ; {loups}{' '}
-              gagne quand il ne reste que lui.
+              {accord(loups, 'gagne quand il ne reste que lui', 'gagnent quand il ne reste qu’eux')}.
             </p>
             <p>
-              Cupidon peut lier deux joueurs en amoureux, même de camps opposés. Si ce couple mixte
+              {capitale(voix.nomRole('cupidon'))} peut lier deux joueurs en amoureux, même de camps opposés. Si ce couple mixte
               finit seul, les deux derniers survivants, il gagne à lui seul. Si tout le monde meurt en
               même temps, la partie n’est à personne.
             </p>
             {blancEnJeu && (
               <p>
-                {majuscule(voix.nomRole('loupBlanc'))} est de la meute, mais joue pour lui seul : il ne
+                {capitale(voix.nomRole('loupBlanc'))} est de la meute, mais joue pour lui seul : il ne
                 gagne que s’il reste le dernier en vie, contre {village} comme contre {loups}. S’il ne reste que{' '}
                 {loups}, lui compris, la partie continue — trois nuits sans mort la closent sur la victoire des {voix.motLoups()}.
               </p>
@@ -229,14 +226,14 @@ function PanneauRegles({ onFermer }: { onFermer: () => void }) {
                 écoulé ouvre la nuit, confirmé ou non.
               </li>
               <li>
-                <b>Élection du {charge}</b>, si la table en a un : au matin du premier jour par défaut,
+                <b>Élection {de(charge)}</b>, si la table en a un : au matin du premier jour par défaut,
                 ou avant la première nuit selon les réglages. Chaque vivant vote pour un vivant ou
                 s’abstient ; la majorité l’emporte, une égalité est tranchée au sort, sans voix il n’y
                 a personne — et l’élection ne revient pas.
               </li>
               <li>
-                <b>Nuit.</b> Les rôles de nuit jouent en même temps, chacun de son côté. {loups} désigne
-                une victime : la majorité l’emporte, une égalité se tranche au sort, sans voix il n’y a
+                <b>Nuit.</b> Les rôles de nuit jouent en même temps, chacun de son côté. {capitale(loups)}{' '}
+                {accord(loups, 'désigne', 'désignent')} une victime : la majorité l’emporte, une égalité se tranche au sort, sans voix il n’y a
                 pas de victime. Puis {voix.nomRole('sorciere')} joue seule — même morte, pour ne rien
                 trahir.
               </li>
@@ -245,13 +242,13 @@ function PanneauRegles({ onFermer }: { onFermer: () => void }) {
                 l’aube est paisible. Quand un amoureux meurt, l’autre meurt de chagrin aussitôt.
               </li>
               <li>
-                <b>Déclencheurs.</b> {voix.nomRole('chasseur')} mort abat quelqu’un (30 secondes, sinon
-                il emporte sa balle) ; le {charge} mort désigne son successeur (30 secondes, sinon le
+                <b>Déclencheurs.</b> {capitale(voix.nomRole('chasseur'))} mort abat quelqu’un (30 secondes, sinon
+                il emporte sa balle) ; {charge} mort désigne son successeur (30 secondes, sinon le
                 hasard choisit). Un tir peut tout renverser : la victoire ne se regarde qu’ensuite.
               </li>
               <li>
                 <b>Jour.</b> On débat, puis chaque vivant qui peut voter désigne un autre joueur ou
-                s’abstient, et peut changer d’avis jusqu’au bout. La voix du {charge} compte double. Il
+                s’abstient, et peut changer d’avis jusqu’au bout. La voix {de(charge)} compte double. Il
                 faut une majorité stricte : en cas d’égalité, ou sans voix, personne n’est exécuté.
                 Condamné, {voix.nomRole('idiot')} est gracié : sa carte est montrée, il reste en vie
                 mais ne vote plus jamais.
@@ -384,11 +381,11 @@ function ReglagesTable({
     [
       'Composition',
       options.auto
-        ? `${dirComposition(options, nombre, voix)} — celle du moteur, recalculée au nombre réel de joueurs au lancement. Les autres joueurs sont de simples ${voix.nomRole('villageois')}.`
-        : `${dirComposition(options, nombre, voix)} — les autres joueurs sont de simples ${voix.nomRole('villageois')}.`,
+        ? `${dirComposition(options, nombre, voix)} — celle du moteur, recalculée au nombre réel de joueurs au lancement. Les autres joueurs tirent la carte ${voix.nomRole('villageois')}.`
+        : `${dirComposition(options, nombre, voix)} — les autres joueurs tirent la carte ${voix.nomRole('villageois')}.`,
     ],
     [
-      `Le ${charge}`,
+      capitale(charge),
       !options.capitaine
         ? 'Pas de charge à cette table.'
         : options.capitaineAvantNuit1
@@ -396,7 +393,7 @@ function ReglagesTable({
           : 'Élu au matin du premier jour.',
     ],
     [
-      voix.nomRole('chasseur'),
+      capitale(voix.nomRole('chasseur')),
       options.chasseurEmpoisonne
         ? 'Tire même s’il meurt empoisonné ou de chagrin.'
         : 'Ne tire pas s’il meurt empoisonné ou de chagrin.',
@@ -404,7 +401,7 @@ function ReglagesTable({
   ];
   if (sorciere) {
     lignes.push([
-      voix.nomRole('sorciere'),
+      capitale(voix.nomRole('sorciere')),
       options.sorciereSeSauve
         ? 'Peut se sauver elle-même avec sa potion de vie.'
         : 'Ne peut pas se sauver elle-même.',
@@ -412,7 +409,7 @@ function ReglagesTable({
   }
   if (!options.auto && options.roles.includes('ancien')) {
     lignes.push([
-      majuscule(voix.nomRole('ancien')),
+      capitale(voix.nomRole('ancien')),
       options.ancienRancunier
         ? 'S’il meurt de la main du village (vote, tir, poison), tous les pouvoirs du village s’éteignent avec lui.'
         : 'Meurt sans se venger : les pouvoirs du village lui survivent.',
@@ -440,7 +437,7 @@ function ReglagesTable({
     [
       'Fil de discussion',
       options.chat
-        ? `${voix.libelleCanal('village')} discute par écrit le jour ; ${voix.libelleCanal('loups')} a son canal la nuit.`
+        ? `${voix.libelleCanal('village')} discute par écrit le jour. ${voix.libelleCanal('loups')} a son canal la nuit.`
         : `Pas de fil écrit le jour ; seul ${voix.libelleCanal('loups')} a son canal la nuit.`,
     ],
     [

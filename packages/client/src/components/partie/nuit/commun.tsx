@@ -14,6 +14,7 @@ import type { RoleId } from '@garoutom/engine';
 import { useEffect, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 
+import { guillemets } from '../../../lib/francais.js';
 import { useSkinId, useVoix } from '../../../lib/partie.js';
 import { useStore } from '../../../lib/store.js';
 import { peauDuSkin, type Skin } from '../../../skins/registre.js';
@@ -145,7 +146,7 @@ export function Consigne({
       <h2 className="sr-only">{titre}</h2>
       {legende !== undefined ? (
         <p data-testid="consigne-nuit" className="t-legende m-0 text-center">
-          « {legende} »
+          {guillemets(legende)}
         </p>
       ) : (
         <p

@@ -16,6 +16,7 @@ import { BoutonSon, LienArcade } from '@tombp/arcade';
 import { useMemo } from 'react';
 
 import { Frise } from '../../caprices/index.js';
+import { guillemets } from '../../../lib/francais.js';
 import { ARCADE_ID } from '../../../lib/identity.js';
 import { useGame, useNoms, useRoom, useSkinId, useVoix } from '../../../lib/partie.js';
 import { useStore } from '../../../lib/store.js';
@@ -82,7 +83,7 @@ export function SceneTV() {
                 {compte.ont} sur {compte.sur} <span className="text-[18px] text-[var(--encre-2)]">{compte.ont > 1 ? 'ont voté' : 'a voté'}</span>
               </p>
             )}
-            <p className="t-legende m-0 text-[var(--encre-narrateur)]">« {voix.legendeEcran(cleLegendeDuMoment(game.phase))} »</p>
+            <p className="t-legende m-0 text-[var(--encre-narrateur)]">{guillemets(voix.legendeEcran(cleLegendeDuMoment(game.phase)))}</p>
           </div>
         </div>
       </div>

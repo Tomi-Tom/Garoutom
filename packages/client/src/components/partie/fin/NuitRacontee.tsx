@@ -18,6 +18,7 @@ import { useId, useState } from 'react';
 
 import type { GameView, LogEntry } from '@garoutom/engine';
 
+import { guillemets } from '../../../lib/francais.js';
 import { useVoix } from '../../../lib/partie.js';
 import { Cuvette } from '../../caprices/index.js';
 import { Frontispice } from '../../habit/Frontispice.js';
@@ -48,7 +49,7 @@ function TetePlanche({ planche, onPleinEcran }: { planche: Planche; onPleinEcran
       >
         <Vignette nom={planche.vignette} />
       </button>
-      <p className="t-legende m-0 flex-1 text-left">« {voix.legendeRecit(planche.legende)} »</p>
+      <p className="t-legende m-0 flex-1 text-left">{guillemets(voix.legendeRecit(planche.legende))}</p>
     </div>
   );
 }
@@ -81,7 +82,7 @@ function PlancheMobile({
             <RubriquePlanche planche={planche} />
           </span>
           {!ouverte && (
-            <span className="t-legende flex-1 text-[16px] leading-5">« {voix.legendeRecit(planche.legende)} »</span>
+            <span className="t-legende flex-1 text-[16px] leading-5">{guillemets(voix.legendeRecit(planche.legende))}</span>
           )}
           <Chevron ouvert={ouverte} />
         </button>
@@ -139,7 +140,7 @@ export function NuitRacontee({ game }: { game: GameView }) {
       {!large && (
         <figure className="m-0 mt-2.5 flex flex-col items-center">
           <Frontispice format="bandeau" />
-          <figcaption className="t-legende mt-1.5 text-center">« {voix.legendeEcran('revelation')} »</figcaption>
+          <figcaption className="t-legende mt-1.5 text-center">{guillemets(voix.legendeEcran('revelation'))}</figcaption>
         </figure>
       )}
 

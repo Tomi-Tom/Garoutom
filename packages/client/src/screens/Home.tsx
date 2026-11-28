@@ -24,12 +24,8 @@ import { Frontispice } from '../components/habit/Frontispice.js';
 import { useEstLarge } from '../components/useEstLarge.js';
 import { CODE_LENGTH, codeDeLUrl, normaliseCode, ouvrirTable, rejoindreTable } from '../lib/actions.js';
 import { ARCADE_ID, loadName, MAX_NAME_LENGTH } from '../lib/identity.js';
+import { guillemets } from '../lib/francais.js';
 import { useVoix } from '../lib/partie.js';
-
-/** La légende du Caprice 43, entre guillemets français et espaces insécables. */
-function entreGuillemets(texte: string): string {
-  return `« ${texte.replace(/^[«\s]+|[»\s]+$/g, '')} »`;
-}
 
 export function Home() {
   const [nom, setNom] = useState(loadName);
@@ -89,7 +85,7 @@ export function Home() {
 
   const legende = (
     <p className="t-legende m-0 text-center" data-legende="accueil">
-      {entreGuillemets(voix.legendeEcran('accueil'))}
+      {guillemets(voix.legendeEcran('accueil'))}
     </p>
   );
 

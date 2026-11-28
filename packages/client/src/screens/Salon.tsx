@@ -57,6 +57,7 @@ import { BoutonRegles } from '../components/Regles.js';
 import { useEstLarge } from '../components/useEstLarge.js';
 import { lancerPartie, quitterTable, reglerOptions } from '../lib/actions.js';
 import { ARCADE_ID } from '../lib/identity.js';
+import { accord, capitale, de, guillemets } from '../lib/francais.js';
 import { useVoix } from '../lib/partie.js';
 import { useReglages } from '../lib/reglages.js';
 import { useStore } from '../lib/store.js';
@@ -578,10 +579,6 @@ function Rubrique({ titre, aside, id }: { titre: string; aside?: string; id?: st
   );
 }
 
-function majuscule(texte: string): string {
-  return texte.replace(/^./, (lettre) => lettre.toUpperCase());
-}
-
 /* ------------------------------------------------------------------ */
 /* La table : le code, les sièges                                      */
 /* ------------------------------------------------------------------ */
@@ -643,7 +640,7 @@ function PanneauTable({
       pupitre={
         cercle ? (
           <>
-            <p className="t-legende m-0 text-center">«&nbsp;{legende.replace(/^[«\s]+|[»\s]+$/g, '')}&nbsp;»</p>
+            <p className="t-legende m-0 text-center">{guillemets(legende)}</p>
             {libres > 0 && <p className="t-statut m-0 text-center">{phraseLibres}</p>}
           </>
         ) : null
@@ -661,7 +658,7 @@ function PanneauTable({
           {room.code}
         </p>
       </div>
-      {!cercle && <p className="t-legende m-0">«&nbsp;{legende.replace(/^[«\s]+|[»\s]+$/g, '')}&nbsp;»</p>}
+      {!cercle && <p className="t-legende m-0">{guillemets(legende)}</p>}
 
       <div className="flex flex-wrap gap-2">
         <Bouton variante="secondaire" style={{ minHeight: 44 }} onClick={onCopierCode}>
@@ -1110,9 +1107,9 @@ function Recap({
   const secondes = (valeur: number): string =>
     valeur >= 120 && valeur % 60 === 0 ? `${String(valeur / 60)} minutes` : `${String(valeur)} secondes`;
   const lignes: [string, string][] = [
-    ['La donne', `${phraseComposition(voix, loups, roles)} — les autres joueurs sont de simples ${voix.nomRole('villageois')}.`],
+    ['La donne', `${phraseComposition(voix, loups, roles)} — les autres joueurs tirent la carte ${voix.nomRole('villageois')}.`],
     [
-      `Le ${charge}`,
+      capitale(charge),
       !options.capitaine
         ? 'Pas de charge à cette table.'
         : options.capitaineAvantNuit1
@@ -1200,7 +1197,7 @@ function Composition({
             <span className="font-semibold" data-testid="composition-reglee">
               {phraseComposition(voix, options.loups, options.roles)}
             </span>
-            <span className="t-statut block">les autres joueurs sont de simples {voix.nomRole('villageois')}.</span>
+            <span className="t-statut block">les autres joueurs tirent la carte {voix.nomRole('villageois')}.</span>
           </p>
           {/*
             Les suggestions du moteur : la référence, une chasse, un village
@@ -1277,7 +1274,7 @@ function Composition({
                 </span>
                 <span>
                   <span className="block text-[15px] leading-5 font-semibold" style={{ color: 'var(--camp-meute)' }}>
-                    {majuscule(voix.motLoups())}
+                    {capitale(voix.motLoups())}
                   </span>
                   <span className="t-statut block">jamais autant que les autres</span>
                 </span>
@@ -1295,7 +1292,7 @@ function Composition({
                 onCommit={(loups) => void reglerOptions({ loups })}
               />
             </div>
-            <div className="grid grid-cols-4 gap-1.5" role="group" aria-label="Rôles spéciaux">
+            <div className="grid grid-cols-3 gap-1.5" role="group" aria-label="Rôles spéciaux">
               {SPECIAL_ROLES.map((role) => (
                 <CarteAcocher
                   key={role}
@@ -1350,7 +1347,7 @@ function CarteAcocher({
       title={origine}
       disabled={!editable}
       onClick={onToggle}
-      className="flex min-h-[84px] min-w-0 flex-col items-start gap-0.5 px-1.5 pt-1.5 pb-1 text-left"
+      className="flex min-h-[84px] min-w-0 flex-col items-start gap-0.5 px-1 pt-1.5 pb-1 text-left sm:px-1.5"
       style={{
         cursor: editable ? 'pointer' : 'default',
         background: retenu ? 'var(--action-fond)' : 'transparent',
@@ -1359,8 +1356,8 @@ function CarteAcocher({
       }}
     >
       <SymboleRole role={role} taille={24} decoratif />
-      <span className="block text-[14px] leading-4 font-semibold" style={{ overflowWrap: 'anywhere' }}>
-        {majuscule(voix.nomRole(role))}
+      <span className="block text-[13px] leading-4 font-semibold" style={{ hyphens: 'auto', WebkitHyphens: 'auto', overflowWrap: 'anywhere' }}>
+        {capitale(voix.nomRole(role))}
       </span>
       {optionnel ? <span className="t-statut" style={{ color: retenu ? 'var(--action-texte)' : undefined }}>optionnel</span> : null}
     </button>
@@ -1375,13 +1372,13 @@ function CarteVillage({ nombre, options, voix }: { nombre: number; options: Game
   const origine = reference === voix.nomRole('villageois') ? undefined : `Rôle d’origine : ${reference}`;
   return (
     <div
-      className="flex min-h-[84px] min-w-0 flex-col items-start gap-0.5 px-1.5 pt-1.5 pb-1"
+      className="flex min-h-[84px] min-w-0 flex-col items-start gap-0.5 px-1 pt-1.5 pb-1 sm:px-1.5"
       title={origine}
       style={{ background: 'var(--creux)' }}
       data-carte-village=""
     >
       <SymboleRole role="villageois" taille={24} decoratif />
-      <span className="block text-[14px] leading-4 font-semibold" style={{ overflowWrap: 'anywhere' }}>
+      <span className="block text-[13px] leading-4 font-semibold" style={{ hyphens: 'auto', WebkitHyphens: 'auto', overflowWrap: 'anywhere' }}>
         {voix.nomRole('villageois')}
       </span>
       <span className="t-statut">× {simples}, le reste</span>
@@ -1416,7 +1413,7 @@ function RolesOptionnels({
         Rôles optionnels
         <span className="t-statut pl-2 font-normal">pour aller plus loin — jamais dans la composition automatique</span>
       </p>
-      <div className="grid grid-cols-4 gap-1.5" role="group" aria-label="Rôles optionnels">
+      <div className="grid grid-cols-3 gap-1.5" role="group" aria-label="Rôles optionnels">
         {TOUS_OPTIONNELS.map((role) => (
           <CarteAcocher
             key={role}
@@ -1455,7 +1452,7 @@ function SeuilConseille({
   const seuil = OPTIONAL_ROLE_MIN_PLAYERS[role];
   return (
     <p className="t-statut m-0" data-testid={`seuil-${role}`} style={{ color: 'var(--encre)' }}>
-      {majuscule(voix.nomRole(role))} : Conseillé dès {String(seuil)} joueurs — la table en compte {String(nombre)}.
+      {capitale(voix.nomRole(role))} : Conseillé dès {String(seuil)} joueurs — la table en compte {String(nombre)}.
     </p>
   );
 }
@@ -1721,8 +1718,8 @@ const REGLAGES: readonly {
   {
     cle: 'capitaine',
     label: (_voix, charge) => `Élire ${charge}`,
-    hint: (_voix, charge) =>
-      `La table élit ${charge} : sa voix compte double au vote du village, et mort, il désigne son successeur.`,
+    hint: (voix, charge) =>
+      `La table élit ${charge} : sa voix compte double au vote ${de(voix.nomCamp('village'))}, et mort, il désigne son successeur.`,
   },
   {
     cle: 'capitaineAvantNuit1',
@@ -1732,19 +1729,19 @@ const REGLAGES: readonly {
   },
   {
     cle: 'chasseurEmpoisonne',
-    label: (voix) => `${majuscule(voix.nomRole('chasseur'))} empoisonné tire`,
+    label: (voix) => `${capitale(voix.nomRole('chasseur'))} empoisonné tire`,
     hint: (voix) =>
       `Par défaut, ${voix.nomRole('chasseur')} mort empoisonné ou de chagrin n’emporte personne. Ici, il tire quelle que soit sa mort.`,
   },
   {
     cle: 'sorciereSeSauve',
-    label: (voix) => `${majuscule(voix.nomRole('sorciere'))} peut se sauver`,
+    label: (voix) => `${capitale(voix.nomRole('sorciere'))} peut se sauver`,
     hint: (voix) =>
-      `${majuscule(voix.nomRole('sorciere'))} peut servir sa potion de vie sur elle-même quand la meute l’attaque. Désactivé, elle ne le peut pas.`,
+      `${capitale(voix.nomRole('sorciere'))} peut servir sa potion de vie sur elle-même quand ${voix.nomCamp('loups')} ${accord(voix.nomCamp('loups'), 'l’attaque', 'l’attaquent')}. Désactivé, elle ne le peut pas.`,
   },
   {
     cle: 'ancienRancunier',
-    label: (voix) => `Rancune ${deNom(voix.nomRole('ancien'))}`,
+    label: (voix) => `Rancune ${de(voix.nomRole('ancien'))}`,
     hint: (voix) =>
       `Si ${voix.nomRole('ancien')} meurt de la main du village — vote, tir ou poison —, tous les pouvoirs du village s’éteignent avec lui. Désactivé, il meurt sans se venger.`,
   },
@@ -1775,12 +1772,6 @@ const REGLAGES: readonly {
   },
 ];
 
-/** « de l’Ancien », « du Corbeau », « de la Petite Fille » : le nom du skin porte déjà son article. */
-function deNom(nom: string): string {
-  if (/^le /i.test(nom)) return `du ${nom.slice(3)}`;
-  if (/^les /i.test(nom)) return `des ${nom.slice(4)}`;
-  return `de ${nom}`;
-}
 
 function Interrupteurs({
   options,
@@ -1811,7 +1802,7 @@ function Interrupteurs({
             label={reglage.label(voix, charge)}
             hint={
               reglage.cle === 'capitaineAvantNuit1' && !options.capitaine
-                ? `${reglage.hint(voix, charge)} Nécessite un capitaine.`
+                ? `${reglage.hint(voix, charge)} Nécessite l’élection ${de(charge)}.`
                 : reglage.cle === 'sorciereSeSauve' && !sorciereEnJeu
                   ? `${reglage.hint(voix, charge)} Sans effet : aucune ${voix.nomRole('sorciere')} dans la composition.`
                   : reglage.cle === 'ancienRancunier' && !ancienEnJeu

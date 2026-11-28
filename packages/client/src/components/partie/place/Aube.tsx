@@ -17,6 +17,7 @@
  * `Aube-Corbeau` en fait foi) : c'est la nouvelle qui pèse sur le vote du jour.
  */
 
+import { guillemets } from '../../../lib/francais.js';
 import { useNoms, useSkinId, useVoix } from '../../../lib/partie.js';
 import { peauDuSkin } from '../../../skins/registre.js';
 import { Icone } from '../../habit/Icone.js';
@@ -80,7 +81,7 @@ export function Aube({ planche, debut, onPasser }: { planche: PlancheAube; debut
       </p>
       <Vignette nom={vignette} taille={96} />
       <p data-testid="aube-legende" className="t-legende m-0 text-center text-[var(--encre-narrateur)]">
-        « {legende} »
+        {guillemets(legende)}
       </p>
       <span aria-hidden="true" className="block h-[0.75px] w-24 shrink-0 bg-[var(--filet)]" />
       <div className="flex min-h-0 flex-col gap-2 self-stretch overflow-hidden">

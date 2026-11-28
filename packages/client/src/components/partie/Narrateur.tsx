@@ -49,6 +49,7 @@ import { useEffect, useMemo, useState } from 'react';
 import type { GameEvent, PhaseKind } from '@garoutom/engine';
 
 import { CRIEUR } from '../../anim/tokens.js';
+import { guillemets } from '../../lib/francais.js';
 import { useGame, useNoms, useSkinId, useVoix } from '../../lib/partie.js';
 import { useStore, type EvenementRecu } from '../../lib/store.js';
 import { peauDuSkin, resoudre, type CleLegendeEcran, type Skin, type Voix } from '../../skins/registre.js';
@@ -517,7 +518,7 @@ export function Narrateur({ className = '', uneLigne = false }: { className?: st
             data-testid="crieur-legende"
             className={`t-legende w-full overflow-hidden text-center text-[var(--encre-narrateur)] ${lignesMax}`}
           >
-            « {voix.legendeEcran(cleLegendeDuMoment(phase))} »
+            {guillemets(voix.legendeEcran(cleLegendeDuMoment(phase)))}
           </span>
         ) : (
           <span

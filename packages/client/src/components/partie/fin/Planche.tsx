@@ -17,6 +17,7 @@ import { createPortal } from 'react-dom';
 
 import { campOf, type GameView, type LogEntry, type RoleId } from '@garoutom/engine';
 
+import { guillemets } from '../../../lib/francais.js';
 import { useNoms, useSkinId, useVoix } from '../../../lib/partie.js';
 import { peauDuSkin, resoudre } from '../../../skins/registre.js';
 import { BarrePouce, Bouton, Cuvette } from '../../caprices/index.js';
@@ -288,7 +289,7 @@ export function PlanchePleinEcran({
               libelle={`Vignette : ${SUJET_DE_LA_VIGNETTE[planche.vignette]}`}
             />
           </div>
-          <p className="t-legende m-0 mt-[22px] max-w-[300px] text-[20px] leading-7">« {voix.legendeRecit(planche.legende)} »</p>
+          <p className="t-legende m-0 mt-[22px] max-w-[300px] text-[20px] leading-7">{guillemets(voix.legendeRecit(planche.legende))}</p>
           {planche.entrees.length > 0 && (
             <LignesPlanche
               entrees={planche.entrees}

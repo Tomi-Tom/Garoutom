@@ -29,6 +29,7 @@ import type { GameView } from '@garoutom/engine';
 
 import { BarrePouce, Bouton } from '../caprices/index.js';
 import { jouer } from '../../lib/actions.js';
+import { capitale, guillemets } from '../../lib/francais.js';
 import { useGame, useNoms, useSkinId, useVoix } from '../../lib/partie.js';
 import { peauDuSkin, type CleLegendeEcran } from '../../skins/registre.js';
 import { dire, listeDeNoms } from './Narrateur.js';
@@ -103,11 +104,6 @@ export interface ZonesAction {
   barre: ReactNode;
 }
 
-/** La première lettre en capitale — « le Bouc émissaire » ouvre une phrase. */
-function capitale(texte: string): string {
-  return texte.charAt(0).toLocaleUpperCase('fr') + texte.slice(1);
-}
-
 /** La consigne du rôle (`--t-jeu`, trois lignes au plus). */
 function Consigne({ children }: { children: ReactNode }) {
   return (
@@ -121,7 +117,7 @@ function Consigne({ children }: { children: ReactNode }) {
 export function LegendeDuGraveur({ texte }: { texte: string }) {
   return (
     <p data-testid="consigne" data-legende="" className="t-legende m-0 line-clamp-2 w-full text-center text-[var(--encre-narrateur)]">
-      « {texte} »
+      {guillemets(texte)}
     </p>
   );
 }

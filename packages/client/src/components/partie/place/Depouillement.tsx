@@ -19,6 +19,7 @@ import type { GameEvent, RoleId } from '@garoutom/engine';
 
 import { CarteRole } from '../../habit/CarteRole.js';
 import { Glyphe } from '../../habit/glyphes.js';
+import { guillemets } from '../../../lib/francais.js';
 import { useNoms, useSkinId, useVoix } from '../../../lib/partie.js';
 import { useStore, type EvenementRecu } from '../../../lib/store.js';
 import { peauDuSkin } from '../../../skins/registre.js';
@@ -143,7 +144,7 @@ export function Depouillement({
           {verdict}
         </p>
       </div>
-      <p className="t-legende m-0 text-center text-[var(--encre-narrateur)]">« {voix.legendeEcran('depouillement')} »</p>
+      <p className="t-legende m-0 text-center text-[var(--encre-narrateur)]">{guillemets(voix.legendeEcran('depouillement'))}</p>
     </CadrePlanche>
   );
 }

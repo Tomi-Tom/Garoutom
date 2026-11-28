@@ -38,6 +38,7 @@ import { createPortal } from 'react-dom';
 import { campOf, type GameView, type RoleId } from '@garoutom/engine';
 
 import { APPUI_ARMEMENT_MS, APPUI_CRANS, LECTURE_MAX_MS } from '../../anim/tokens.js';
+import { guillemets } from '../../lib/francais.js';
 import { useGame, useNoms, useSkinId, useVoix } from '../../lib/partie.js';
 import { useReglages } from '../../lib/reglages.js';
 import { peauDuSkin, resoudre, type Voix } from '../../skins/registre.js';
@@ -467,7 +468,7 @@ function useAnnonce(game: GameView | null): string {
   const savoir = useSavoir(game);
   if (savoir === null) return game !== null && game.phase === 'voleur' ? PAS_ENCORE_REVELEE : '';
   const { moi, ame, complices, carnet, trios, fratrie } = savoir;
-  const morceaux = [`Votre carte : ${voix.nomRole(moi.role)}.`, `« ${voix.legendeRole(moi.role)} »`];
+  const morceaux = [`Votre carte : ${voix.nomRole(moi.role)}.`, guillemets(voix.legendeRole(moi.role))];
   if (ame !== null) morceaux.push(`Votre âme sœur : ${ame}.`);
   if (fratrie.length > 0) morceaux.push(`Votre fratrie : ${fratrie.join(', ')}.`);
   if (complices.length > 0) {

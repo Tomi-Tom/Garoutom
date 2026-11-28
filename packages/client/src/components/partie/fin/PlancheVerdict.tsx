@@ -18,6 +18,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import type { GameView, Winner } from '@garoutom/engine';
 
 import { quitterTable, revanche } from '../../../lib/actions.js';
+import { capitale, guillemets } from '../../../lib/francais.js';
 import { ARCADE_ID } from '../../../lib/identity.js';
 import { useNoms, useVoix } from '../../../lib/partie.js';
 import { useReglages } from '../../../lib/reglages.js';
@@ -32,11 +33,6 @@ import type { VerdictSiege } from './verdict.js';
 
 const L = 240;
 const H = 56;
-
-/** La première lettre en capitale : « la meute » devient « La meute ». */
-function capitale(texte: string): string {
-  return texte.charAt(0).toLocaleUpperCase('fr') + texte.slice(1);
-}
 
 /**
  * Le cartouche du camp vainqueur, en grand (§ 5.3 à 56 px) : la forme dit le
@@ -248,7 +244,7 @@ export function Verdict({
         <p role="status" className="sr-only">
           {sort.phrase} · {chiffre}
         </p>
-        <p className="t-legende m-0 text-[20px] leading-7">« {voix.legendeEcran('fin')} »</p>
+        <p className="t-legende m-0 text-[20px] leading-7">{guillemets(voix.legendeEcran('fin'))}</p>
         <span className="mt-3.5 max-lg:hidden">
           <Vignette nom="sablier" />
         </span>
@@ -271,4 +267,3 @@ export function Verdict({
     </section>
   );
 }
-
