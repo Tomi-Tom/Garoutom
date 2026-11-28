@@ -8,6 +8,7 @@
 import {
   CHOOSABLE_ROLES,
   IllegalActionError,
+  isRecord,
   OPTIONAL_ROLES,
   SPECIAL_ROLES,
   type ChoosableRoleId,
@@ -43,10 +44,6 @@ export const DEFAULT_OPTIONS: GameOptions = {
 /** Bornes des minuteries, en secondes. */
 export const NIGHT_SECONDS = { min: 15, max: 120 } as const;
 export const DAY_SECONDS = { min: 60, max: 900 } as const;
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
 
 function bool(raw: unknown, fallback: boolean): boolean {
   return typeof raw === 'boolean' ? raw : fallback;

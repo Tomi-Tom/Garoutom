@@ -1,11 +1,9 @@
 /**
  * Le cadrage des messages du canal temps réel.
  *
- * Socket.IO apportait ce cadrage sans qu'on ait à y penser : un nom
- * d'évènement, une charge utile, et un accusé de réception corrélé à la
- * demande. Il ne tourne pas partout — un Worker n'a ni Express ni Socket.IO —
- * alors que le WebSocket natif, lui, existe dans tous les hébergements
- * envisageables. Ce fichier est donc le strict nécessaire pour s'en passer.
+ * Le WebSocket natif (D5) ne porte que des messages : ce fichier leur donne
+ * un nom d'évènement, une charge utile, et un accusé de réception corrélé à
+ * la demande — le strict nécessaire, qui tourne partout, Worker compris.
  *
  * Trois cadres suffisent à toute la conversation :
  *
@@ -33,7 +31,8 @@
  * canal se reconnecte plutôt que de geler la table en silence (D23).
  */
 
-import { CAPABILITIES, type Ack, type Capability } from './protocol.js';
+import { CAPABILITIES, type Ack, type Capability, type ServerToClientEvents } from './protocol.js';
+import { isRecord } from './types.js';
 
 /** Une demande du client, qui attend un accusé portant le même numéro. */
 export interface RequestFrame {
@@ -64,7 +63,7 @@ export interface AckFrame {
 /** Un message poussé par le serveur, sans demande préalable. */
 export interface EventFrame {
   t: 'ev';
-  e: 'sync' | 'notice';
+  e: keyof ServerToClientEvents;
   d: unknown;
 }
 
@@ -98,8 +97,7 @@ export type ServerFrame = AckFrame | EventFrame | HelloFrame | PongFrame;
 /**
  * Taille maximale d'un message, en octets.
  *
- * Reprend la limite que Socket.IO appliquait déjà (`maxHttpBufferSize`). Un
- * cadre plus gros est rejeté **avant analyse** : refuser après avoir parcouru
+ * Un cadre plus gros est rejeté **avant analyse** : refuser après avoir parcouru
  * dix mégaoctets de JSON, c'est offrir la dépense à l'attaquant.
  */
 export const MAX_FRAME_BYTES = 16 * 1024;
@@ -115,11 +113,6 @@ export const MAX_SERVER_FRAME_BYTES = 512 * 1024;
 
 export function encodeFrame(frame: ClientFrame | ServerFrame): string {
   return JSON.stringify(frame);
-}
-
-/** Un objet, et rien d'autre : ni tableau, ni `null`. */
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
 /** Un numéro de corrélation utilisable : entier, fini, positif. */

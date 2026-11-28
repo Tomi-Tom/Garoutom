@@ -141,8 +141,6 @@ const PRENOMS = [
   'Octave', 'Simone',
 ];
 
-/** Les refus que le client ne retente pas (`client/src/lib/actions.ts`). */
-const REFUS_DEFINITIFS: ReadonlySet<string> = new Set(['gone', 'started', 'full']);
 /** Les attentes entre deux reprises ratées, comme le client. */
 const DELAIS_REPRISE_MS: readonly number[] = [1_000, 2_000, 4_000];
 

@@ -1,8 +1,8 @@
 /**
  * Le canal côté client : corréler les accusés, survivre aux coupures.
  *
- * C'est la pièce que Socket.IO fournissait et qu'il faut désormais tenir
- * soi-même. Deux comportements comptent plus que tous les autres :
+ * Le WebSocket natif ne fournit rien de tout cela (D5) : le canal le tient
+ * lui-même. Deux comportements comptent plus que tous les autres :
  *
  * - **une demande obtient sa réponse, et pas celle du voisin** — deux clics
  *   rapprochés ne doivent jamais voir leurs accusés échangés ;

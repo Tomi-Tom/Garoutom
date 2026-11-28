@@ -28,8 +28,10 @@ import {
   encodeFrame,
   HEARTBEAT_MS,
   IllegalActionError,
+  isRecord,
   PROTOCOL_VERSION,
   type Ack,
+  type ClientToServerEvents,
   type ServerFrame,
 } from '@garoutom/engine';
 
@@ -64,14 +66,15 @@ type Handler = (context: {
 }) => Promise<unknown>;
 
 /**
- * La table d'aiguillage.
+ * La table d'aiguillage : une entrée par demande du contrat
+ * (`ClientToServerEvents`), ni plus ni moins — le typage y veille.
  *
  * Un nom d'évènement absent d'ici est refusé : c'est la seule liste qui fait
  * foi, et un client ne peut donc atteindre que ce qu'on a explicitement
  * ouvert. Le siège de l'auteur d'une action ne voyage jamais dans la charge
  * utile — il vient de la session.
  */
-const HANDLERS: Record<string, Handler> = {
+const HANDLERS: Readonly<Record<string, Handler>> = {
   'room:create': ({ manager, id, payload }) => manager.create(id, payload.name, payload.options),
   'room:join': ({ manager, id, payload }) =>
     manager.join(id, payload.code, payload.name, payload.token, payload.lastSeq),
@@ -80,17 +83,13 @@ const HANDLERS: Record<string, Handler> = {
   'room:rematch': ({ manager, id }) => manager.rematch(id),
   'room:leave': ({ manager, id }) => manager.leave(id),
   'game:action': ({ manager, id, payload }) => manager.action(id, payload.action),
-};
+} satisfies Record<keyof ClientToServerEvents, Handler>;
 
 /** Les demandes qui cherchent une place : elles ne ferment pas une socket non assise. */
 const SEATING = new Set(['room:create', 'room:join']);
 
 /** La fenêtre où l'on compte les refus de quota avant de fermer. */
 const REFUSAL_WINDOW_MS = 10_000;
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
 
 /** Une demande qui porte un jeton de reprise (sa validité, seule la table la connaît). */
 function carriesToken(data: unknown): boolean {

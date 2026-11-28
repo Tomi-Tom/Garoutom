@@ -14,7 +14,7 @@
  */
 
 import { MAX_PLAYERS } from './options.js';
-import { IllegalActionError, type Action, type ChatChannel } from './types.js';
+import { IllegalActionError, isRecord, type Action, type ChatChannel } from './types.js';
 
 /** Un pseudo : 16 points de code au plus, après nettoyage (R103). */
 export const MAX_NAME_LENGTH = 16;
@@ -83,10 +83,6 @@ export function cleanName(raw: unknown): string {
 
 function refus(message: string): never {
   throw new IllegalActionError(message, 'action');
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
 /** Un siège : un entier sûr, dans `[0, seats)`. Ni chaîne, ni tableau, ni `1.5`. */

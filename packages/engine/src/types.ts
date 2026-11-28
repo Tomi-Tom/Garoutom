@@ -685,3 +685,8 @@ export class IllegalActionError extends Error {
     super(message);
   }
 }
+
+/** Un objet, et rien d'autre : ni tableau, ni `null` — la première garde de toute donnée venue du dehors. */
+export function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}

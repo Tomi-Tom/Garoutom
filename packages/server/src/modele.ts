@@ -14,6 +14,7 @@
  */
 
 import {
+  isRecord,
   isRngState,
   MAX_PLAYERS,
   sanitizeOptions,
@@ -98,10 +99,6 @@ export interface Room {
 }
 
 const STATUTS: readonly RoomStatus[] = ['lobby', 'playing', 'finished'];
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
 
 function dateOrNull(value: unknown): number | null {
   return typeof value === 'number' && Number.isFinite(value) ? value : null;
