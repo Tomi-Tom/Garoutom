@@ -528,6 +528,18 @@ describe('<Salon /> — au téléphone, on invite d’un seul geste', () => {
     expect(partager).toHaveBeenCalledWith(expect.objectContaining({ url: expect.stringContaining('?table=TEST') as string }));
   });
 
+  it('sous six joueurs, la donne montrée est celle de six, jamais « 2 loups · 0 rôle »', async () => {
+    useStore.getState().applySync(sync(1));
+    useStore.setState({ playerId: 'p0' });
+    const utilisateur = userEvent.setup();
+    render(<Salon room={useStore.getState().room!} />);
+
+    await utilisateur.click(screen.getByRole('button', { name: /La donne/ }));
+    expect(screen.getByTestId('donne-salon')).toHaveTextContent(/À partir de 6 joueurs\s*: 2 loups · la Voyante · la Sorcière/);
+    expect(screen.getByText('2 loups · 2 rôles')).toBeInTheDocument();
+    expect(screen.getByText('pour 6 joueurs')).toBeInTheDocument();
+  });
+
   it('au complet, on passe à la donne ; « Inviter » reste à côté du code, le lien dans le menu', async () => {
     useStore.getState().applySync(sync(6));
     useStore.setState({ playerId: 'p0' });

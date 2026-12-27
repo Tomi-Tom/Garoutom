@@ -158,6 +158,8 @@ export function Salon({ room }: { room: RoomView }) {
   const peutLancer = assezDeMonde && erreurComposition === null;
   const assis = [...room.players].sort((a, b) => a.seat - b.seat);
   const libres = MAX_PLAYERS - nombre;
+  // Sous six joueurs, rien ne se joue : on montre la donne prévue pour six.
+  const pourLaDonne = Math.max(MIN_PLAYERS, nombre);
 
   /*
     « A rejoint » : chaque arrivée allume une fenêtre du village, puis
@@ -334,12 +336,12 @@ export function Salon({ room }: { room: RoomView }) {
       editable={hote}
       voix={voix}
       avecUnivers={parEtapes}
-      recap={parEtapes && etape === 'regles' ? <Recap options={room.options} nombre={nombre} voix={voix} aviser={raisonLancement} /> : null}
+      recap={parEtapes && etape === 'regles' ? <Recap options={room.options} nombre={pourLaDonne} voix={voix} aviser={raisonLancement} /> : null}
     />
   );
 
   const lignes = (
-    <LignesResume options={room.options} nombre={nombre} voix={voix} editable={hote} volet={voletVu} onOuvrir={setVolet} />
+    <LignesResume options={room.options} nombre={pourLaDonne} voix={voix} editable={hote} volet={voletVu} onOuvrir={setVolet} />
   );
   const chapitre =
     voletVu === null ? null : (
@@ -388,7 +390,7 @@ export function Salon({ room }: { room: RoomView }) {
     } else if (etape === 'donne') {
       barre = (
         <BarrePouce>
-          <ResumeDonne options={room.options} nombre={nombre} voix={voix} />
+          <ResumeDonne options={room.options} nombre={pourLaDonne} voix={voix} />
           <Bouton variante="primaire" style={{ flex: '0 0 196px' }} onClick={() => setEtape(SUIVANT.donne)}>
             Suivant : les règles
           </Bouton>
@@ -1279,7 +1281,7 @@ function Recap({
   const { loups, roles } = compositionEffective(options, nombre);
   const charge = peauDuSkin(options.skin).charge;
   const secondes = (valeur: number): string =>
-    valeur >= 120 && valeur % 60 === 0 ? `${String(valeur / 60)} minutes` : `${String(valeur)} secondes`;
+    valeur >= 120 && valeur % 60 === 0 ? `${String(valeur / 60)}\u00a0minutes` : `${String(valeur)}\u00a0secondes`;
   const lignes: [string, string][] = [
     ['La donne', `${phraseComposition(voix, loups, roles)} — les autres joueurs tirent la carte ${voix.nomRole('villageois')}.`],
     [
@@ -1290,7 +1292,7 @@ function Recap({
           ? 'Élu avant la première nuit.'
           : 'Élu au matin du premier jour.',
     ],
-    ['Minuteries', `Nuit : ${secondes(options.tempsNuit)} par étape. Jour : ${secondes(options.tempsJour)}.`],
+    ['Minuteries', `Nuit\u00a0: ${secondes(options.tempsNuit)} par étape. Jour\u00a0: ${secondes(options.tempsJour)}.`],
   ];
   return (
     <section className="flex flex-col gap-2" aria-label="Récapitulatif" data-testid="recap-salon">
@@ -1329,24 +1331,26 @@ function Composition({
   voix: Voix;
 }) {
   const suggestionsDuSkin = peauDuSkin(options.skin).suggestions;
+  // La donne se règle pour six au moins, même quand la table se remplit encore.
+  const prevus = Math.max(MIN_PLAYERS, nombre);
   /*
     Les suggestions du moteur, sans doublon : à six joueurs, la référence, la
     chasse et le village outillé du moteur coïncident — trois boutons identiques
     ne seraient pas trois choix. La composition seule décide de l'identité.
   */
-  const brutes = suggestionsFor(nombre);
+  const brutes = suggestionsFor(prevus);
   const actives = brutes.filter(
     (suggestion, rang) =>
       brutes.findIndex(
         (autre) => autre.loups === suggestion.loups && memeRoles(autre.roles, suggestion.roles),
       ) === rang,
   );
-  const reference = autoComposition(nombre);
+  const reference = autoComposition(prevus);
 
   return (
     <fieldset className="m-0 flex min-w-0 flex-col gap-3 border-0 p-0">
       <legend className="sr-only">La composition</legend>
-      <Vignettes options={options} nombre={nombre} />
+      <Vignettes options={options} nombre={prevus} />
 
       <Interrupteur
         id="auto"
@@ -1360,9 +1364,9 @@ function Composition({
 
       {options.auto ? (
         <p className="m-0 text-base leading-6">
-          Pour {String(nombre)} joueur{nombre > 1 ? 's' : ''} aujourd'hui :{' '}
+          {nombre < MIN_PLAYERS ? 'À partir de' : 'Pour'} {String(prevus)} joueurs{'\u00a0'}:{' '}
           <span className="font-semibold">{phraseComposition(voix, reference.loups, reference.roles)}</span>
-          <span className="t-statut block">recalculée au nombre réel au lancement.</span>
+          <span className="t-statut block">Elle suit le nombre de joueurs, jusqu’au lancement.</span>
         </p>
       ) : (
         <div className="flex flex-col gap-3">
@@ -1417,7 +1421,7 @@ function Composition({
               title="Le moteur tire des loups et des rôles dans des bornes cohérentes"
               onClick={() => {
                 if (!editable) return;
-                void reglerOptions({ auto: false, ...randomComposition(nombre, hasard) });
+                void reglerOptions({ auto: false, ...randomComposition(prevus, hasard) });
               }}
             >
               Au hasard
@@ -1429,7 +1433,7 @@ function Composition({
               title={`Comme « Au hasard », mais le tirage peut aussi sortir des rôles optionnels (dès ${String(OPTIONAL_ROLE_MIN_PLAYERS.ancien)} joueurs ; ${voix.nomRole('loupBlanc')} dès ${String(OPTIONAL_ROLE_MIN_PLAYERS.loupBlanc)})`}
               onClick={() => {
                 if (!editable) return;
-                void reglerOptions({ auto: false, ...randomComposition(nombre, hasard, { optionnels: true }) });
+                void reglerOptions({ auto: false, ...randomComposition(prevus, hasard, { optionnels: true }) });
               }}
             >
               Au hasard, rôles optionnels compris
@@ -1458,7 +1462,7 @@ function Composition({
                 label={`Nombre de ${voix.motLoups()}`}
                 valeur={options.loups}
                 min={1}
-                max={Math.max(1, Math.floor((nombre - 1) / 2))}
+                max={Math.max(1, Math.floor((prevus - 1) / 2))}
                 pas={1}
                 nomPas="un loup"
                 largeur={144}
@@ -1483,7 +1487,7 @@ function Composition({
                   }}
                 />
               ))}
-              <CarteVillage nombre={nombre} options={options} voix={voix} />
+              <CarteVillage nombre={prevus} options={options} voix={voix} />
             </div>
             <RolesOptionnels options={options} nombre={nombre} editable={editable} voix={voix} />
           </div>
