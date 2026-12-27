@@ -1,0 +1,12 @@
+# Une ligne = un script joué sur sa propre machine GitHub.
+garoutom/local.mjs a 8 1
+garoutom/local.mjs b 6 2
+garoutom/local.mjs c 9 3
+garoutom/local.mjs d 6 4
+garoutom/local.mjs e 8 5
+garoutom/local.mjs a 14 6
+garoutom/local.mjs tab 10 7
+garoutom/local.mjs pc 8 8
+garoutom/secret.mjs
+garoutom/partie.mjs partie 7 ac 400
+garoutom/salonpc.mjs salon 3

@@ -43,7 +43,8 @@ import { useClavier } from './lib/useClavier.js';
 import { loadToken } from './lib/identity.js';
 import { brancherReveil, canal } from './lib/socket.js';
 import { useStore, type Notice } from './lib/store.js';
-import { ECRAN_PARTIE, ECRAN_SALON, prechargerEcrans } from './screens/ecrans.js';
+import { heureLocale, useLocal } from './local/magasin.js';
+import { ECRAN_LOCAL, ECRAN_PARTIE, ECRAN_SALON, prechargerEcrans } from './screens/ecrans.js';
 import { Home } from './screens/Home.js';
 import { voixDuSkin } from './skins/registre.js';
 
@@ -168,13 +169,17 @@ export function App() {
   }, [codeTable]);
 
   // L'écran reste allumé à table — salon compris —, et s'éteint quand on la quitte.
-  useEcranAllume(room !== null);
+  // Un seul téléphone : la table vit sur l'appareil. Une table en ligne passe avant.
+  const localOuvert = useLocal((etat) => etat.ouverte) && room === null;
+  const heureDuLocal = useLocal((etat) => heureLocale(etat.table));
+  const skinLocal = useLocal((etat) => etat.table?.options.skin);
+  useEcranAllume(room !== null || localOuvert);
 
   // Le clavier tactile ne recouvre jamais ce qu'on écrit.
   useClavier();
 
   // Papier le jour, cuivre la nuit (Caprices § 3.2) : posé sur <html>.
-  useTirage();
+  useTirage(localOuvert ? (heureDuLocal === 'nuit' ? 'nuit' : 'jour') : undefined);
 
   // Le dernier état reste lisible le temps de reprendre sa place ; hors ligne,
   // un voile le couvre et plus rien n'y répond (SPEC § 5.11) — sans jamais
@@ -187,7 +192,7 @@ export function App() {
   // du district quand la table passe à Shiganshina. Un échec réseau se
   // retentera au rendu qui en a besoin.
   const statut = room?.status ?? null;
-  const skinTable = room?.options.skin ?? null;
+  const skinTable = room?.options.skin ?? (localOuvert ? skinLocal : undefined) ?? null;
   useEffect(() => {
     prechargerEcrans().catch(() => undefined);
   }, []);
@@ -202,8 +207,11 @@ export function App() {
   // préchargé), la page reste nue un instant.
   const salon = ECRAN_SALON.useModule(statut === 'lobby');
   const partie = ECRAN_PARTIE.useModule(statut !== null && statut !== 'lobby');
+  const local = ECRAN_LOCAL.useModule(localOuvert);
   const ecran =
-    room === null ? (
+    localOuvert ? (
+      local !== undefined && <local.EcranLocal />
+    ) : room === null ? (
       <Home />
     ) : room.status === 'lobby' ? (
       salon !== undefined && <salon.Salon room={room} />
@@ -212,8 +220,9 @@ export function App() {
     );
 
   return (
-    <div className="relative flex h-full flex-col" data-skin={room?.options.skin ?? 'thiercelieux'}>
-      <Bandeau />
+    <div className="relative flex h-full flex-col" data-skin={room?.options.skin ?? (localOuvert ? skinLocal : undefined) ?? 'thiercelieux'}>
+      {/* Sans réseau, la table du téléphone se joue pareil : rien à dire du lien. */}
+      {!localOuvert && <Bandeau />}
 
       <div className="relative min-h-0 flex-1">
         <div

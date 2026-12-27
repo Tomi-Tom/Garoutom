@@ -36,6 +36,7 @@ import { CODE_LENGTH, codeDeLUrl, normaliseCode, ouvrirTable, rejoindreTable } f
 import { ARCADE_ID, loadName, MAX_NAME_LENGTH } from '../lib/identity.js';
 import { guillemets } from '../lib/francais.js';
 import { useVoix } from '../lib/partie.js';
+import { useLocal } from '../local/magasin.js';
 
 export function Home() {
   const [nom, setNom] = useState(loadName);
@@ -103,6 +104,13 @@ export function Home() {
       Rejoindre
     </Bouton>
   );
+  // La table du téléphone : ni pseudo, ni code, ni réseau.
+  const partieGardee = useLocal((etat) => (etat.table?.partie ?? null) !== null);
+  const boutonLocal = (
+    <Bouton variante="secondaire" className="accueil-local" onClick={() => useLocal.getState().ouvrir()}>
+      {partieGardee ? 'Un seul téléphone : reprendre' : 'Un seul téléphone pour tous'}
+    </Bouton>
+  );
   const champPseudo = (
     <Champ
       ref={champNom}
@@ -138,6 +146,7 @@ export function Home() {
         cases={cases}
         ouvrir={boutonOuvrir}
         rejoindre={boutonRejoindre}
+        local={boutonLocal}
         codeInvite={invite ? code : null}
         legende={guillemets(voix.legendeEcran('accueil'))}
       />
@@ -172,6 +181,11 @@ export function Home() {
             <div className="flex flex-wrap items-end gap-4">
               {cases}
               {large && boutonRejoindre(invite ? 'primaire' : 'secondaire')}
+            </div>
+
+            <div className="flex flex-col items-start gap-1">
+              {boutonLocal}
+              <p className="t-statut m-0">Autour d’une vraie table : l’appareil passe de main en main, puis mène la nuit.</p>
             </div>
 
             <p className="t-statut m-0">
@@ -217,6 +231,7 @@ function AccueilTelephone({
   cases,
   ouvrir,
   rejoindre,
+  local,
   codeInvite,
   legende,
 }: {
@@ -224,6 +239,8 @@ function AccueilTelephone({
   cases: ReactNode;
   ouvrir: (variante: 'primaire' | 'secondaire') => ReactNode;
   rejoindre: (variante: 'primaire' | 'secondaire') => ReactNode;
+  /** « Un seul téléphone » : l'autre façon de jouer. */
+  local: ReactNode;
   /** Le code du lien d'invitation, si l'on arrive par là. */
   codeInvite: string | null;
   legende: string;
@@ -261,6 +278,7 @@ function AccueilTelephone({
         )}
       </div>
       <div className="accueil-tel-suite">
+        {local}
         <Bouton variante="secondaire" onClick={() => setAvecCode(!avecCode)}>
           {avecCode ? 'Ouvrir une table' : 'J’ai un code'}
         </Bouton>
@@ -275,7 +293,8 @@ function AccueilTelephone({
           </p>
           <p className="t-corps mt-3 mb-0">{boite.blurb}</p>
           <p className="t-corps mt-3 mb-0">
-            Une partie se tient à six joueurs au moins. Le code d’une table compte quatre lettres.
+            Une partie se tient à six joueurs au moins. Le code d’une table compte quatre lettres. Avec un seul téléphone, il
+            passe de main en main pour les cartes, puis mène la nuit au milieu de la table.
           </p>
           <p className="t-statut mt-3 mb-0">
             {boite.id} · {boite.genre} · {boite.players} · {String(boite.year)}

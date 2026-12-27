@@ -7,6 +7,7 @@ import type { Channel, JoinResult } from '@garoutom/engine';
 
 import { installeCanal } from '../lib/socket.js';
 import { useStore } from '../lib/store.js';
+import { useLocal } from '../local/magasin.js';
 import { Home } from './Home.js';
 
 /*
@@ -41,6 +42,16 @@ describe('<Home />', () => {
     expect(screen.getByRole('button', { name: 'Ouvrir une table' })).toBeInTheDocument();
     expect(screen.getByLabelText('Code de la table')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Rejoindre' })).toBeInTheDocument();
+  });
+
+  it('« Un seul téléphone » s’ouvre sans pseudo, sans code et sans réseau', async () => {
+    const canal = doublureCanal(Promise.resolve({ code: 'TEST', playerId: 'p0', token: 'j' }));
+    installeCanal(() => canal);
+    render(<Home />);
+    await userEvent.setup().click(screen.getByRole('button', { name: 'Un seul téléphone pour tous' }));
+    expect(useLocal.getState().ouverte).toBe(true);
+    expect(canal.request).not.toHaveBeenCalled();
+    useLocal.getState().fermer();
   });
 
   it('n’ouvre ni ne rejoint rien sans pseudo, et rien sans code entier', async () => {

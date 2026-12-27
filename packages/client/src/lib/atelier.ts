@@ -325,6 +325,33 @@ export const atelier = {
       partiel(scene, { freq: 520, vers: 300, duree: 0.04, gain: 0.14, attaque: 0.002, type: 'triangle' });
     }),
 
+  /** `coups` coups frappés au bois : le signal d'un rôle, quand un seul téléphone mène la nuit. */
+  frapper: (coups: number): void =>
+    jouer((scene) => {
+      for (let i = 0; i < coups; i += 1) {
+        const retard = i * 0.55;
+        partiel(scene, { freq: 190, vers: 95, duree: 0.22, gain: 0.6, attaque: 0.003, retard });
+        partiel(scene, { freq: 610, vers: 380, duree: 0.07, gain: 0.3, attaque: 0.002, type: 'triangle', retard });
+        partiel(scene, { freq: 1450, vers: 900, duree: 0.03, gain: 0.12, attaque: 0.001, type: 'square', retard });
+      }
+    }),
+
+  /** Un roulement au bois : le signal de la meute, là où le cri de l'univers est déjà une cloche. */
+  roulement: (): void =>
+    jouer((scene) => {
+      for (let i = 0; i < 16; i += 1) {
+        const gain = 0.16 + (0.4 * i) / 15;
+        partiel(scene, { freq: 150, vers: 85, duree: 0.12, gain, attaque: 0.003, retard: i * 0.085 });
+      }
+    }),
+
+  /** Refermez les yeux : deux notes douces qui descendent. */
+  berceuse: (): void =>
+    jouer((scene) => {
+      partiel(scene, { freq: 392, duree: 0.9, gain: 0.26, attaque: 0.05 });
+      partiel(scene, { freq: 262, duree: 1.4, gain: 0.28, attaque: 0.05, retard: 0.5 });
+    }),
+
   /** Le jour se lève : la cloche claire du matin. */
   aube: (): void => jouer((scene) => coupDeCloche(scene, 523, PARTIELS_AUBE)),
 

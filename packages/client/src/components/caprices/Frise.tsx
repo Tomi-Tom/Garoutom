@@ -20,7 +20,7 @@
 import { useLayoutEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react';
 
 import { FRISE_COMMUNE, gravuresDuSkin } from '../habit/gravures.js';
-import { useStore } from '../../lib/store.js';
+import { useSkinId } from '../../lib/partie.js';
 import type { TraitFrise } from './traces.js';
 
 /** La largeur et la hauteur réelles d'un élément ; 390 × 56 tant qu'on n'a pas mesuré. */
@@ -91,7 +91,7 @@ export function Frise({
 }) {
   const ref = useRef<HTMLElement>(null);
   const { l, h } = useDimensions(ref);
-  const skinDeLaTable = useStore((etat) => etat.room?.options.skin ?? 'thiercelieux');
+  const skinDeLaTable = useSkinId();
   const decor = gravuresDuSkin(skin ?? skinDeLaTable)?.frise ?? FRISE_COMMUNE;
   const traits = useMemo(() => decor.dessiner(l, h), [decor, l, h]);
 

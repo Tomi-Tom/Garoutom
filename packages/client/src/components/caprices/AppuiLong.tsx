@@ -57,6 +57,7 @@ export function AppuiLong({
   disabled,
   libelleCourt,
   doublure = false,
+  muet = false,
 }: {
   libelle: string;
   dureeMs?: number;
@@ -71,6 +72,8 @@ export function AppuiLong({
    * `libelle`.
    */
   libelleCourt?: string;
+  /** Sans vibration : un téléphone posé sur la table, la nuit, s'entendrait. */
+  muet?: boolean;
   /**
    * Le même geste, posé une seconde fois à l'écran (la carte elle-même, au
    * téléphone) : muet pour les lecteurs d'écran et le clavier, qui ont déjà
@@ -161,7 +164,7 @@ export function AppuiLong({
     }
     if (disabled !== true && etatRef.current === 'repos' && evenement.pointerType === 'touch' && estTelephone()) {
       pouce.current = { id: evenement.pointerId, y: evenement.clientY, levee: false };
-      vibrer(8);
+      if (!muet) vibrer(8);
     }
     armer();
   };
@@ -173,7 +176,7 @@ export function AppuiLong({
     poserLever(Math.max(0, Math.min(1, monte / LEVER_PX)));
     if (etatRef.current === 'armement' && monte >= LEVER_PX) {
       tenu.levee = true;
-      vibrer(14);
+      if (!muet) vibrer(14);
       ouvrir();
     } else if (etatRef.current === 'ouvert' && tenu.levee && monte < RETOMBE_PX) {
       fermer();

@@ -215,11 +215,14 @@ export function Verdict({
   sort,
   chiffre,
   actions,
+  auBord = false,
 }: {
   game: GameView;
   sort: VerdictSiege;
   chiffre: string;
   actions: ReactNode;
+  /** Le téléphone de toute la table : personne en particulier ne le tient. */
+  auBord?: boolean;
 }) {
   const voix = useVoix();
   const noms = useNoms();
@@ -259,7 +262,7 @@ export function Verdict({
         </h1>
         <p className="t-rubrique m-0 mt-1 text-encre-2">{chiffre}</p>
         <p className="t-corps m-0 mt-3 text-encre-2">
-          <span className="block">{ligneRole}</span>
+          {!auBord && <span className="block">{ligneRole}</span>}
           <span className="block">{ligneSurvivants}</span>
         </p>
         {actions}

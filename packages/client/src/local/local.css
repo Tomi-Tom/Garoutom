@@ -1,0 +1,624 @@
+/*
+ * La table à un seul téléphone. Hors couche, comme `telephone.css` : une
+ * composition à elle, la même au téléphone, à la tablette et au bureau.
+ * Tout en haut se lit, tout en bas se touche ; au milieu, un seul sujet.
+ */
+.local {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: var(--fond);
+  color: var(--encre);
+}
+.local .frise {
+  flex: none;
+}
+.local-menu.bouton {
+  min-height: 44px;
+  padding-inline: 12px;
+  font-size: 16px;
+  background: var(--surface);
+}
+.local-ecran {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  max-width: 600px;
+  margin-inline: auto;
+  box-sizing: border-box;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+}
+.local-tete {
+  padding: 14px 16px 10px;
+  text-align: center;
+}
+.local-titre {
+  margin: 0;
+  font-family: var(--font-identite);
+  font-weight: 400;
+  font-size: clamp(28px, 8.4vw, 40px);
+  line-height: 1.08;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+.local-sous {
+  margin-top: 8px;
+  font-family: var(--font-corps);
+  font-size: 18px;
+  line-height: 24px;
+}
+.local-milieu {
+  min-height: 0;
+  padding: 4px 16px 12px;
+  overflow-y: auto;
+}
+
+/* Lu depuis l'autre bout de la table. */
+.local-ecran[data-centre] {
+  grid-template-rows: minmax(0, 1fr) 0 auto;
+}
+.local-ecran[data-centre] .local-tete {
+  align-self: center;
+  max-height: 100%;
+  box-sizing: border-box;
+  overflow-y: auto;
+}
+.local-ecran[data-centre] .local-milieu {
+  padding: 0;
+  overflow: hidden;
+}
+.local-ecran[data-centre] .local-titre {
+  font-size: clamp(36px, 12vw, 60px);
+}
+.local-ecran[data-centre] .local-sous {
+  margin-top: 18px;
+  font-size: 20px;
+  line-height: 28px;
+}
+.local-sous .local-geant {
+  margin: 0;
+  font-family: var(--font-corps);
+  font-size: clamp(88px, 28vw, 150px);
+  line-height: 1.05;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+.local-symbole {
+  display: block;
+  margin: 0 auto 12px;
+  width: min(44vw, 24vh, 190px);
+}
+.local-symbole svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.local-temps {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin: 10px 0 16px;
+}
+.local-temps .bouton {
+  min-height: 52px;
+  min-width: 128px;
+}
+
+/* La barre : 64 px sous le pouce. */
+.local .local-barre {
+  height: auto;
+  padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px));
+}
+.local-boutons {
+  display: flex;
+  gap: 10px;
+}
+.local-boutons > * {
+  flex: 1 1 0;
+  min-width: 0;
+}
+.local-boutons > .bouton-secondaire:not(:only-child) {
+  flex: 0 1 38%;
+}
+.local-boutons:not(:has(> .bouton-primaire)) > .bouton-secondaire {
+  flex: 1 1 0;
+}
+.local-barre .bouton {
+  min-height: 64px;
+  font-size: 19px;
+  line-height: 23px;
+}
+.local-barre .bouton-secondaire:not(:only-child) {
+  font-size: 17px;
+  line-height: 20px;
+}
+.local-lancer {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.local-raison {
+  margin: 8px 0 0;
+  min-height: 22px;
+  font-family: var(--font-corps);
+  font-size: 16px;
+  line-height: 22px;
+  font-weight: 600;
+  text-align: center;
+}
+.local-lancer .local-raison {
+  margin: 0;
+}
+
+/* Désigner : des cases larges, toutes pareilles. */
+.local-grille-boite {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+  height: 100%;
+}
+.local-grille {
+  flex: 1 0 auto;
+  /* Les cases prennent la place qu'il y a, sans devenir des panneaux. */
+  max-height: calc(var(--rangs) * 124px);
+  grid-auto-rows: minmax(66px, 1fr);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.local-grille[data-nombre='beaucoup'] {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.local-jeton {
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  min-height: 64px;
+  padding: 6px 8px;
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr);
+  align-content: center;
+  align-items: center;
+  column-gap: 8px;
+  text-align: left;
+  cursor: pointer;
+  background: var(--surface);
+  border: 1px solid var(--filet-doux);
+  color: var(--encre);
+  touch-action: manipulation;
+}
+.local-jeton:active {
+  transform: translateY(2px);
+}
+.local-jeton[aria-pressed='true'] {
+  border: 4px solid var(--encre);
+  padding: 3px 5px;
+}
+.local-jeton:focus-visible {
+  outline: 3px solid var(--etat-focus, var(--encre));
+  outline-offset: 2px;
+}
+.local-medaillon {
+  grid-row: 1 / 3;
+  width: 56px;
+  height: 56px;
+}
+.local-nom {
+  font-family: var(--font-corps);
+  font-size: 18px;
+  line-height: 21px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.local-nom:last-child,
+.local-nom:has(+ .sr-only:last-child) {
+  grid-row: 1 / 3;
+}
+.local-note {
+  grid-column: 2;
+  font-size: 15px;
+  line-height: 18px;
+}
+.local-grille[data-nombre='beaucoup'] .local-jeton {
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  text-align: center;
+  row-gap: 2px;
+  padding-inline: 4px;
+}
+.local-grille[data-nombre='beaucoup'] .local-medaillon,
+.local-grille[data-nombre='beaucoup'] .local-nom {
+  grid-row: auto;
+}
+.local-grille[data-nombre='beaucoup'] .local-medaillon {
+  width: 36px;
+  height: 36px;
+}
+.local-grille[data-nombre='beaucoup'] .local-nom {
+  font-size: 16px;
+  line-height: 19px;
+}
+.local-grille[data-nombre='beaucoup'] .local-note {
+  grid-column: 1;
+}
+.local .local-potion {
+  width: 100%;
+  min-height: 52px;
+  margin-bottom: 8px;
+}
+.local .local-potion[aria-pressed='true'] {
+  border-width: 4px;
+  font-weight: 700;
+}
+
+/* La carte qu'on lève. */
+.local-ecran[data-ecran='carte'],
+.local-ecran[data-ecran='lien'],
+.local-ecran[data-ecran='vision'] {
+  grid-template-rows: auto minmax(0, 1fr) auto;
+}
+.local-ecran[data-ecran='carte'] .local-sous {
+  min-height: 120px;
+}
+.local-ecran:is([data-ecran='carte'], [data-ecran='lien'], [data-ecran='vision']) .local-milieu {
+  container-type: size;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+.local-carte {
+  position: relative;
+  width: min(100cqw, 71.5cqh);
+  transform-origin: 50% 100%;
+  transition: transform 120ms ease-out;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.local-carte[data-levee] {
+  transform: translateY(-4px);
+}
+.local-carte:has([data-etat='armement']) {
+  transform: perspective(700px) translateY(calc(var(--leve, 0) * -10px)) rotateX(calc(4deg + var(--leve, 0) * 20deg));
+}
+.local-carte-geste {
+  position: absolute;
+  inset: 0;
+}
+.local-carte-geste > .bouton {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: transparent;
+}
+.local-carte-geste > .bouton > * {
+  visibility: hidden;
+}
+.local-carte-mot {
+  aspect-ratio: 216 / 302;
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  text-align: center;
+  background: var(--surface);
+  border: 1.5px solid var(--filet);
+  box-shadow: inset 0 0 0 4px var(--surface), inset 0 0 0 5px var(--filet);
+  font-family: var(--font-corps);
+  font-size: 22px;
+  line-height: 30px;
+}
+.local-carte-mot p {
+  margin: 0;
+}
+
+/* Les nouvelles. */
+.local-ecran[data-ecran='annonce'] .local-milieu {
+  align-content: safe center;
+}
+.local-annonce {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  text-align: center;
+  font-family: var(--font-corps);
+}
+.local-morts {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 16px;
+}
+.local-morts > li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: min(40vw, 24vh, 170px);
+  font-size: 18px;
+  line-height: 24px;
+}
+.local-phrase {
+  margin: 0;
+  font-size: 20px;
+  line-height: 28px;
+}
+.local-voix {
+  margin: 0;
+  font-size: 17px;
+  line-height: 24px;
+}
+.local-tally {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-family: var(--font-corps);
+  font-size: 22px;
+}
+.local-tally li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 4px;
+  border-bottom: 1px solid var(--filet-doux);
+}
+.local-fin {
+  grid-row: 1 / 3;
+  padding-top: 12px;
+}
+
+/* La préparation. */
+.local-noms {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+.local-noms li {
+  display: grid;
+  grid-template-columns: 26px minmax(0, 1fr) 44px;
+  align-items: center;
+  gap: 4px;
+  font-family: var(--font-corps);
+  font-size: 17px;
+}
+.local-noms .champ {
+  font-size: 18px;
+}
+.local-noms .bouton {
+  font-size: 26px;
+}
+.local .local-ajouter {
+  width: 100%;
+  min-height: 52px;
+  margin-top: 10px;
+}
+.local-resume {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 60px;
+  margin-top: 10px;
+  padding: 10px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  text-align: left;
+  cursor: pointer;
+  background: var(--surface);
+  border: 1px solid var(--filet-doux);
+  color: var(--encre);
+  font-family: var(--font-corps);
+  font-size: 16px;
+  line-height: 21px;
+}
+.local-resume > span > * {
+  display: block;
+}
+.local-resume > span:last-child {
+  font-size: 28px;
+}
+
+.local-signaux {
+  list-style: none;
+  margin: 18px 0 0;
+  padding: 0;
+}
+.local-signaux li {
+  padding: 12px 4px;
+  border-top: 1px solid var(--filet-doux);
+}
+
+/* Les feuilles. */
+.local-sons {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  font-size: 17px;
+  font-weight: 600;
+}
+.local-sons > span {
+  grid-column: 1 / -1;
+}
+.local-sons .bouton {
+  min-height: 48px;
+  padding-inline: 4px;
+  font-size: 16px;
+}
+.local-feuille {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-family: var(--font-corps);
+}
+.local-feuille > .bouton {
+  width: 100%;
+  min-height: 52px;
+}
+.local-outils {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.local-outils > span {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 16px;
+}
+.local-compteur {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 52px 72px 52px;
+  align-items: center;
+  font-size: 17px;
+  font-weight: 600;
+}
+.local-compteur .bouton {
+  min-height: 48px;
+  padding: 0;
+  font-size: 24px;
+}
+.local-compteur output {
+  text-align: center;
+}
+.local-univers {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.local-univers legend {
+  padding: 0;
+  font-size: 17px;
+  font-weight: 600;
+}
+.local-univers label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 46px;
+  font-size: 17px;
+  border-bottom: 1px solid var(--filet-doux);
+}
+.local-univers input {
+  width: 22px;
+  height: 22px;
+  accent-color: var(--encre);
+}
+
+/* Clavier ouvert : la ligne qu'on écrit, et rien d'autre. */
+html[data-clavier] .local .frise,
+html[data-clavier] .local-tete,
+html[data-clavier] .local-barre {
+  display: none;
+}
+html[data-clavier] .local-ecran {
+  grid-template-rows: minmax(0, 1fr);
+}
+html[data-clavier] .local-milieu {
+  padding-top: 10px;
+}
+
+@media (max-width: 359px) {
+  .local-grille:not([data-nombre]) .local-jeton {
+    grid-template-columns: 40px minmax(0, 1fr);
+    column-gap: 6px;
+  }
+  .local-grille:not([data-nombre]) .local-medaillon {
+    width: 40px;
+    height: 40px;
+  }
+  .local-nom {
+    font-size: 17px;
+  }
+}
+
+@media (max-height: 600px) and (orientation: portrait) {
+  .local-tete {
+    padding-block: 8px 6px;
+  }
+  .local-sous {
+    margin-top: 4px;
+    font-size: 16px;
+    line-height: 21px;
+  }
+  .local-ecran[data-ecran='carte'] .local-sous {
+    min-height: 105px;
+  }
+  .local-barre .bouton {
+    min-height: 56px;
+  }
+}
+
+/* Couché : ce qu'on lit à gauche, ce qu'on touche à droite. */
+@media (max-height: 500px) and (orientation: landscape) {
+  .local-ecran {
+    max-width: none;
+    grid-template: minmax(0, 1fr) auto / minmax(0, 2fr) minmax(0, 3fr);
+    padding-inline: env(safe-area-inset-left, 0px) env(safe-area-inset-right, 0px);
+  }
+  .local-ecran:is([data-ecran='carte'], [data-ecran='lien'], [data-ecran='vision']) {
+    grid-template: minmax(0, 1fr) auto / minmax(0, 3fr) minmax(0, 2fr);
+  }
+  .local-tete {
+    grid-area: 1 / 1;
+    align-self: center;
+    max-height: 100%;
+    box-sizing: border-box;
+    overflow-y: auto;
+  }
+  .local-milieu {
+    grid-area: 1 / 2;
+  }
+  .local-barre {
+    grid-area: 2 / 1 / 3 / 3;
+  }
+  .local .local-barre {
+    padding-block: 8px calc(8px + env(safe-area-inset-bottom, 0px));
+  }
+  .local-barre .bouton {
+    min-height: 52px;
+  }
+  .local-ecran[data-centre] {
+    grid-template: minmax(0, 1fr) auto / minmax(0, 1fr);
+  }
+  .local-ecran[data-centre] .local-milieu {
+    display: none;
+  }
+  .local-ecran[data-centre] .local-titre {
+    font-size: 38px;
+  }
+  .local-ecran[data-centre] .local-sous {
+    margin-top: 8px;
+  }
+  .local-sous .local-geant {
+    font-size: 84px;
+  }
+  .local-symbole {
+    width: 72px;
+    margin-bottom: 6px;
+  }
+  .local-fin {
+    grid-area: 1 / 1 / 2 / 3;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .local-carte,
+  .local-jeton {
+    transition: none;
+  }
+  .local-carte,
+  .local-carte[data-levee],
+  .local-carte:has([data-etat='armement']),
+  .local-jeton:active {
+    transform: none;
+  }
+}

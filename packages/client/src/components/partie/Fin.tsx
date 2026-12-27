@@ -43,7 +43,7 @@ import { verdictDuSiege } from './fin/verdict.js';
 import { useZonesCommunes } from './zones.js';
 
 /** « Nuit 3 » ou « Jour 4 » : où la partie s'est arrêtée. */
-function chiffreDe(game: GameView, recit: { nuit: string; jour: string }): string {
+export function chiffreDe(game: GameView, recit: { nuit: string; jour: string }): string {
   const log = game.log ?? [];
   const derniere = log[log.length - 1];
   const nuit = finitDeNuit(log);

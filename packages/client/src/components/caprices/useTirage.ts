@@ -21,6 +21,7 @@ import type { PhaseKind } from '@garoutom/engine';
 
 import { MORSURE } from '../../anim/tokens.js';
 import { useReglages } from '../../lib/reglages.js';
+import { useSkinId } from '../../lib/partie.js';
 import { useStore } from '../../lib/store.js';
 import { encresDuSkin, type Tirage } from '../../skins/habits.js';
 
@@ -58,7 +59,7 @@ function poser(tirage: Tirage, heure: Heure, skin: string): void {
  */
 export function useTirage(phase?: PhaseKind | null): { tirage: Tirage; heure: Heure } {
   const phaseDuMagasin = useStore((etat) => etat.game?.phase ?? null);
-  const skin = useStore((etat) => etat.room?.options.skin ?? 'thiercelieux');
+  const skin = useSkinId();
   const { tirage: reglage } = useReglages();
   const phaseEffective = phase === undefined ? phaseDuMagasin : phase;
   const heure = heureDe(phaseEffective);

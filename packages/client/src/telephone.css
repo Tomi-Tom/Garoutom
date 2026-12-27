@@ -142,6 +142,9 @@
   .accueil-tel-suite .bouton {
     min-height: 48px;
   }
+  .accueil-tel-suite .accueil-local {
+    grid-column: 1 / -1;
+  }
   .accueil-tel-lien {
     display: inline-flex;
     align-items: center;

@@ -13,13 +13,16 @@ import { useEffect, useMemo, useState } from 'react';
 import type { GameView, RoomView } from '@garoutom/engine';
 
 import { voixDuSkin, type Voix } from '../skins/registre.js';
+import { useLocal } from '../local/magasin.js';
 import { heureServeur, useStore } from './store.js';
 
 /** Le skin de la table : celui que porte la partie, sinon celui du salon. */
 export function useSkinId(): string {
   const skinPartie = useStore((state) => state.game?.options.skin);
   const skinSalon = useStore((state) => state.room?.options.skin);
-  return skinPartie ?? skinSalon ?? 'thiercelieux';
+  // Un seul téléphone : la table n'est pas au magasin du réseau, qui est vide.
+  const skinLocal = useLocal((etat) => (etat.ouverte ? etat.table?.options.skin : undefined));
+  return skinPartie ?? skinSalon ?? skinLocal ?? 'thiercelieux';
 }
 
 /** La voix du skin réglé — nom des rôles, phrases du narrateur, libellés. */
@@ -40,7 +43,11 @@ export function nomDuSiege(room: RoomView | null, seat: number): string {
 /** `(siège) => pseudo`, stable tant que la table ne change pas. */
 export function useNoms(): (seat: number) => string {
   const room = useStore((state) => state.room);
-  return useMemo(() => (seat: number) => nomDuSiege(room, seat), [room]);
+  const locaux = useLocal((etat) => (etat.ouverte ? etat.table?.noms : undefined));
+  return useMemo(
+    () => (seat: number) => (room === null ? locaux?.[seat] : undefined) ?? nomDuSiege(room, seat),
+    [room, locaux],
+  );
 }
 
 /** La vue de partie du siège local, ou `null` hors partie. */
