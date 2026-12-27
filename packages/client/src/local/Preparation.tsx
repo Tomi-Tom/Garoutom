@@ -18,9 +18,9 @@ import { MAX_NAME_LENGTH } from '../lib/identity.js';
 import { useVoix } from '../lib/partie.js';
 import { useRetour } from '../lib/useRetour.js';
 import { SKINS } from '../skins/registre.js';
+import { ChoixMeneur } from './ChoixMeneur.js';
 import { distribuerLaTable, Ecran } from './commun.js';
 import { useLocal } from './magasin.js';
-import { aUneVoix } from './meneur.js';
 import { sonnerLaMeute } from './NuitLocale.js';
 import { manqueDesNoms, nomsEcrits, ROLES_LOCAUX, tableVide, type TableLocale } from './table.js';
 
@@ -79,7 +79,7 @@ export function Preparation() {
   return (
     <>
       <Frise
-        titre="Un seul téléphone"
+        titre="La table"
         droite={
           <>
             <BoutonSon />
@@ -157,7 +157,7 @@ export function Preparation() {
         </button>
       </Ecran>
       {feuille && (
-        <FeuilleBasse titre="Rôles et réglages" onFermer={() => setFeuille(false)}>
+        <FeuilleBasse titre="Réglages" onFermer={() => setFeuille(false)}>
           <Reglages table={{ ...table, noms: lignes }} prevus={prevus} onPoser={(suivante) => poser(suivante)} />
         </FeuilleBasse>
       )}
@@ -200,7 +200,6 @@ function Reglages({ table, prevus, onPoser }: { table: TableLocale; prevus: numb
   const voix = useVoix();
   const { options } = table;
   const regler = (partiel: Partial<GameOptions>) => onPoser({ ...table, options: { ...options, ...partiel } });
-  const enregistree = aUneVoix(options.skin);
   const minutes = Math.round(options.tempsJour / 60);
   return (
     <div className="local-feuille">
@@ -252,18 +251,7 @@ function Reglages({ table, prevus, onPoser }: { table: TableLocale; prevus: numb
         checked={options.capitaine}
         onToggle={(capitaine) => regler({ capitaine })}
       />
-      <Interrupteur
-        id="local-meneur"
-        label="Voix du meneur"
-        hint={
-          enregistree
-            ? 'Elle appelle les rôles et dit les grands moments. Sans elle, les signaux suffisent.'
-            : 'Pas encore enregistrée pour cet univers : les signaux et l’écran mènent la partie.'
-        }
-        checked={enregistree && table.meneur !== false}
-        editable={enregistree}
-        onToggle={(meneur) => onPoser({ ...table, meneur })}
-      />
+      <ChoixMeneur />
       <div className="local-sons" role="group" aria-label="Écouter les signaux de la nuit">
         <span>Les signaux de la nuit</span>
         <Bouton variante="secondaire" onClick={() => atelier.frapper(3)}>

@@ -47,7 +47,7 @@ const avancer = (): void => passer((table) => continuer(table));
 
 /** On rouvre les yeux ; la nouvelle attend un geste, le temps que tout le monde regarde. */
 export function LAube({ enPause }: { enPause: boolean }) {
-  useDire('jour-leve', enPause, 1_600);
+  useDire('jour-leve', { enPause, retardMs: 1_600, redire: true });
   // Les yeux sont fermés : c'est la cloche qui réveille, et elle insiste.
   useEffect(() => {
     if (enPause) return;
@@ -83,7 +83,7 @@ export function Annonce({ etape }: { etape: De<'annonce'> }) {
   const peau = peauDuSkin(useSkinId());
   const { evenements } = etape;
   // Le glas d'abord, la phrase ensuite.
-  useDire(phraseDAnnonce(evenements), false, evenements.some((e) => e.type === 'morts') ? 3_000 : 1_400);
+  useDire(phraseDAnnonce(evenements), { retardMs: evenements.some((e) => e.type === 'morts') ? 3_000 : 1_400 });
   const sonne = useRef(false);
   useEffect(() => {
     if (sonne.current) return;
@@ -243,7 +243,7 @@ export function Debat({ etape, enPause }: { etape: De<'debat'>; enPause: boolean
   const court = !arrete && !enPause && reste > 0;
   // Repris au milieu, le débat ne se rouvre pas ; le temps écoulé, lui, se dit.
   const debut = useRef(etape.resteS === options.tempsJour);
-  useDire(reste === 0 ? 'temps-ecoule' : debut.current ? 'debat' : null, enPause, reste === 0 ? 1_400 : 300);
+  useDire(reste === 0 ? 'temps-ecoule' : debut.current ? 'debat' : null, { enPause, retardMs: reste === 0 ? 1_400 : 300 });
   useEffect(() => {
     if (!court) return;
     const minuteur = setInterval(() => setReste((s) => Math.max(0, s - 1)), 1_000);
@@ -299,7 +299,10 @@ export function Vote({ etape, enPause }: { etape: De<'vote'>; enPause: boolean }
   const rang = etape.voix.length;
   const [compte, setCompte] = useState<number | null>(null);
   const [releve, setReleve] = useState(rang > 0);
-  useDire(releve || (compte !== null && compte > 0) ? null : compte === 0 ? 'vote-pointez' : 'vote', enPause, compte === 0 ? 0 : 300);
+  useDire(releve || (compte !== null && compte > 0) ? null : compte === 0 ? 'vote-pointez' : 'vote', {
+    enPause,
+    retardMs: compte === 0 ? 0 : 300,
+  });
 
   useEffect(() => {
     if (compte === null || compte === 0 || enPause) return;
@@ -431,7 +434,7 @@ export function FinLocale() {
   const { partie } = useTable();
   const recit = peauDuSkin(useSkinId()).recit;
   const game = viewFor(partie, null);
-  useDire(phraseDeFin(game.winner), false, 1_000);
+  useDire(phraseDeFin(game.winner), { retardMs: 1_000 });
   const sort = verdictDuSiege(game.winner, game.players, null, game.log);
   return (
     <section className="local-ecran" data-ecran="fin" data-testid="fin">

@@ -74,8 +74,6 @@ export interface TableLocale {
   /** Les prénoms, dans l'ordre où l'on est assis. */
   noms: string[];
   options: GameOptions;
-  /** La voix du meneur, quand l'univers en a une d'enregistrée. */
-  meneur: boolean;
   /** `null` : on prépare la table. */
   partie: GameState | null;
   etape: Etape | null;
@@ -104,7 +102,7 @@ export function optionsLocales(brut: unknown = {}): GameOptions {
 }
 
 export function tableVide(): TableLocale {
-  return { v: 1, noms: [], options: optionsLocales(), meneur: true, partie: null, etape: null, nuit: [] };
+  return { v: 1, noms: [], options: optionsLocales(), partie: null, etape: null, nuit: [] };
 }
 
 /** Les prénoms écrits, sans les lignes vides. */

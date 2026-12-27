@@ -1,8 +1,8 @@
 /**
  * La voix du meneur : des phrases **enregistrées à l'avance**, une par moment
- * de la partie et par univers. Rien n'est fabriqué par l'appareil.
+ * de la partie, par univers et par voix. Rien n'est fabriqué par l'appareil.
  *
- * Un fichier posé dans `meneur/<univers>/<phrase>.mp3` est pris tout seul. S'il
+ * Un fichier posé dans `meneur/<voix>/<univers>/<phrase>.mp3` est pris tout seul. S'il
  * manque, rien ne se dit : les coups frappés, le cri, la cloche et le texte
  * mènent la partie sans lui.
  *
@@ -13,11 +13,46 @@
  */
 
 import { bus, contexte, lireVolume } from '@tombp/arcade';
+import { create } from 'zustand';
 
 import type { GameEvent, Winner } from '@garoutom/engine';
 
-import { useLocal } from './magasin.js';
 import type { RoleAppele } from './table.js';
+
+/** Les voix enregistrées, dans l'ordre où on les propose ; la première est celle d'office. */
+export const VOIX = [
+  { id: '1-vieux-conteur', nom: 'Le vieux conteur' },
+  { id: '2-conteuse', nom: 'La conteuse' },
+  { id: '3-maitre-de-ceremonie', nom: 'Le maître de cérémonie' },
+] as const;
+export type IdVoix = (typeof VOIX)[number]['id'];
+export type ChoixVoix = IdVoix | 'aucune';
+
+export const CLE_MENEUR = 'garoutom.meneur';
+
+export function lireChoix(): ChoixVoix {
+  try {
+    const range = localStorage.getItem(CLE_MENEUR);
+    if (range === 'aucune') return 'aucune';
+    return VOIX.find((voix) => voix.id === range)?.id ?? VOIX[0].id;
+  } catch {
+    return VOIX[0].id;
+  }
+}
+
+/** Le choix de la voix : celui du téléphone, pas de la partie. */
+export const useMeneur = create<{ voix: ChoixVoix; choisir: (voix: ChoixVoix) => void }>((set) => ({
+  voix: lireChoix(),
+  // La phrase en cours se finit dans sa voix ; la suivante prend la nouvelle.
+  choisir: (voix) => {
+    set({ voix });
+    try {
+      localStorage.setItem(CLE_MENEUR, voix);
+    } catch {
+      // Sans stockage, le choix vaut jusqu'au rechargement.
+    }
+  },
+}));
 
 export const PHRASES = [
   'cartes',
@@ -87,14 +122,20 @@ export function phraseDeFin(vainqueur: Winner | null): IdPhrase | null {
 /* Les fichiers                                                        */
 /* ------------------------------------------------------------------ */
 
-/** Les fichiers présents à la fabrication du site : `./meneur/<univers>/<phrase>.mp3` → adresse. */
-const FICHIERS = import.meta.glob<string>('./meneur/*/*.mp3', { eager: true, query: '?url', import: 'default' });
+/** Les fichiers présents à la fabrication du site : `./meneur/<voix>/<univers>/<phrase>.mp3` → adresse. */
+const FICHIERS = import.meta.glob<string>('./meneur/*/*/*.mp3', { eager: true, query: '?url', import: 'default' });
 
-const cleDe = (skin: string, id: IdPhrase): string => `./meneur/${skin}/${id}.mp3`;
+export const cleDe = (voix: IdVoix, skin: string, id: IdPhrase): string => `./meneur/${voix}/${skin}/${id}.mp3`;
 
-/** Cet univers a-t-il au moins une phrase enregistrée ? */
-export function aUneVoix(skin: string): boolean {
-  return PHRASES.some((id) => FICHIERS[cleDe(skin, id)] !== undefined);
+/** Cette voix a-t-elle au moins une phrase dans cet univers ? */
+export function estEnregistree(voix: IdVoix, skin: string): boolean {
+  return PHRASES.some((id) => FICHIERS[cleDe(voix, skin, id)] !== undefined);
+}
+
+/** La phrase qui fait entendre une voix avant de la choisir. */
+const EXTRAIT: IdPhrase = 'nuit-tombe';
+export function aUnExtrait(voix: IdVoix, skin: string): boolean {
+  return FICHIERS[cleDe(voix, skin, EXTRAIT)] !== undefined;
 }
 
 /** Les fichiers chargés, pas encore lisibles : le son du navigateur n'existe qu'après un premier toucher. */
@@ -140,12 +181,25 @@ async function preparer(cle: string): Promise<AudioBuffer | null> {
   }
 }
 
-/** Charge toutes les phrases d'un univers : ensuite, plus besoin de réseau. */
-export function prechargerMeneur(skin: string): void {
-  for (const id of PHRASES) {
-    const cle = cleDe(skin, id);
-    if (FICHIERS[cle] !== undefined) void preparer(cle);
+/**
+ * Charge les phrases de la voix choisie dans cet univers, et elles seules :
+ * ensuite, plus besoin de réseau. Celles d'une autre voix sont oubliées.
+ * Rend de quoi attendre qu'elles soient prêtes, `null` s'il n'y en a pas.
+ */
+export function prechargerMeneur(voix: ChoixVoix, skin: string): Promise<unknown> | null {
+  const voulues = new Set(voix === 'aucune' ? [] : PHRASES.map((id) => cleDe(voix, skin, id)));
+  for (const memoire of [charges, pretes]) {
+    for (const cle of memoire.keys()) if (!voulues.has(cle)) memoire.delete(cle);
   }
+  const presentes = [...voulues].filter((cle) => FICHIERS[cle] !== undefined);
+  return presentes.length === 0 ? null : Promise.all(presentes.map(preparer));
+}
+
+/** La durée d'une phrase dans la voix choisie ; 0 si elle ne se dira pas. */
+export function dureePhrase(skin: string, id: IdPhrase): number {
+  const { voix } = useMeneur.getState();
+  if (voix === 'aucune') return 0;
+  return Math.ceil((pretes.get(cleDe(voix, skin, id))?.duration ?? 0) * 1_000);
 }
 
 /* ------------------------------------------------------------------ */
@@ -170,11 +224,21 @@ function couper(): void {
   enCours = null;
 }
 
-/** Dit une phrase, si le réglage, le volume et le fichier le permettent. */
+/** Dit une phrase dans la voix choisie, si le volume et le fichier le permettent. */
 export function dire(skin: string, id: IdPhrase): void {
+  const { voix } = useMeneur.getState();
   couper();
-  const cle = cleDe(skin, id);
-  if (useLocal.getState().table?.meneur === false || lireVolume() <= 0 || FICHIERS[cle] === undefined) return;
+  if (voix !== 'aucune') jouer(cleDe(voix, skin, id), RETARD_MAX_MS);
+}
+
+/** Fait entendre une voix, choisie ou non : une seule phrase, chargée à la demande. */
+export function ecouter(voix: IdVoix, skin: string): void {
+  couper();
+  jouer(cleDe(voix, skin, EXTRAIT), Infinity);
+}
+
+function jouer(cle: string, retardMax: number): void {
+  if (lireVolume() <= 0 || FICHIERS[cle] === undefined) return;
   const numero = demande;
   const depart = Date.now();
   void preparer(cle).then((son) => {
@@ -182,7 +246,7 @@ export function dire(skin: string, id: IdPhrase): void {
     // Le bus porte le volume réglé par le joueur.
     const sortie = bus();
     if (son === null || ctx === null || sortie === null) return;
-    if (numero !== demande || Date.now() - depart > RETARD_MAX_MS) return;
+    if (numero !== demande || Date.now() - depart > retardMax) return;
     try {
       const source = ctx.createBufferSource();
       source.buffer = son;

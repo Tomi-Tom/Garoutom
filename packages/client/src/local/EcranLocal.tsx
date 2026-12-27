@@ -14,31 +14,36 @@ import { Bouton, Frise } from '../components/caprices/index.js';
 import { FeuilleBasse } from '../components/partie/fil/FeuilleBasse.js';
 import { BoutonReglages } from '../components/Reglages.js';
 import { BoutonRegles } from '../components/Regles.js';
+import { minuscule } from '../lib/francais.js';
 import { useSkinId } from '../lib/partie.js';
 import { useRetour } from '../lib/useRetour.js';
 import { peauDuSkin, resoudre } from '../skins/registre.js';
+import { ChoixMeneur, useNomDuMeneur } from './ChoixMeneur.js';
 import { Ecran, Grille, useTable } from './commun.js';
 import { Annonce, Debat, Election, FinLocale, LAube, Succession, Tir, Vote } from './JourLocal.js';
 import './local.css';
 import { heureLocale, useLocal } from './magasin.js';
-import { prechargerMeneur, toutTaire } from './meneur.js';
+import { prechargerMeneur, toutTaire, useMeneur } from './meneur.js';
 import { Appel, Endormir, LesCartes, LesLies, LireSaCarte, Rendormir, Vision } from './NuitLocale.js';
 import { Preparation } from './Preparation.js';
 import { ranger, type Etape } from './table.js';
 
 /** Les étapes qui avancent seules : la page passée derrière les met en pause. */
 const A_L_HEURE: ReadonlySet<Etape['k']> = new Set(['endormir', 'appel', 'vision', 'rendormir', 'aube', 'debat']);
+/** Les yeux sont fermés : le menu fait taire la suite, et l'écran la redonne quand il se referme. */
+const LES_YEUX_FERMES: ReadonlySet<Etape['k']> = new Set(['endormir', 'appel', 'vision', 'rendormir', 'aube']);
 /** Les étapes de jour où l'on peut redemander sa carte. */
 const CARTE_A_REVOIR: ReadonlySet<Etape['k']> = new Set(['annonce', 'election', 'debat', 'vote']);
 
 export function EcranLocal() {
   const table = useLocal((etat) => etat.table);
   const skin = useSkinId();
+  const voix = useMeneur((etat) => etat.voix);
   const k = table?.etape?.k;
   // Au chargement, puis à l'entrée de chaque nuit : le son n'est prêt qu'après un premier toucher.
   useEffect(() => {
-    if (k === undefined || k === 'cartes' || k === 'endormir') prechargerMeneur(skin);
-  }, [skin, k]);
+    if (k === undefined || k === 'cartes' || k === 'endormir') void prechargerMeneur(voix, skin);
+  }, [voix, skin, k]);
   const enPartie = table !== null && table.partie !== null && table.etape !== null;
 
   useEffect(() => {
@@ -82,8 +87,21 @@ function EnPartie() {
 
   const ouvrirMenu = () => {
     useLocal.getState().cacher();
-    toutTaire();
+    if (LES_YEUX_FERMES.has(k)) toutTaire();
     setMenu(true);
+  };
+  // Après un rechargement, les phrases ne sont prêtes qu'au premier toucher : on
+  // les attend un instant, pour que la nuit reparte à leur rythme.
+  const reprendre = () => {
+    const { relancer } = useLocal.getState();
+    const pretes = prechargerMeneur(useMeneur.getState().voix, partie.options.skin);
+    if (pretes === null) relancer();
+    else void Promise.race([pretes, new Promise((fini) => setTimeout(fini, 800))]).then(relancer);
+  };
+  const fermerMenu = () => {
+    // Un extrait de voix encore en cours couvrirait le signal qui reprend.
+    if (LES_YEUX_FERMES.has(k)) toutTaire();
+    setMenu(false);
   };
   const finirRelire = () => {
     useLocal.getState().cacher();
@@ -124,7 +142,7 @@ function EnPartie() {
             </p>
           }
           barre={
-            <Bouton variante="primaire" onClick={() => useLocal.getState().relancer()}>
+            <Bouton variante="primaire" onClick={reprendre}>
               Reprendre
             </Bouton>
           }
@@ -154,7 +172,7 @@ function EnPartie() {
             setMenu(false);
             setRelire('qui');
           }}
-          onFermer={() => setMenu(false)}
+          onFermer={fermerMenu}
         />
       )}
     </>
@@ -196,6 +214,20 @@ function LEtape({ etape, enPause }: { etape: Etape; enPause: boolean }) {
 
 function Menu({ revoir, onRevoir, onFermer }: { revoir: boolean; onRevoir: () => void; onFermer: () => void }) {
   const { table, poser, fermer } = useLocal.getState();
+  const [voix, setVoix] = useState(false);
+  const meneur = useNomDuMeneur();
+  if (voix) {
+    return (
+      <FeuilleBasse titre="La partie" onFermer={onFermer}>
+        <div className="local-feuille">
+          <ChoixMeneur />
+          <Bouton variante="secondaire" onClick={() => setVoix(false)}>
+            Retour au menu
+          </Bouton>
+        </div>
+      </FeuilleBasse>
+    );
+  }
   return (
     <FeuilleBasse titre="La partie" onFermer={onFermer}>
       <div className="local-feuille">
@@ -212,6 +244,9 @@ function Menu({ revoir, onRevoir, onFermer }: { revoir: boolean; onRevoir: () =>
             <BoutonReglages /> Les réglages
           </span>
         </div>
+        <Bouton variante="secondaire" onClick={() => setVoix(true)}>
+          Voix du meneur : {minuscule(meneur)}
+        </Bouton>
         <Bouton variante="secondaire" onClick={fermer}>
           Quitter, la partie est gardée
         </Bouton>

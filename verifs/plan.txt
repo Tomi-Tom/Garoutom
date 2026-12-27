@@ -10,3 +10,4 @@ garoutom/local.mjs pc 8 8
 garoutom/secret.mjs
 garoutom/partie.mjs partie 7 ac 400
 garoutom/salonpc.mjs salon 3
+garoutom/voix.mjs

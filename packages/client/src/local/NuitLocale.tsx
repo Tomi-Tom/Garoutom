@@ -13,7 +13,7 @@
  */
 
 import { lireVolume } from '@tombp/arcade';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 
 import { cartePublique, type RoleId } from '@garoutom/engine';
 
@@ -25,20 +25,14 @@ import { accord, capitale } from '../lib/francais.js';
 import { useNoms, useVoix } from '../lib/partie.js';
 import { vibrer } from '../lib/vibrer.js';
 import type { Voix } from '../skins/registre.js';
-import { BoutonLever, CarteALever, Ecran, Grille, reveiller, useAttente, useDire, useTable } from './commun.js';
+import { BoutonLever, BoutonPasser, CarteALever, Ecran, Grille, reveiller, useAttente, useDire, useTable } from './commun.js';
 import { useLocal } from './magasin.js';
-import { dire, phraseDAppel, programmer } from './meneur.js';
+import { dire, dureePhrase, phraseDAppel, programmer } from './meneur.js';
+import { PHRASE_MS, REFERME_MS, rythmeDAppel, tempsDeRefermer, tempsDeSeCoucher, TOMBEE_MS } from './rythme.js';
 import { APPEL_MIN_MS, appelsDeLaNuit, clore, continuer, COUPS, estFantome, refus, type Etape, type Reponse, type RoleAppele } from './table.js';
 
 type De<K extends Etape['k']> = Extract<Etape, { k: K }>;
 
-/** Le temps de reposer le téléphone et de fermer les yeux. */
-const COUCHER_MS = 6_000;
-/** Le temps que le rôle referme les yeux avant l'appel suivant : la phrase la plus longue y tient. */
-const RENDORMIR_MS = 5_000;
-/** Le meneur parle après le signal ; puis le signal est redonné, qu'on ait répondu ou non. */
-const PHRASE_MS = 2_600;
-const RAPPEL_MS = 8_000;
 /** La carte sondée ne reste pas à découvert. */
 const VISION_MS = 10_000;
 
@@ -130,12 +124,11 @@ export function LireSaCarte({ siege, suite, onSuite }: { siege: number; suite: s
         )
       }
       barre={
-        lue ? (
+        // La barre ne bouge pas tant que le doigt est posé.
+        lue && !secret ? (
           <>
             <BoutonLever libelle="Revoir ma carte" court="Revoir" onLue={() => undefined} />
-            <Bouton variante="primaire" onClick={onSuite}>
-              {suite}
-            </Bouton>
+            <BoutonPasser onPasser={onSuite}>{suite}</BoutonPasser>
           </>
         ) : (
           <BoutonLever libelle="Gardez le doigt pour voir" onLue={() => setLue(true)} />
@@ -167,7 +160,7 @@ export function LesLies({ etape }: { etape: De<'lies'> }) {
   const { partie } = useTable();
   // Les yeux sont encore fermés quand le premier doit lire : la cloche.
   const premier = etape.siege === 0;
-  useDire(premier ? 'serment' : null, false, 1_600);
+  useDire(premier ? 'serment' : null, { retardMs: 1_600 });
   useEffect(() => {
     if (premier) reveiller();
   }, [premier]);
@@ -178,6 +171,7 @@ function Lien({ siege, dernier }: { siege: number; dernier: boolean }) {
   const { partie } = useTable();
   const noms = useNoms();
   const voix = useVoix();
+  const secret = useLocal((etat) => etat.secret);
   const [lue, setLue] = useState(false);
   const couple = partie.night.lovers;
   const autre = couple?.includes(siege) === true ? couple.find((s) => s !== siege) : undefined;
@@ -187,18 +181,16 @@ function Lien({ siege, dernier }: { siege: number; dernier: boolean }) {
       titre={noms(siege)}
       sous={
         <p className="m-0">
-          {lue
+          {lue && !secret
             ? 'C’est lu. Passez le téléphone.'
             : `Ouvrez tous les yeux. ${capitale(voix.nomRole('cupidon'))} a joué : le téléphone passe à ${noms(siege)}. Gardez le doigt sur la carte.`}
         </p>
       }
       barre={
-        lue ? (
+        lue && !secret ? (
           <>
             <BoutonLever libelle="Revoir" onLue={() => undefined} />
-            <Bouton variante="primaire" onClick={avancer}>
-              {dernier ? 'Tout le monde a lu' : `Passer à ${noms(siege + 1)}`}
-            </Bouton>
+            <BoutonPasser onPasser={avancer}>{dernier ? 'Tout le monde a lu' : `Passer à ${noms(siege + 1)}`}</BoutonPasser>
           </>
         ) : (
           <BoutonLever libelle="Gardez le doigt pour voir" onLue={() => setLue(true)} />
@@ -232,7 +224,17 @@ export function Endormir({ etape, enPause }: { etape: De<'endormir'>; enPause: b
   // Après la flèche de Cupidon, la nuit reprend où elle en était.
   const reprise = etape.ensuite !== appelsDeLaNuit(partie)[0];
   const [couche, setCouche] = useState(false);
-  const reste = useAttente(COUCHER_MS, couche ? 'couche' : 'debout', enPause || !couche, avancer);
+  const phrase = reprise ? 'nuit-reprend' : 'nuit-tombe';
+  const reste = useAttente(
+    tempsDeSeCoucher(dureePhrase(options.skin, phrase)),
+    couche ? 'couche' : 'debout',
+    enPause || !couche,
+    avancer,
+  );
+  // Un menu ouvert : les yeux aussi. On redemande si tout le monde est prêt.
+  useEffect(() => {
+    if (enPause) setCouche(false);
+  }, [enPause]);
   return (
     <Ecran
       nom="endormir"
@@ -269,7 +271,7 @@ export function Endormir({ etape, enPause }: { etape: De<'endormir'>; enPause: b
           onClick={() => {
             setCouche(true);
             atelier.berceuse();
-            programmer(1_200, () => dire(options.skin, reprise ? 'nuit-reprend' : 'nuit-tombe'));
+            programmer(TOMBEE_MS, () => dire(options.skin, phrase));
           }}
         >
           {couche ? 'La nuit commence…' : 'Tout le monde est prêt'}
@@ -279,8 +281,8 @@ export function Endormir({ etape, enPause }: { etape: De<'endormir'>; enPause: b
   );
 }
 
-/** Quand le dernier appel a commencé, pour le silence qui le suit. Rien à ranger : une reprise repart de zéro. */
-let debutDeLAppel = 0;
+/** Avant cette heure, l'appel en cours ne se referme pas à l'oreille. Rien à ranger : une reprise repart de zéro. */
+let finAuPlusTot = 0;
 
 /** Le rôle referme les yeux ; l'appel suivant attend un peu. */
 export function Rendormir({ etape, enPause }: { etape: De<'rendormir'>; enPause: boolean }) {
@@ -289,15 +291,15 @@ export function Rendormir({ etape, enPause }: { etape: De<'rendormir'>; enPause:
   const { role } = etape;
   // Qui a joué vite attend en silence : à l'oreille, un appel dure toujours
   // assez pour que rien ne dise si quelqu'un a répondu.
-  const [silence] = useState(() => Math.max(0, APPEL_MIN_MS - (Date.now() - debutDeLAppel)));
+  const [silence] = useState(() => Math.max(0, finAuPlusTot - Date.now()));
   useEffect(() => {
     if (enPause) return;
     programmer(silence, () => {
       atelier.berceuse();
-      programmer(900, () => dire(options.skin, phraseDAppel(role, 'referme')));
+      programmer(REFERME_MS, () => dire(options.skin, phraseDAppel(role, 'referme')));
     });
   }, [enPause, silence, role, options.skin]);
-  useAttente(silence + RENDORMIR_MS, role, enPause, avancer);
+  useAttente(silence + tempsDeRefermer(dureePhrase(options.skin, phraseDAppel(role, 'referme'))), role, enPause, avancer);
   return (
     <Ecran
       nom="rendormir"
@@ -326,19 +328,26 @@ export function Appel({ etape, enPause }: { etape: De<'appel'>; enPause: boolean
     if (table !== null) poser(clore(table, reponse), reponse?.role === 'voyante');
   };
 
+  // Fixé au début de l'appel ; revu après un menu, où la voix a pu changer.
+  const rythme = useMemo(
+    () => rythmeDAppel(enPause ? 0 : dureePhrase(options.skin, phraseDAppel(role, 'ouvre'))),
+    [enPause, role, options.skin],
+  );
+
   // Le signal, la phrase, le signal encore : la même suite pour un vivant, un
   // muet et un mort. Elle ne regarde ni si l'écran s'ouvre, ni quand on joue.
   useEffect(() => {
     if (enPause) return;
-    debutDeLAppel = Date.now();
+    finAuPlusTot = Date.now() + rythme.minMs;
     signaler(role, options.skin);
     programmer(PHRASE_MS, () => dire(options.skin, phraseDAppel(role, 'ouvre')));
-    programmer(RAPPEL_MS, () => signaler(role, options.skin));
-  }, [enPause, role, options.skin]);
+    programmer(rythme.rappelMs, () => signaler(role, options.skin));
+  }, [enPause, role, options.skin, rythme]);
 
   // Le temps d'un rôle vivant repart quand il ouvre ; celui d'un absent court tout droit.
   const reste = useAttente(
-    fantomeMs ?? options.tempsNuit * 1_000,
+    // Une voix lente allonge le tour d'un absent autant que celui d'un vivant pressé.
+    (fantomeMs ?? options.tempsNuit * 1_000) + rythme.minMs - APPEL_MIN_MS,
     fantomeMs === null && ouvert ? 'ouvert' : 'ferme',
     enPause,
     () => fermer(null),
@@ -430,7 +439,7 @@ export function Vision({ etape, enPause }: { etape: De<'vision'>; enPause: boole
       nom="vision"
       titre={
         <span data-secret="">
-          {noms(etape.cible)} : {voix.nomRole(role)}
+          {noms(etape.cible)}{'\u00a0'}: {voix.nomRole(role)}
         </span>
       }
       barre={refermer}

@@ -10,7 +10,7 @@ await poser(p.locator('.local-carte-geste button')); await lire('carte tenue'); 
 // deux doigts et glissé hors de la carte
 await poser(p.locator('.local-carte-geste button')); await touche(p,'touchMove',200,60); await p.waitForTimeout(150); await touche(p,'touchEnd'); await p.waitForTimeout(150); await lire('doigt glissé puis levé');
 await touche(p,'touchStart',200,500); await touche(p,'touchEnd'); await p.waitForTimeout(150); await lire('simple toucher');
-for(let i=0;i<6;i++){ if(!(await bt(/Passer à|Tout le monde a sa/).count())){await poser(p.locator('.local-carte-geste button'));await touche(p,'touchEnd');await p.waitForTimeout(150);} await tap(bt(/Passer à|Tout le monde a sa/)); }
+for(let i=0;i<6;i++){ if(!(await bt(/Passer à|Tout le monde a sa/).count())){await poser(p.locator('.local-carte-geste button'));await touche(p,'touchEnd');await p.waitForTimeout(450);} await tap(bt(/Passer à|Tout le monde a sa/)); }
 await tap(bt('Tout le monde est prêt')); await p.waitForSelector('[data-ecran=appel]',{timeout:12000}); await p.waitForTimeout(300);
 await poser(p.locator('.local-barre button').first()); await touche(p,'touchEnd'); console.log('ouvert :',await p.locator('[data-ecran]').first().getAttribute('data-ecran'));
 await tap(p.locator('.local-jeton').nth(3)); await p.evaluate(()=>history.back()); await p.waitForTimeout(500); await lire('retour arrière pendant le choix');

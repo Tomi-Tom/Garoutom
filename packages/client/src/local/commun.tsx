@@ -7,7 +7,7 @@ import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 
 
 import type { GameState, RoleId } from '@garoutom/engine';
 
-import { AppuiLong } from '../components/caprices/index.js';
+import { AppuiLong, Bouton } from '../components/caprices/index.js';
 import { CarteRole } from '../components/habit/CarteRole.js';
 import { CouvreChef } from '../components/habit/CouvreChef.js';
 import { atelier } from '../lib/atelier.js';
@@ -34,16 +34,22 @@ export function distribuerLaTable(table: TableLocale): void {
 }
 
 /**
- * Le jour, une phrase du meneur par écran ; la précédente s'efface. (La nuit
- * programme les siens elle-même, voir `NuitLocale` : rien ne doit y être coupé.)
+ * Le jour, une phrase du meneur par écran ; la précédente s'efface. Un menu
+ * ouvert puis refermé ne la redit pas, sauf `redire`. (La nuit programme les
+ * siennes elle-même, voir `NuitLocale` : rien ne doit y être coupé.)
  */
-export function useDire(id: IdPhrase | null, enPause = false, retardMs = 300): void {
+export function useDire(
+  id: IdPhrase | null,
+  { enPause = false, retardMs = 300, redire = false }: { enPause?: boolean; retardMs?: number; redire?: boolean } = {},
+): void {
   const skin = useSkinId();
+  const dite = useRef<IdPhrase | null | undefined>(undefined);
   useEffect(() => {
-    if (enPause) return;
+    if (enPause || (!redire && dite.current === id)) return;
+    dite.current = id;
     toutTaire();
     if (id !== null) programmer(retardMs, () => dire(skin, id));
-  }, [id, enPause, retardMs, skin]);
+  }, [id, enPause, retardMs, redire, skin]);
 }
 
 /** La cloche : tout le monde ouvre les yeux. */
@@ -187,6 +193,30 @@ export function CarteALever({ role, face, onLue }: { role: RoleId | null; face?:
         <AppuiLong libelle="Gardez le doigt pour voir" {...lever} doublure />
       </span>
     </div>
+  );
+}
+
+/** Un doigt qu'on vient de lever ne touche pas ce qui paraît dessous. */
+const DOIGT_LEVE_MS = 350;
+
+/**
+ * « Passer à Tom » : il ne paraît que la carte cachée, là où était peut-être
+ * le doigt. Certains téléphones envoient alors un toucher : il ne compte pas.
+ */
+export function BoutonPasser({ children, onPasser }: { children: ReactNode; onPasser: () => void }) {
+  const paru = useRef(0);
+  useEffect(() => {
+    paru.current = Date.now();
+  }, []);
+  return (
+    <Bouton
+      variante="primaire"
+      onClick={() => {
+        if (Date.now() - paru.current >= DOIGT_LEVE_MS) onPasser();
+      }}
+    >
+      {children}
+    </Bouton>
   );
 }
 

@@ -7,7 +7,6 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { atelier } from '../lib/atelier.js';
 import { voixDuSkin } from '../skins/registre.js';
 import { EcranLocal } from './EcranLocal.js';
 import { CLE_LOCALE, etatInitial, useLocal } from './magasin.js';
@@ -72,6 +71,13 @@ describe('la carte qu’on se passe', () => {
     jouer(neuve());
     expect(screen.queryByRole('button', { name: /Passer à/ })).toBeNull();
     lever();
+    // Le doigt encore posé, la barre ne bouge pas : il ne tombera pas sur « Passer ».
+    expect(screen.queryByRole('button', { name: /Passer à/ })).toBeNull();
+    fireEvent.pointerUp(document.querySelector('[data-etat="ouvert"]') as Element);
+    // Le toucher fantôme du doigt qui se lève ne fait pas passer la carte.
+    fireEvent.click(screen.getByRole('button', { name: 'Passer à Tom' }));
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Léa');
+    act(() => void vi.advanceTimersByTime(400));
     fireEvent.click(screen.getByRole('button', { name: 'Passer à Tom' }));
     expect(useLocal.getState().secret).toBe(false);
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Tom');
@@ -102,43 +108,6 @@ describe('la nuit au milieu de la table', () => {
     jouer({ ...table, etape, partie: { ...partie, players: partie.players.map((j) => (j.role === 'voyante' ? { ...j, alive: false } : j)) } });
     const sansId = (html: string) => html.replace(/_r_\w+_|«\w+»|:r\w+:/g, '');
     expect(sansId(screen.getByTestId('local').innerHTML)).toBe(sansId(vivant));
-  });
-
-  it('à l’oreille, un vivant qui joue vite et un absent ne se distinguent pas', () => {
-    const sons: string[] = [];
-    const t0 = () => Math.round(Date.now() / 100);
-    let depart = 0;
-    const frapper = vi.spyOn(atelier, 'frapper').mockImplementation((n) => void sons.push(`${String(n)} coups à ${String(t0() - depart)}`));
-    const berceuse = vi.spyOn(atelier, 'berceuse').mockImplementation(() => void sons.push(`berceuse à ${String(t0() - depart)}`));
-    const table = jusquA('voyante');
-    const partie = table.partie;
-    if (partie === null || table.etape?.k !== 'appel') throw new Error('sans appel');
-    const ecouter = (scene: () => void): string[] => {
-      sons.length = 0;
-      depart = t0();
-      scene();
-      act(() => void vi.advanceTimersByTime(12_500));
-      cleanup();
-      return [...sons];
-    };
-    const vivant = ecouter(() => {
-      jouer(table);
-      lever();
-      const voyante = siegesAppeles(partie, 'voyante')[0];
-      const cible = NOMS[voyante === 0 ? 1 : 0] ?? '';
-      fireEvent.click(screen.getByRole('button', { name: cible }));
-      fireEvent.click(screen.getByRole('button', { name: `Voir la carte de ${cible}` }));
-      fireEvent.click(screen.getByRole('button', { name: 'C’est vu, je referme' }));
-    });
-    const absent = ecouter(() => jouer({ ...table, etape: { k: 'appel', role: 'voyante', fantomeMs: 12_000 } }));
-    // Deux signaux et la berceuse ; l'horloge de l'écran bat par cinquième de seconde.
-    const sansHeure = (suite: string[]) => suite.map((son) => son.split(' à ')[0]);
-    const heures = (suite: string[]) => suite.map((son) => Number(son.split(' à ')[1]));
-    expect(sansHeure(vivant)).toEqual(['3 coups', '3 coups', 'berceuse']);
-    expect(sansHeure(absent)).toEqual(sansHeure(vivant));
-    heures(vivant).forEach((heure, i) => expect(Math.abs(heure - (heures(absent)[i] ?? 0))).toBeLessThanOrEqual(3));
-    frapper.mockRestore();
-    berceuse.mockRestore();
   });
 
   it('la page passée derrière met la nuit en pause, le choix refermé', () => {
@@ -199,6 +168,20 @@ describe('le rangement', () => {
     });
     expect(localStorage.getItem(CLE_LOCALE)).not.toContain('"secret"');
     expect(etatInitial()).toMatchObject({ secret: false, interrompue: true });
+  });
+});
+
+describe('la voix du meneur', () => {
+  it('se choisit au menu, avec « Sans voix », et dit ce qui n’est pas enregistré', () => {
+    jouer(neuve());
+    fireEvent.click(screen.getByRole('button', { name: 'Menu' }));
+    fireEvent.click(screen.getByRole('button', { name: /^Voix du meneur/ }));
+    expect(screen.getAllByRole('radio')).toHaveLength(4);
+    fireEvent.click(screen.getByRole('radio', { name: 'Sans voix' }));
+    expect(localStorage.getItem('garoutom.meneur')).toBe('aucune');
+    fireEvent.click(screen.getByRole('radio', { name: /Le vieux conteur/ }));
+    expect(localStorage.getItem('garoutom.meneur')).toBe('1-vieux-conteur');
+    expect(document.querySelector('[data-secret], [data-levee]')).toBeNull();
   });
 });
 

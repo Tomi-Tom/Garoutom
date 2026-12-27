@@ -1,8 +1,21 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import type { GameEvent } from '@garoutom/engine';
 
-import { aUneVoix, phraseDAnnonce, phraseDAppel, phraseDeFin, PHRASES } from './meneur.js';
+import {
+  CLE_MENEUR,
+  cleDe,
+  dureePhrase,
+  estEnregistree,
+  lireChoix,
+  phraseDAnnonce,
+  phraseDAppel,
+  phraseDeFin,
+  PHRASES,
+  prechargerMeneur,
+  useMeneur,
+  VOIX,
+} from './meneur.js';
 import { APPELS } from './table.js';
 
 describe('le choix des phrases', () => {
@@ -40,6 +53,36 @@ describe('le choix des phrases', () => {
   });
 
   it('un univers inconnu n’a pas de voix, et n’en casse rien', () => {
-    expect(aUneVoix('nulle-part')).toBe(false);
+    for (const voix of VOIX) expect(estEnregistree(voix.id, 'nulle-part')).toBe(false);
+    expect(dureePhrase('nulle-part', 'nuit-tombe')).toBe(0);
+  });
+});
+
+describe('la voix choisie', () => {
+  afterEach(() => {
+    localStorage.removeItem(CLE_MENEUR);
+    useMeneur.setState({ voix: '1-vieux-conteur' });
+    vi.restoreAllMocks();
+  });
+
+  it('est d’office le vieux conteur, puis celle qu’on a gardée sur le téléphone', () => {
+    localStorage.removeItem(CLE_MENEUR);
+    expect(lireChoix()).toBe('1-vieux-conteur');
+    useMeneur.getState().choisir('2-conteuse');
+    expect(lireChoix()).toBe('2-conteuse');
+    useMeneur.getState().choisir('aucune');
+    expect(lireChoix()).toBe('aucune');
+    localStorage.setItem(CLE_MENEUR, 'une-voix-disparue');
+    expect(lireChoix()).toBe('1-vieux-conteur');
+  });
+
+  it('se range par voix, puis par univers', () => {
+    expect(cleDe('2-conteuse', 'pirates', 'nuit-tombe')).toBe('./meneur/2-conteuse/pirates/nuit-tombe.mp3');
+  });
+
+  it('« Sans voix » ne charge rien', () => {
+    const chercher = vi.spyOn(globalThis, 'fetch');
+    prechargerMeneur('aucune', 'thiercelieux');
+    expect(chercher).not.toHaveBeenCalled();
   });
 });
