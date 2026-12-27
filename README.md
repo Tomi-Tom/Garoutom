@@ -94,6 +94,24 @@ Fell French Canon, livrées avec le jeu. Les sons sont fabriqués par le code.
 `packages/client/src/components/caprices/Gabarit.tsx`. Les dessins de `components/habit/` sont générés
 par `docs/design/caprices/generateurs/` : ne pas les retoucher à la main.
 
+## Un seul téléphone
+
+De 6 à 18 autour d'un seul appareil, sans compte ni serveur : `packages/client/src/local/`. Le jeu est le
+meneur. Chacun lit sa carte en gardant le doigt dessus ; la nuit, un signal et une phrase appellent chaque
+rôle. Seuls les rôles de base s'y jouent.
+
+- **Le secret d'abord** : signaux, phrases et durées sont les mêmes pour un rôle vivant ou mort.
+- **Les voix du meneur** : trois au choix, enregistrées à l'avance, jamais la voix de l'appareil. Un fichier
+  posé dans `local/meneur/<voix>/<univers>/<phrase>.mp3` est pris à la construction suivante ; s'il manque, les
+  signaux et l'écran mènent seuls. Elles sont fabriquées sur GitHub, depuis la branche `voix-meneur`, avec
+  Qwen3-TTS (licence Apache 2.0) : des voix inventées, qui n'imitent personne.
+
+## Vérifications
+
+Chaque envoi sur `mobile` lance `.github/workflows/verifier.yml` : règles, types, construction, puis une
+machine par ligne de `verifs/plan.txt`, qui joue au jeu dans un navigateur muet et garde ses captures.
+Après une publication, `en-ligne.yml` ouvre la vraie adresse sur un téléphone et un ordinateur.
+
 ## Mise en ligne
 
 Toujours **le serveur d'abord, la page ensuite** (décision D24).
