@@ -4,7 +4,7 @@
 des jours où l'on accuse. Vingt et un rôles, six univers au choix.
 
 - En ligne : https://garoutom.tombp.fr
-- Statut : affiché dans l'arcade avec la mention « en chantier » ; la table est ouverte et jouable
+- Statut : en ligne dans l'arcade ; la table est ouverte et jouable
 - Dépôt : https://github.com/Tomi-Tom/Garoutom
 
 ## Reprendre en 2 minutes

@@ -45,7 +45,7 @@ Playwright pour les tests de fumée.
 
 ## Le paquet commun `@tombp/arcade`
 
-Pas publié sur npm : chaque jeu embarque `vendor/tombp-arcade-0.1.1.tgz`.
+Pas publié sur npm : chaque jeu embarque `vendor/tombp-arcade-0.2.3.tgz`.
 
 - **Composants** : `<LienArcade>`, `<BoutonSon>`, `<DosDeBoite>`, `<EcranFin>`
   (REJOUER · ARCADE · PARTAGER), `<Rideau>`.
