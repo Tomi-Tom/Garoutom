@@ -1,0 +1,407 @@
+/**
+ * Garoutom au téléphone.
+ *
+ * Une composition à part, pas la page du bureau tassée : la place du village
+ * prend tout ce que la barre du navigateur lui laisse, ce qui décide est sous
+ * le pouce, ce qui se consulte se replie. La même requête vit dans
+ * `components/useEstTelephone.ts`. Bureau et tablette n'entrent jamais ici.
+ *
+ * La loi N1 tient : la nuit, les zones ont les mêmes places et les mêmes
+ * hauteurs pour le loup, le dormeur et le mort. Rien ici ne regarde le rôle.
+ */
+
+@media (pointer: coarse) and (max-width: 760px), (pointer: coarse) and (max-height: 500px) {
+  /* ── La page ── */
+  html,
+  body {
+    overflow: hidden;
+    overscroll-behavior: none;
+  }
+  body,
+  #root {
+    touch-action: manipulation;
+  }
+  #root {
+    height: 100dvh;
+    height: var(--hauteur-vue, 100dvh);
+  }
+
+  /* ── La lettre : rien d'utile sous 14 px ── */
+  .t-statut {
+    font-size: 14px;
+    line-height: 18px;
+    font-variation-settings: 'opsz' 14;
+  }
+  .t-rubrique {
+    font-size: 15px;
+    line-height: 18px;
+    letter-spacing: 0.04em;
+  }
+  .cartouche[data-taille='20'] {
+    height: 22px;
+    padding: 0 7px;
+    font-size: 14px;
+  }
+  .cartouche[data-forme='mordu'][data-taille='20'] {
+    padding-right: 16px;
+  }
+  .cartouche[data-forme='seul'][data-taille='20'] {
+    padding: 0 18px;
+  }
+  .jeton-statut,
+  [data-planche] > * > button:last-child {
+    font-size: 14px;
+  }
+
+  /* ── Le gabarit, debout ── */
+  .gabarit {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-rows: 52px 22px 40px 58px minmax(0, 1fr) 44px 72px;
+    --entete-h: 52px;
+    --gouttiere: 12px;
+  }
+  .gabarit > .gabarit-zone {
+    grid-column: 1 / -1;
+    height: auto;
+    min-height: 0;
+  }
+  .gabarit > .gabarit-zone[data-zone='frise'] {
+    grid-row: 1;
+  }
+  .gabarit > .gabarit-zone[data-zone='minuterie'] {
+    grid-row: 2;
+  }
+  .gabarit > .gabarit-zone[data-zone='crieur'] {
+    grid-row: 3;
+  }
+  .gabarit > .gabarit-zone[data-zone='consigne'] {
+    grid-row: 4;
+  }
+  .gabarit > .gabarit-zone[data-zone='place'] {
+    grid-row: 5;
+    padding: 2px 0;
+  }
+  /* Le pli et le résumé partagent une ligne : on lit ce qu'on a voté à côté
+     de la porte du fil, et la place gagne une rangée. */
+  .gabarit > .gabarit-zone[data-zone='pli'] {
+    grid-row: 6;
+    grid-column: 1;
+  }
+  .gabarit > .gabarit-zone[data-zone='resume'] {
+    grid-row: 6;
+    grid-column: 2;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    border-top: 1px solid var(--filet-doux);
+    padding: 0 var(--gouttiere) 0 4px;
+  }
+  .gabarit > .gabarit-zone[data-zone='resume'] > * {
+    height: auto;
+  }
+  .gabarit > .gabarit-zone[data-zone='resume'] [data-testid='resume'] {
+    font-size: 15px;
+    line-height: 22px;
+  }
+  .gabarit > .gabarit-zone[data-zone='colonne'] {
+    grid-row: 5;
+  }
+  /* Rien ne pousse la page au-delà de l'écran : seul le pli prend sa largeur. */
+  .gabarit > .gabarit-zone:not([data-zone='pli']) {
+    contain: inline-size;
+  }
+  .gabarit > .gabarit-zone[data-zone='barre'] {
+    grid-row: 7;
+  }
+
+  /* Le crieur sur une ligne : la suite est dans le registre, d'un toucher.
+     Sa cible déborde sur la consigne, qui ne se touche pas. */
+  .gabarit [data-testid='narrateur'] button {
+    position: relative;
+  }
+  .gabarit [data-testid='crieur'],
+  .gabarit [data-testid='crieur-legende'] {
+    -webkit-line-clamp: 1;
+    font-size: 16px;
+  }
+  .gabarit > .gabarit-zone[data-zone='crieur'] {
+    overflow: visible;
+    z-index: 1;
+  }
+  .gabarit [data-testid='narrateur'] button::after {
+    content: '';
+    position: absolute;
+    inset: 0 0 -6px;
+  }
+  .gabarit [data-testid='consigne'],
+  .gabarit [data-testid='consigne-nuit'] {
+    -webkit-line-clamp: 2;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    font-size: 17px;
+    line-height: 22px;
+  }
+  /* Une longue consigne (la Sorcière) : trois lignes plutôt qu'une phrase coupée. */
+  .gabarit [data-testid='consigne-nuit'].t-corps {
+    -webkit-line-clamp: 3;
+    font-size: 15px;
+    line-height: 19px;
+  }
+
+  /* ── Le pli : on le touche, ou on le tire ── */
+  .gabarit .pli {
+    width: auto;
+    padding-right: 10px;
+    touch-action: none;
+  }
+  .gabarit .pli .pli-chevron {
+    margin-left: 0;
+  }
+  .gabarit .pli .pli-chevron > :first-child {
+    display: none;
+  }
+
+  /* ── Le fil ── */
+  .gabarit[data-fil='tiers'] {
+    grid-template-rows: 52px 22px 40px 0 minmax(0, 1fr) minmax(190px, 44%) 72px;
+  }
+  .gabarit[data-fil='tiers'] > .gabarit-zone[data-zone='colonne'] {
+    grid-row: 6;
+    border-top: 1.5px solid var(--filet);
+  }
+  .gabarit[data-fil='tiers'] > .gabarit-zone[data-zone='resume'] {
+    display: none;
+  }
+  .gabarit[data-fil='tiers'] > .gabarit-zone[data-zone='place'] {
+    overflow-y: auto;
+  }
+  .gabarit[data-fil='plein'] > .gabarit-zone[data-zone='colonne'] {
+    grid-row: 3 / 7;
+    position: relative;
+    inset: auto;
+    border-top: 1.5px solid var(--filet);
+  }
+  .fil-entete {
+    touch-action: none;
+  }
+
+  /* Le clavier ouvert : l'heure, le fil, la saisie. Le reste attend. */
+  html[data-clavier] .gabarit[data-fil='tiers'],
+  html[data-clavier] .gabarit[data-fil='plein'] {
+    grid-template-rows: 0 26px 0 0 minmax(0, 1fr) 0 0;
+    padding-bottom: 0;
+  }
+  html[data-clavier] .gabarit[data-fil='tiers'] > .gabarit-zone[data-zone='colonne'],
+  html[data-clavier] .gabarit[data-fil='plein'] > .gabarit-zone[data-zone='colonne'] {
+    grid-row: 3 / 8;
+  }
+  html[data-clavier] .gabarit[data-fil='tiers'] > .gabarit-zone:not([data-zone='colonne'], [data-zone='minuterie']),
+  html[data-clavier] .gabarit[data-fil='plein'] > .gabarit-zone:not([data-zone='colonne'], [data-zone='minuterie']) {
+    visibility: hidden;
+  }
+
+  /* ── La barre au pouce ── */
+  .gabarit .barre-pouce {
+    padding-inline: var(--gouttiere);
+  }
+  .gabarit .barre-pouce .bouton {
+    padding-inline: 10px;
+    font-size: 16px;
+  }
+  .gabarit .barre-pouce .bouton[data-arme] {
+    padding: 2px;
+  }
+  .gabarit .barre-pouce .bouton[data-arme] .bouton-libelle {
+    padding: 0 4px;
+    font-size: 15px;
+  }
+  .gabarit .barre-pouce .coin-de-carte ~ .bouton .bouton-icone {
+    display: none;
+  }
+  .gabarit .barre-pouce-rang > .bouton-secondaire:not(:only-child) {
+    min-width: 92px;
+  }
+
+  /* Le carnet de la Voyante : un outil de la ligne de résumé, à la taille du pouce. */
+  .carnet-au-pouce .bouton {
+    min-height: 44px;
+    padding: 0 10px;
+    gap: 6px;
+    background: transparent;
+    font-size: 15px;
+  }
+
+  /* Le coin de sa carte : elle dépasse du bas de l'écran, prête à être levée. */
+  .barre-pouce-rang > .coin-de-carte {
+    position: relative;
+    flex: 0 0 56px;
+  }
+  .coin-de-carte > .bouton {
+    position: absolute;
+    inset: -6px 0 0;
+    padding: 0;
+    width: 56px;
+    border: 0;
+    background: transparent;
+  }
+  [data-tirage='cuivre'] .barre-pouce .coin-de-carte > .bouton:not(:disabled) {
+    border: 0;
+    background: transparent;
+  }
+  .coin-de-carte-dessin {
+    position: absolute;
+    inset: -6px 0 -12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    padding-top: 6px;
+    background: var(--cp-bistre-900) url('/matieres/grain-IV.png') 0 0 / 256px 256px repeat;
+    border: 1.5px solid var(--encre);
+    border-bottom: 0;
+    border-radius: 5px 5px 0 0;
+    outline: 1px solid var(--cp-palier-2);
+    outline-offset: -5px;
+    color: var(--cp-verge);
+    font-size: 14px;
+    line-height: 16px;
+    pointer-events: none;
+  }
+  [data-etat='armement'] > .coin-de-carte-dessin {
+    transform: translateY(calc(var(--leve, 0) * -14px));
+  }
+  [data-etat='ouverte'] > .coin-de-carte-dessin {
+    visibility: hidden;
+  }
+
+  /* Le dos qui suit le pouce : il sort du bas de l'écran, `--leve` le porte. */
+  .dos-qui-monte {
+    position: fixed;
+    z-index: 79;
+    left: var(--gouttiere);
+    bottom: 0;
+    width: min(216px, calc(100vw - 2 * var(--gouttiere)));
+    pointer-events: none;
+    transform: translateY(calc(100% - var(--leve, 0) * 62%));
+  }
+  /* La carte lue se tient bas, contre la main qui la cache aux voisins. */
+  .ma-carte {
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 84px) !important;
+    max-height: calc(100dvh - 96px);
+  }
+
+  /* ── La révélation : la carte se lève du doigt ── */
+  [data-revelation-carte='armement'] {
+    transform: perspective(700px) translateY(calc(var(--leve, 0) * -10px)) rotateX(calc(var(--leve, 0) * 24deg));
+    transform-origin: 50% 0;
+  }
+  .appui-sur-carte {
+    position: absolute;
+    inset: 0;
+  }
+  .appui-sur-carte > .bouton {
+    width: 100%;
+    height: 100%;
+    border: 0;
+    background: transparent;
+  }
+  .appui-sur-carte > .bouton > * {
+    visibility: hidden;
+  }
+  [data-testid='revelation'] .gabarit {
+    grid-template-rows: 52px 22px 40px 70px minmax(0, 1fr) 44px 72px;
+  }
+  [data-testid='revelation'] [data-zone='consigne'] .t-corps {
+    font-size: 16px;
+    line-height: 21px;
+  }
+
+  /* ── Les feuilles ── */
+  [data-testid='feuille-basse'] [role='dialog'],
+  [data-feuille] {
+    max-height: min(92%, calc(var(--hauteur-vue, 100dvh) - 12px));
+  }
+}
+
+/* ── Couché : la place à gauche, l'action à droite, sous le pouce ── */
+@media (pointer: coarse) and (max-height: 500px) and (orientation: landscape) {
+  .gabarit,
+  [data-testid='revelation'] .gabarit {
+    grid-template-columns: minmax(0, 1fr) 136px 210px;
+    grid-template-rows: 48px 24px 40px minmax(0, 1fr) 44px 72px;
+    padding-left: env(safe-area-inset-left, 0px);
+    padding-right: env(safe-area-inset-right, 0px);
+    --entete-h: 48px;
+  }
+  .gabarit > .gabarit-zone[data-zone='frise'] {
+    grid-column: 1 / -1;
+  }
+  .gabarit > .gabarit-zone[data-zone='place'],
+  .gabarit[data-fil='tiers'] > .gabarit-zone[data-zone='place'] {
+    grid-column: 1;
+    grid-row: 2 / -1;
+    padding: 0;
+  }
+  .gabarit > .gabarit-zone[data-zone='minuterie'],
+  .gabarit > .gabarit-zone[data-zone='crieur'],
+  .gabarit > .gabarit-zone[data-zone='consigne'] {
+    grid-column: 2 / -1;
+  }
+  .gabarit > .gabarit-zone[data-zone='pli'] {
+    grid-column: 2;
+    grid-row: 5;
+    min-width: 120px;
+  }
+  .gabarit > .gabarit-zone[data-zone='resume'] {
+    grid-column: 3;
+    grid-row: 5;
+  }
+  .gabarit > .gabarit-zone[data-zone='barre'] {
+    grid-column: 2 / -1;
+    grid-row: 6;
+  }
+  .gabarit [data-testid='consigne'],
+  .gabarit [data-testid='consigne-nuit'] {
+    -webkit-line-clamp: 5;
+    max-height: none;
+  }
+  .gabarit[data-fil='tiers'],
+  .gabarit[data-fil='plein'] {
+    grid-template-rows: 48px 24px minmax(0, 1fr) 72px;
+  }
+  .gabarit[data-fil='tiers'] > .gabarit-zone[data-zone='colonne'],
+  .gabarit[data-fil='plein'] > .gabarit-zone[data-zone='colonne'] {
+    grid-column: 2 / -1;
+    grid-row: 3;
+  }
+  .gabarit[data-fil='plein'] > .gabarit-zone[data-zone='colonne'] {
+    grid-column: 1 / -1;
+  }
+  .gabarit[data-fil='tiers'] > .gabarit-zone[data-zone='barre'],
+  .gabarit[data-fil='plein'] > .gabarit-zone[data-zone='barre'] {
+    grid-row: 4;
+  }
+  .gabarit[data-fil='tiers'] > .gabarit-zone:is([data-zone='crieur'], [data-zone='consigne'], [data-zone='pli'], [data-zone='resume']),
+  .gabarit[data-fil='plein'] > .gabarit-zone:is([data-zone='crieur'], [data-zone='consigne'], [data-zone='pli'], [data-zone='resume']) {
+    display: none;
+  }
+  html[data-clavier] .gabarit[data-fil='tiers'],
+  html[data-clavier] .gabarit[data-fil='plein'] {
+    /* Un petit téléphone debout, clavier ouvert, est plus large que haut : il passe aussi par ici. */
+    grid-template-columns: minmax(0, 1fr) 0 0;
+    grid-template-rows: 0 24px minmax(0, 1fr) 0;
+  }
+  html[data-clavier] .gabarit:not([data-fil='ferme']) > .gabarit-zone[data-zone='minuterie'] {
+    grid-column: 1 / -1;
+  }
+  html[data-clavier] .gabarit[data-fil='tiers'] > .gabarit-zone[data-zone='colonne'],
+  html[data-clavier] .gabarit[data-fil='plein'] > .gabarit-zone[data-zone='colonne'] {
+    grid-column: 1 / -1;
+    grid-row: 3 / -1;
+  }
+  .ma-carte {
+    bottom: 8px !important;
+  }
+}

@@ -39,6 +39,7 @@ import {
   reprendrePlace,
 } from './lib/actions.js';
 import { useEcranAllume } from './lib/ecranAllume.js';
+import { useClavier } from './lib/useClavier.js';
 import { loadToken } from './lib/identity.js';
 import { brancherReveil, canal } from './lib/socket.js';
 import { useStore, type Notice } from './lib/store.js';
@@ -168,6 +169,9 @@ export function App() {
 
   // L'écran reste allumé à table — salon compris —, et s'éteint quand on la quitte.
   useEcranAllume(room !== null);
+
+  // Le clavier tactile ne recouvre jamais ce qu'on écrit.
+  useClavier();
 
   // Papier le jour, cuivre la nuit (Caprices § 3.2) : posé sur <html>.
   useTirage();

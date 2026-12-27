@@ -34,6 +34,7 @@ import { useGame, useNoms, useSkinId, useVoix } from '../../lib/partie.js';
 import { peauDuSkin, type CleLegendeEcran } from '../../skins/registre.js';
 import { dire, listeDeNoms } from './Narrateur.js';
 import { MaCarte } from './MaCarte.js';
+import { useEstTelephone } from '../useEstTelephone.js';
 
 /**
  * Les jetons qu'un prompt de jour permet de désigner — ou `undefined` quand
@@ -179,6 +180,8 @@ export function useActionDuJour({ choix, onChoix, selection = [], onSelection }:
   const nom = useNoms();
   const [envoi, setEnvoi] = useState(false);
   const raison = useId();
+  const tel = useEstTelephone();
+  const coin = tel ? <MaCarte declencheur="coin" /> : null;
 
   if (game === null) return null;
 
@@ -255,6 +258,7 @@ export function useActionDuJour({ choix, onChoix, selection = [], onSelection }:
           ),
           barre: (
             <BarrePouce>
+              {coin}
               <Bouton variante="primaire" icone="voter" disabled aria-describedby={raison}>
                 Voter
               </Bouton>
@@ -277,15 +281,18 @@ export function useActionDuJour({ choix, onChoix, selection = [], onSelection }:
     const etat =
       montre !== null ? (
         <>
-          Votre voix : <b className="font-semibold">{nom(montre)}</b>
-          <span className="text-[12px] text-[var(--encre-2)]">{enAttente ? ' · à confirmer' : ' · modifiable'}</span>
+          {tel ? 'Voix : ' : 'Votre voix : '}
+          <b className="font-semibold">{nom(montre)}</b>
+          {!tel && (
+            <span className="text-[12px] text-[var(--encre-2)]">{enAttente ? ' · à confirmer' : ' · modifiable'}</span>
+          )}
         </>
       ) : abstenu ? (
         <>
-          Vous vous abstenez.<span className="text-[12px] text-[var(--encre-2)]"> · modifiable</span>
+          Vous vous abstenez.{!tel && <span className="text-[12px] text-[var(--encre-2)]"> · modifiable</span>}
         </>
       ) : (
-        <span className="t-statut">Touchez un jeton pour choisir.</span>
+        <span className="t-statut">{tel ? 'Touchez un jeton.' : 'Touchez un jeton pour choisir.'}</span>
       );
     const libelle =
       cible === null ? (election ? 'Élire…' : 'Voter contre…') : election ? `Élire ${nom(cible)}` : `Voter contre ${nom(cible)}`;
@@ -303,6 +310,7 @@ export function useActionDuJour({ choix, onChoix, selection = [], onSelection }:
       ),
       barre: (
         <BarrePouce>
+          {coin}
           <Bouton
             variante="secondaire"
             icone="abstention"
@@ -353,6 +361,7 @@ export function useActionDuJour({ choix, onChoix, selection = [], onSelection }:
       ),
       barre: (
         <BarrePouce>
+          {coin}
           <Bouton
             variante="secondaire"
             disabled={envoi}
@@ -402,6 +411,7 @@ export function useActionDuJour({ choix, onChoix, selection = [], onSelection }:
       ),
       barre: (
         <BarrePouce>
+          {coin}
           <Bouton
             variante="danger"
             icone="brassard"
@@ -445,6 +455,7 @@ export function useActionDuJour({ choix, onChoix, selection = [], onSelection }:
       ),
       barre: (
         <BarrePouce>
+          {coin}
           {n > 0 && (
             <Bouton variante="secondaire" disabled={envoi} onClick={() => onSelection?.([])}>
               Tout effacer

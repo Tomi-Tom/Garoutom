@@ -27,6 +27,7 @@ import { Frise } from '../caprices/index.js';
 import { ARCADE_ID } from '../../lib/identity.js';
 import { useGame, useRoom, useSkinId } from '../../lib/partie.js';
 import { peauDuSkin, resoudre } from '../../skins/registre.js';
+import { useEstTelephone } from '../useEstTelephone.js';
 import { Minuterie } from './Minuterie.js';
 import { MaCarte } from './MaCarte.js';
 import { Narrateur } from './Narrateur.js';
@@ -48,6 +49,8 @@ export function titreDeLaFrise(phase: string | undefined, jour: number, recit: {
 
 /** La droite de la frise : Carte, menu, son — et le code de la table sur desktop. */
 function DroiteDeLaFrise({ code, titre }: { code: string; titre: string }) {
+  // Au téléphone, la carte se lève du bas de l'écran, sous le pouce (barre).
+  const tel = useEstTelephone();
   return (
     <>
       <span
@@ -56,7 +59,7 @@ function DroiteDeLaFrise({ code, titre }: { code: string; titre: string }) {
       >
         {code}
       </span>
-      <MaCarte declencheur="frise" />
+      {!tel && <MaCarte declencheur="frise" />}
       <MenuTable code={code} titre={titre} />
       <BoutonSon className="frise-son shrink-0" />
     </>

@@ -500,3 +500,41 @@ describe('<AppuiLong libelleCourt />', () => {
     expect(bouton).not.toHaveAttribute('aria-label');
   });
 });
+
+describe('<AppuiLong /> — au téléphone, la carte se lève du pouce', () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+    vi.stubGlobal('matchMedia', () => ({ matches: true, addEventListener: () => {}, removeEventListener: () => {} }));
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+  });
+
+  const bouton = () => screen.getByRole('button', { name: 'Gardez le pouce : ma carte' });
+  const pouce = (y: number) => ({ button: 0, pointerId: 1, pointerType: 'touch', clientY: y });
+
+  it('monter le pouce montre la carte sans attendre ; le redescendre la recache', () => {
+    render(<Secret />);
+    fireEvent.pointerDown(bouton(), pouce(700));
+    fireEvent.pointerMove(bouton(), pouce(680));
+    expect(screen.queryByText('Vous êtes la Voyante.')).toBeNull();
+    fireEvent.pointerMove(bouton(), pouce(640));
+    expect(screen.getByText('Vous êtes la Voyante.')).toBeInTheDocument();
+    fireEvent.pointerMove(bouton(), pouce(695));
+    expect(screen.queryByText('Vous êtes la Voyante.')).toBeNull();
+    fireEvent.pointerUp(bouton(), pouce(695));
+    expect(document.documentElement.style.getPropertyValue('--leve')).toBe('');
+  });
+
+  it('tourner le téléphone recache la carte levée', () => {
+    render(<Secret />);
+    fireEvent.pointerDown(bouton(), pouce(700));
+    fireEvent.pointerMove(bouton(), pouce(600));
+    expect(screen.getByText('Vous êtes la Voyante.')).toBeInTheDocument();
+    act(() => {
+      window.dispatchEvent(new Event('orientationchange'));
+    });
+    expect(screen.queryByText('Vous êtes la Voyante.')).toBeNull();
+  });
+});

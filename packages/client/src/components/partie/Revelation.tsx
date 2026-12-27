@@ -42,6 +42,7 @@ import { peauDuSkin } from '../../skins/registre.js';
 import { AppuiLong, BarrePouce, Bouton, Cartouche, Gabarit, Pli } from '../caprices/index.js';
 import { CarteRole } from '../habit/CarteRole.js';
 import { useEstLarge } from '../useEstLarge.js';
+import { useEstTelephone } from '../useEstTelephone.js';
 import { Perimetre, useLecture, type EtatLecture, type FormatLecture } from './MaCarte.js';
 import { LARGEUR_PUPITRE, Place } from './Place.js';
 import { jetonDuCercle } from './place/densite.js';
@@ -290,6 +291,7 @@ export function Revelation() {
   const voix = useVoix();
   const peau = peauDuSkin(useSkinId());
   const large = useEstLarge();
+  const tel = useEstTelephone();
   const zones = useZonesCommunes();
   const [lu, setLu] = useState(false);
   const lecture = useLecture({
@@ -358,7 +360,9 @@ export function Revelation() {
       ? 'Revoir'
       : pret || lu
         ? 'Gardez le pouce : ma carte'
-        : 'Gardez le pouce : retourner la carte';
+        : tel
+          ? 'Levez la carte du pouce'
+          : 'Gardez le pouce : retourner la carte';
 
   const appui = (
     <span className="flex min-w-0 flex-1" {...lecture.ecouteurs}>
@@ -469,7 +473,15 @@ export function Revelation() {
         place={
           <div className="flex h-full flex-col items-center px-[var(--gouttiere)]">
             <div ref={boiteCarte} className="flex min-h-0 w-full flex-1 flex-col items-center">
-              <CarteBrunie role={role} etat={etat} format={format} largeur={largeur} />
+              <div className="relative shrink-0">
+                <CarteBrunie role={role} etat={etat} format={format} largeur={largeur} />
+                {tel && (
+                  // La carte elle-même se tient et se lève : le geste est là où l'œil est.
+                  <span className="appui-sur-carte" {...lecture.ecouteurs}>
+                    <AppuiLong libelle={libelleAppui} onDebut={lecture.surDebut} onFin={lecture.surFin} doublure />
+                  </span>
+                )}
+              </div>
               <div className="flex w-full shrink-0 items-center justify-center" style={{ height: SOUS_LA_CARTE }}>
                 {ouverte ? (
                   <Meute game={game} role={role} className="m-0 text-center text-[14px] leading-[18px]" />

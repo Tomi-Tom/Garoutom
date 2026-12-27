@@ -16,6 +16,10 @@
  * - `barre` : l'appui long plein-largeur de la barre au pouce, « Gardez le
  *   pouce : ma carte » — le dormeur de la nuit (V2-B), le mort.
  *
+ * - `coin` (téléphone) : le coin de sa carte dépasse à gauche de la barre au
+ *   pouce, à côté des boutons du vote ou du tir — on le tient, ou on le lève
+ *   d'un glissé vers le haut.
+ *
  * Pouce posé, la carte s'imprime par-dessus la place — en tirage cuivre la
  * nuit (la plaque avant l'impression, sombre par nature, loi N3), papier le
  * jour —, un filet décompte les 8 s sur son périmètre, et le savoir privé
@@ -49,6 +53,7 @@ import { CarteRole } from '../habit/CarteRole.js';
 import { Glyphe } from '../habit/glyphes.js';
 import { Icone } from '../habit/Icone.js';
 import { useEstLarge } from '../useEstLarge.js';
+import { useEstTelephone } from '../useEstTelephone.js';
 import { Pastille, pouvoirsEteints, PouvoirsEteints } from './nuit/commun.js';
 import { poserLePouce, useSousLePouce } from './place/savoir.js';
 
@@ -474,6 +479,16 @@ function useAnnonce(game: GameView | null): string {
   return morceaux.filter((m) => m !== '« »').join(' ');
 }
 
+/** Le dos de la carte qui suit le pouce, avant qu'elle ne se lise : `--leve` vient de l'appui long. */
+function DosQuiMonte({ tirage }: { tirage: Tirage }) {
+  return createPortal(
+    <div data-testid="dos-qui-monte" aria-hidden="true" data-tirage={tirage} className="dos-qui-monte">
+      <CarteRole role={null} retournee={false} taille="moyenne" tirage="cuivre" avecDescription={false} />
+    </div>,
+    document.body,
+  );
+}
+
 /** La carte imprimée par-dessus la place, tant que le pouce la tient. */
 function CarteSousLePouce({
   game,
@@ -501,7 +516,7 @@ function CarteSousLePouce({
       data-testid="ma-carte"
       data-tirage={tirage}
       aria-hidden="true"
-      className={`pointer-events-none fixed z-[80] flex flex-col items-center gap-2 ${position}`}
+      className={`ma-carte pointer-events-none fixed z-[80] flex flex-col items-center gap-2 ${position}`}
       style={
         large
           ? { width: W }
@@ -531,10 +546,11 @@ function CarteSousLePouce({
  * Le rappel de sa carte à l'appui long. Signature FIGÉE pour le lot V2-A
  * (frise) et le lot V2-B (barre du dormeur).
  */
-export function MaCarte({ declencheur }: { declencheur: 'frise' | 'barre' }) {
+export function MaCarte({ declencheur }: { declencheur: 'frise' | 'barre' | 'coin' }) {
   const game = useGame();
   const { tirage: reglage } = useReglages();
   const lecture = useLecture();
+  const tel = useEstTelephone();
   const ouverte = lecture.etat === 'ouverte';
   const annonce = useAnnonce(ouverte ? game : null);
 
@@ -552,6 +568,7 @@ export function MaCarte({ declencheur }: { declencheur: 'frise' | 'barre' }) {
     [],
   );
 
+  if (declencheur === 'coin' && game?.you == null) return null;
   if (game === null || game.you === null) {
     // Le spectateur : la silhouette reste, vide (frise) ; la barre le dit.
     return declencheur === 'frise' ? (
@@ -571,12 +588,35 @@ export function MaCarte({ declencheur }: { declencheur: 'frise' | 'barre' }) {
   );
   const carte = ouverte ? <CarteSousLePouce game={game} tirage={tirage} cote={declencheur === 'frise' ? 'droite' : 'gauche'} /> : null;
 
+  const dos = lecture.etat === 'armement' && tel ? <DosQuiMonte tirage={tirage} /> : null;
+
+  if (declencheur === 'coin') {
+    return (
+      <span className="coin-de-carte" data-etat={lecture.etat} {...lecture.ecouteurs}>
+        <AppuiLong libelle="Ma carte" onDebut={lecture.surDebut} onFin={lecture.surFin} className="[&>*]:sr-only" />
+        <span aria-hidden="true" className="coin-de-carte-dessin">
+          <Icone nom="carte" />
+          <span>Carte</span>
+        </span>
+        {vive}
+        {dos}
+        {carte}
+      </span>
+    );
+  }
+
   if (declencheur === 'barre') {
     return (
       <>
         <span className="flex min-w-0 flex-1" {...lecture.ecouteurs}>
           <AppuiLong
-            libelle={ouverte ? `Relâchez pour cacher · ${String(lecture.restant)} s` : 'Gardez le pouce : ma carte'}
+            libelle={
+              ouverte
+                ? `Relâchez pour cacher · ${String(lecture.restant)} s`
+                : tel
+                  ? 'Levez votre carte du pouce'
+                  : 'Gardez le pouce : ma carte'
+            }
             libelleCourt={ouverte ? `Relâcher · ${String(lecture.restant)} s` : 'Ma carte'}
             onDebut={lecture.surDebut}
             onFin={lecture.surFin}
@@ -584,6 +624,7 @@ export function MaCarte({ declencheur }: { declencheur: 'frise' | 'barre' }) {
           />
         </span>
         {vive}
+        {dos}
         {carte}
       </>
     );

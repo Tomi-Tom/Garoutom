@@ -11,6 +11,7 @@
  */
 import { useEffect, useId, useRef, type ReactNode } from 'react';
 
+import { useRetour } from '../../../lib/useRetour.js';
 import { Bouton } from '../../caprices/Bouton.js';
 
 /** Le glissé vers le bas qui ferme : de combien de pixels. */
@@ -30,6 +31,7 @@ export function FeuilleBasse({
   const depart = useRef<number | null>(null);
   const fermer = useRef(onFermer);
   fermer.current = onFermer;
+  useRetour(true, onFermer);
 
   // Échap ferme ; le focus entre dans la feuille et revient où il était.
   useEffect(() => {

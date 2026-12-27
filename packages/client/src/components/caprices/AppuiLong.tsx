@@ -8,6 +8,11 @@
  *   (`onFin()`) au relâchement, au changement d'onglet (`visibilitychange`),
  *   à la perte du focus, et au plus tard après `dureeMs` (8 s, P0-2).
  * - Relâché pendant l'armement : rien n'a paru, rien ne se recache.
+ * - **Au téléphone, le pouce peut aussi lever la carte** : il glisse vers le
+ *   haut, le secret paraît dès qu'elle est assez haute — sans attendre
+ *   l'armement — ; il redescend, ou se lève, et la carte retombe. La hauteur
+ *   se lit dans `--leve` (0 à 1), posée sur <html> : le dos de la carte suit
+ *   le doigt sans passer par React.
  * - Clavier : **Espace tenu** fait le même geste ; Entrée ouvre une lecture
  *   de `dureeMs` au plus (Entrée ou Échap la referment).
  *
@@ -19,6 +24,20 @@
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
 
 import { APPUI_ARMEMENT_MS, APPUI_CRANS, LECTURE_MAX_MS } from '../../anim/tokens.js';
+import { vibrer } from '../../lib/vibrer.js';
+import { estTelephone } from '../useEstTelephone.js';
+
+/** La carte est levée : de combien le pouce est monté, en pixels. */
+export const LEVER_PX = 56;
+/** Levée au glissé, elle retombe dès que le pouce est redescendu sous cette hauteur. */
+export const RETOMBE_PX = 20;
+
+/** La hauteur de la carte sous le pouce, de 0 (posée) à 1 (levée) ; `null` : pas de geste. */
+function poserLever(part: number | null): void {
+  const style = document.documentElement.style;
+  if (part === null) style.removeProperty('--leve');
+  else style.setProperty('--leve', part.toFixed(3));
+}
 
 type Etat = 'repos' | 'armement' | 'ouvert';
 
@@ -37,6 +56,7 @@ export function AppuiLong({
   className,
   disabled,
   libelleCourt,
+  doublure = false,
 }: {
   libelle: string;
   dureeMs?: number;
@@ -51,6 +71,12 @@ export function AppuiLong({
    * `libelle`.
    */
   libelleCourt?: string;
+  /**
+   * Le même geste, posé une seconde fois à l'écran (la carte elle-même, au
+   * téléphone) : muet pour les lecteurs d'écran et le clavier, qui ont déjà
+   * le bouton de la barre.
+   */
+  doublure?: boolean;
 }) {
   const [etat, setEtat] = useState<Etat>('repos');
   // L'état vit aussi dans une référence : les écouteurs (minuteurs,
@@ -58,6 +84,8 @@ export function AppuiLong({
   const etatRef = useRef<Etat>('repos');
   const armement = useRef<ReturnType<typeof setTimeout> | null>(null);
   const echeance = useRef<ReturnType<typeof setTimeout> | null>(null);
+  /** Le pouce qui tient, et d'où il est parti ; `levee` : ouvert au glissé. */
+  const pouce = useRef<{ id: number; y: number; levee: boolean } | null>(null);
   const rappels = useRef({ onDebut, onFin });
   rappels.current = { onDebut, onFin };
 
@@ -76,6 +104,8 @@ export function AppuiLong({
   /** Recache, d'une image (`--m-reencrer` : 0 ms). */
   const fermer = useCallback(() => {
     effacerMinuteurs();
+    if (pouce.current !== null) poserLever(null);
+    pouce.current = null;
     const etaitOuvert = etatRef.current === 'ouvert';
     if (etatRef.current !== 'repos') changer('repos');
     if (etaitOuvert) rappels.current.onFin();
@@ -101,9 +131,12 @@ export function AppuiLong({
     };
     document.addEventListener('visibilitychange', surVisibilite);
     window.addEventListener('pagehide', fermer);
+    // Un téléphone qu'on tourne se montre à quelqu'un d'autre : on recache.
+    window.addEventListener('orientationchange', fermer);
     return () => {
       document.removeEventListener('visibilitychange', surVisibilite);
       window.removeEventListener('pagehide', fermer);
+      window.removeEventListener('orientationchange', fermer);
     };
   }, [fermer]);
 
@@ -126,7 +159,25 @@ export function AppuiLong({
         // Un pointeur synthétique (tests) n'a rien à capturer.
       }
     }
+    if (disabled !== true && etatRef.current === 'repos' && evenement.pointerType === 'touch' && estTelephone()) {
+      pouce.current = { id: evenement.pointerId, y: evenement.clientY, levee: false };
+      vibrer(8);
+    }
     armer();
+  };
+
+  const surPointeurBouge = (evenement: PointerEvent<HTMLButtonElement>) => {
+    const tenu = pouce.current;
+    if (tenu === null || tenu.id !== evenement.pointerId) return;
+    const monte = tenu.y - evenement.clientY;
+    poserLever(Math.max(0, Math.min(1, monte / LEVER_PX)));
+    if (etatRef.current === 'armement' && monte >= LEVER_PX) {
+      tenu.levee = true;
+      vibrer(14);
+      ouvrir();
+    } else if (etatRef.current === 'ouvert' && tenu.levee && monte < RETOMBE_PX) {
+      fermer();
+    }
   };
 
   const surTouche = (evenement: KeyboardEvent<HTMLButtonElement>) => {
@@ -154,9 +205,12 @@ export function AppuiLong({
       data-libelle-court={libelleCourt === undefined ? undefined : ''}
       aria-label={libelleCourt === undefined ? undefined : libelle}
       aria-pressed={etat === 'ouvert'}
+      aria-hidden={doublure ? true : undefined}
+      tabIndex={doublure ? -1 : undefined}
       aria-keyshortcuts="Space Enter"
       disabled={disabled}
       onPointerDown={surPointeurBas}
+      onPointerMove={surPointeurBouge}
       onPointerUp={fermer}
       onPointerCancel={fermer}
       onLostPointerCapture={fermer}

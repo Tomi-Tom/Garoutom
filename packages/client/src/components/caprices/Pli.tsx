@@ -12,8 +12,13 @@
  * clignote, jamais de son.
  */
 
+import { useRef } from 'react';
+
 import { Icone, type NomIcone } from '../habit/Icone.js';
 import { Cartouche, type FormeCartouche } from './Cartouche.js';
+
+/** De combien on tire le pli pour l'ouvrir. */
+const PLI_GLISSE_PX = 24;
 
 export function Pli({
   libelle,
@@ -29,8 +34,25 @@ export function Pli({
   icone?: NomIcone;
   onOuvrir: () => void;
 }) {
+  // Au doigt, on peut aussi tirer le pli vers le haut (`touch-action` dans telephone.css).
+  const depart = useRef<number | null>(null);
   return (
-    <button type="button" className="pli" onClick={onOuvrir} aria-haspopup="true">
+    <button
+      type="button"
+      className="pli"
+      onClick={onOuvrir}
+      onPointerDown={(evenement) => {
+        depart.current = evenement.pointerType === 'touch' ? evenement.clientY : null;
+      }}
+      onPointerUp={(evenement) => {
+        if (depart.current !== null && depart.current - evenement.clientY >= PLI_GLISSE_PX) onOuvrir();
+        depart.current = null;
+      }}
+      onPointerCancel={() => {
+        depart.current = null;
+      }}
+      aria-haspopup="true"
+    >
       <Cartouche forme={forme} taille={20}>
         {libelle}
       </Cartouche>

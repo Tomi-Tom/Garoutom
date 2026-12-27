@@ -45,9 +45,14 @@ interface CorpsProps {
   resume?: ReactNode;
   /** Les outils au bout de la rangée d'onglets (plein écran, refermer). */
   outils?: ReactNode;
+  /** L'en-tête du fil tiré au doigt : vers le haut il grandit, vers le bas il se range. */
+  onTirer?: (sens: 'haut' | 'bas') => void;
 }
 
-export function Corps({ game, onglets, actif, onChoisir, vus, idPrefix, resume, outils }: CorpsProps) {
+/** De combien on tire l'en-tête du fil pour changer son étendue. */
+const TIRER_PX = 32;
+
+export function Corps({ game, onglets, actif, onChoisir, vus, idPrefix, resume, outils, onTirer }: CorpsProps) {
   const voix = useVoix();
   const nom = useNoms();
   const moi = game.you?.seat ?? null;
@@ -57,6 +62,7 @@ export function Corps({ game, onglets, actif, onChoisir, vus, idPrefix, resume, 
 
   /* Défilement : collé en bas tant que le lecteur n'a pas remonté. */
   const journal = useRef<HTMLDivElement>(null);
+  const tirage = useRef<number | null>(null);
   const colle = useRef(true);
   const [nouveaux, setNouveaux] = useState(false);
   const dernier = messages[messages.length - 1]?.id ?? -1;
@@ -99,7 +105,20 @@ export function Corps({ game, onglets, actif, onChoisir, vus, idPrefix, resume, 
         </div>
       )}
 
-      <div className="flex shrink-0 items-stretch border-b border-[var(--filet-doux)]">
+      <div
+        className="fil-entete flex shrink-0 items-stretch border-b border-[var(--filet-doux)]"
+        onPointerDown={(event) => {
+          tirage.current = event.pointerType === 'touch' && onTirer !== undefined ? event.clientY : null;
+        }}
+        onPointerUp={(event) => {
+          const dy = tirage.current === null ? 0 : event.clientY - tirage.current;
+          tirage.current = null;
+          if (Math.abs(dy) >= TIRER_PX) onTirer?.(dy < 0 ? 'haut' : 'bas');
+        }}
+        onPointerCancel={() => {
+          tirage.current = null;
+        }}
+      >
         <div
           role="tablist"
           aria-label="Canaux de discussion"

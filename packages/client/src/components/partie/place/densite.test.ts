@@ -5,7 +5,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { disposerEnCercle } from './cercle.js';
-import { DENSITES, densitePour, hauteurDeGrille, jetonDuCercle, PLACE_UTILE } from './densite.js';
+import { DENSITES, densitePour, hauteurDeGrille, jetonDuCercle, mesuresPour, PLACE_UTILE } from './densite.js';
 
 describe('densités de la place', () => {
   it('D1 jusqu’à 8, D2 jusqu’à 12, D3 au-delà ; D4 fil ouvert ou écran étroit', () => {
@@ -49,5 +49,38 @@ describe('densités de la place', () => {
       expect(ronde, `${String(n)} joueurs`).not.toBeNull();
       expect(ronde?.medaillon).toBe(n <= 12 ? 72 : 56);
     }
+  });
+});
+
+describe('au téléphone, la place se règle sur ce qu’elle a', () => {
+  /** La place utile de chaque écran : largeur, hauteur. */
+  const ECRANS: [string, number, number][] = [
+    ['390 × 844', 366, 550],
+    ['390 × 664', 366, 372],
+    ['360 × 640', 336, 348],
+    ['320 × 568', 296, 276],
+    ['couché', 484, 338],
+  ];
+
+  it('tous les jetons sont entiers, sans défilement, de 6 à 18 joueurs', () => {
+    for (const [nom, largeur, hauteur] of ECRANS) {
+      for (let n = 6; n <= 18; n += 1) {
+        const m = mesuresPour(n, largeur, hauteur);
+        const rangees = Math.ceil(n / m.colonnes);
+        const total = rangees * m.hauteur + (rangees - 1) * m.ecartY;
+        expect(total, `${nom}, ${String(n)} joueurs`).toBeLessThanOrEqual(hauteur);
+        const cellule = (largeur - (m.colonnes - 1) * m.ecartX) / m.colonnes;
+        expect(cellule, `${nom}, ${String(n)} joueurs`).toBeGreaterThanOrEqual(44);
+        expect(m.hauteur).toBeGreaterThanOrEqual(44);
+        expect(m.nom.taille).toBeGreaterThanOrEqual(14);
+      }
+    }
+  });
+
+  it('moins il y a de monde, plus les jetons sont grands', () => {
+    const huit = mesuresPour(8, 366, 372).medaillon;
+    const dixHuit = mesuresPour(18, 366, 372).medaillon;
+    expect(huit).toBeGreaterThan(dixHuit);
+    expect(huit).toBeGreaterThanOrEqual(56);
   });
 });

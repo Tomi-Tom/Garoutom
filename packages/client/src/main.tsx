@@ -18,6 +18,7 @@ import '@fontsource-variable/source-serif-4/opsz-italic.css';
 import { App } from './App.js';
 import { useReglages } from './lib/reglages.js';
 import './styles.css';
+import './telephone.css';
 
 const container = document.getElementById('root');
 if (container === null) {

@@ -39,9 +39,11 @@ import { useReglages } from '../../lib/reglages.js';
 import { heureServeur, useStore } from '../../lib/store.js';
 import { peauDuSkin } from '../../skins/registre.js';
 import { disposerEnCercle, rangAutourDe, type Scene } from './place/cercle.js';
-import { DENSITES, densitePour, jetonDuCercle, type Densite } from './place/densite.js';
+import { DENSITES, densitePour, jetonDuCercle, mesuresPour, type Densite } from './place/densite.js';
 import { Jeton, type Presence } from './place/Jeton.js';
 import { useSousLePouce } from './place/savoir.js';
+import { useEstTelephone } from '../useEstTelephone.js';
+import { useMedia } from '../useMedia.js';
 
 /** La teinte d'une sélection. Gardée pour les écrans qui la donnent : le choix, lui, ne se colore jamais (§ 5.1.4). */
 export type Teinte = 'lanterne' | 'sang' | 'serment' | 'lune';
@@ -84,6 +86,9 @@ export interface PlaceProps {
  */
 export const LARGEUR_PUPITRE = 440;
 
+/** La gouttière de la place au téléphone (`telephone.css` la pose aussi). */
+const GOUTTIERE_TELEPHONE = 12;
+
 /** Le pupitre desktop (§ 5.16) : 440 × 200, un peu d'air autour. */
 const PUPITRE: Scene = { largeur: LARGEUR_PUPITRE + 16, hauteur: 216 };
 
@@ -97,21 +102,6 @@ function useHeureServeur(actif: boolean): number {
     return () => clearInterval(timer);
   }, [actif]);
   return heureServeur({ decalageHorloge: decalage });
-}
-
-/** Une requête média suivie en direct. */
-export function useMedia(requete: string): boolean {
-  const lire = () => typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia(requete).matches;
-  const [vrai, setVrai] = useState(lire);
-  useEffect(() => {
-    if (typeof window.matchMedia !== 'function') return;
-    const media = window.matchMedia(requete);
-    const suivre = () => setVrai(media.matches);
-    suivre();
-    media.addEventListener('change', suivre);
-    return () => media.removeEventListener('change', suivre);
-  }, [requete]);
-  return vrai;
 }
 
 /** La taille d'un élément, suivie tant qu'il vit ; `null` sous jsdom, qui ne mesure rien. */
@@ -169,7 +159,8 @@ export function Place({
   const sousLePouce = useSousLePouce();
   const etroit = useMedia('(max-width: 359px)');
   const enRond = disposition === 'cercle';
-  const [cadre, taille] = useTaille(enRond);
+  const tel = useEstTelephone();
+  const [cadre, taille] = useTaille(enRond || tel);
 
   const enGrace =
     room?.players.some((joueur) => !joueur.connected && joueur.absent !== true && joueur.disconnectedUntil !== null) ??
@@ -188,7 +179,9 @@ export function Place({
     enRond && taille !== null ? disposerEnCercle(total, taille.l, taille.h, pupitre, jetonRond) : null;
   const choixDensite: Densite =
     densite ?? (compacte ? 'D4' : densitePour(total, { filOuvert, etroit }));
-  const mesuresGrille = DENSITES[choixDensite];
+  // Au téléphone, la grille se règle sur la place réelle, pas sur le nombre de joueurs seul.
+  const auPouce = tel && !enRond && taille !== null;
+  const mesuresGrille = auPouce ? mesuresPour(total, taille.l - 2 * GOUTTIERE_TELEPHONE, taille.h) : DENSITES[choixDensite];
   const reconnexionSoi = rattachement === 'perdu' || rattachement === 'reprise';
 
   const jetons = game.players.map((joueur) => {
@@ -266,9 +259,9 @@ export function Place({
       aria-label={nomListe}
       data-testid="place"
       data-disposition="grille"
-      data-densite={choixDensite}
+      data-densite={auPouce ? 'pouce' : choixDensite}
       data-teinte={teinte}
-      className={`m-0 grid w-full list-none content-center p-0 px-[var(--gouttiere)] ${choixDensite === 'D4' ? '-my-2' : ''}`}
+      className={`m-0 grid w-full list-none content-center p-0 px-[var(--gouttiere)] ${choixDensite === 'D4' && !auPouce ? '-my-2' : ''}`}
       style={{
         gridTemplateColumns: `repeat(${String(mesuresGrille.colonnes)}, minmax(0, 1fr))`,
         columnGap: mesuresGrille.ecartX,
@@ -283,7 +276,7 @@ export function Place({
   // En rond mais sans mesure (premier rendu, jsdom) ou sans la place : la
   // grille, dans le cadre mesuré qui continue d'écouter sa taille.
   return (
-    <div ref={enRond ? cadre : undefined} className={`flex h-full w-full items-center ${className}`}>
+    <div ref={enRond || tel ? cadre : undefined} className={`flex h-full w-full items-center ${className}`}>
       {grille}
     </div>
   );

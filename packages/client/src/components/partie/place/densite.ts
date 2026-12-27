@@ -37,6 +37,8 @@ export interface MesuresDensite {
   statut: number;
   /** Le cartouche d'un mort dit son rôle en entier (larges cellules) ou son camp. */
   roleEntier: boolean;
+  /** La cellule est trop étroite pour « votre choix » : « choisi » suffit. */
+  motCourt?: boolean;
 }
 
 export const DENSITES: Readonly<Record<Densite, MesuresDensite>> = {
@@ -52,6 +54,54 @@ export function densitePour(joueurs: number, options: { filOuvert?: boolean; etr
   if (joueurs <= 8) return 'D1';
   if (joueurs <= 12) return 'D2';
   return 'D3';
+}
+
+/** Les jetons ne grossissent pas au-delà : la place reste une place, pas une affiche. */
+const MEDAILLON_MAX = 92;
+/** Une cellule plus étroite ne laisse plus lire un nom, ni poser un pouce. */
+const CELLULE_MIN = 54;
+
+/**
+ * Au téléphone, la place se règle sur ce qu'elle a **vraiment** — barre du
+ * navigateur dépliée, petit écran, téléphone couché : le nombre de colonnes
+ * qui donne les plus gros jetons, tous entiers, sans défilement. À médaillon
+ * voisin, la cellule la plus large l'emporte : les noms y tiennent mieux.
+ */
+export function mesuresPour(joueurs: number, largeur: number, hauteur: number): MesuresDensite {
+  let mieux: { note: number; mesures: MesuresDensite } | null = null;
+  for (let colonnes = 3; colonnes <= 9; colonnes += 1) {
+    const rangees = Math.ceil(Math.max(1, joueurs) / colonnes);
+    const ecartX = colonnes >= 5 ? 4 : 8;
+    const ecartY = rangees >= 4 ? 2 : 6;
+    const cellule = (largeur - (colonnes - 1) * ecartX) / colonnes;
+    if (cellule < CELLULE_MIN && colonnes > 3) break;
+    const dispo = Math.floor((hauteur - (rangees - 1) * ecartY) / rangees);
+    const nom = cellule >= 78 ? { taille: 16, ligne: 20 } : { taille: 14, ligne: 17 };
+    const haut = 8;
+    // La ligne de statut ne cède que si le jeton deviendrait trop petit pour elle.
+    for (const statut of [18, 0]) {
+      const place = Math.min(MEDAILLON_MAX, dispo - haut - 3 - nom.ligne - statut, cellule - 14);
+      const medaillon = Math.max(26, Math.floor(place));
+      const note = Math.min(medaillon, 80) + Math.min(cellule, 110) * 0.15 - (statut === 0 ? 14 : 0) - (place < 26 ? 100 : 0);
+      if (mieux !== null && mieux.note >= note) continue;
+      mieux = {
+        note,
+        mesures: {
+          colonnes,
+          hauteur: Math.max(44, Math.min(dispo, haut + medaillon + 3 + nom.ligne + statut + 6)),
+          medaillon,
+          ecartX,
+          ecartY,
+          haut,
+          nom,
+          statut,
+          roleEntier: cellule >= 104,
+          motCourt: cellule < 84,
+        },
+      };
+    }
+  }
+  return mieux?.mesures ?? DENSITES.D4;
 }
 
 /** La hauteur que prend la grille entière : elle tient toujours dans les 399 px utiles. */

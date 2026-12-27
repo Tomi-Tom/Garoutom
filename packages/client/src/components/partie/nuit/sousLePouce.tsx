@@ -20,6 +20,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { LECTURE_MAX_MS } from '../../../anim/tokens.js';
 import { useNoms, useVoix } from '../../../lib/partie.js';
 import { AppuiLong } from '../../caprices/index.js';
+import { useEstTelephone } from '../../useEstTelephone.js';
 import { MaCarte } from '../MaCarte.js';
 import { poserLePouce } from '../place/savoir.js';
 import { Resume, usePeau } from './commun.js';
@@ -84,6 +85,7 @@ export function useCarnet(game: GameView): Carnet {
   const voix = useVoix();
   const peau = usePeau();
   const nom = useNoms();
+  const tel = useEstTelephone();
   const [tenu, setTenu] = useState(false);
   const moi = game.you;
   const disponible = moi !== null && moi.alive && moi.role === 'voyante' && game.inspections.length > 0;
@@ -107,10 +109,11 @@ export function useCarnet(game: GameView): Carnet {
     tenu: lu,
     lecteur,
     appui: (libelle: string) => (
+      <span className="carnet-au-pouce flex shrink-0">
       <AppuiLong
         libelle={libelle}
-        // Un outil de la ligne de résumé (24 px), pas une action de la barre.
-        className="!h-6 !min-h-6 shrink-0 !gap-1.5 !px-2 !text-[14px] !font-normal [&_.appui-anneau]:!size-4"
+        // Un outil de la ligne de résumé (24 px ; 44 au téléphone), pas une action de la barre.
+        className={tel ? '' : '!h-6 !min-h-6 shrink-0 !gap-1.5 !px-2 !text-[14px] !font-normal [&_.appui-anneau]:!size-4'}
         onDebut={() => {
           setTenu(true);
           poserLePouce(true);
@@ -120,6 +123,7 @@ export function useCarnet(game: GameView): Carnet {
           poserLePouce(false);
         }}
       />
+      </span>
     ),
     resume: lu ? <ResumeLecture /> : null,
   };

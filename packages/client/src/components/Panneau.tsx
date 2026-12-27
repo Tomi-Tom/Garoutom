@@ -21,6 +21,7 @@ import { createPortal } from 'react-dom';
 import { useEffect, useId, useRef, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react';
 
 import { TIRAGE_FEUILLE, TIRAGE_FEUILLE_REDUIT } from '../anim/tokens.js';
+import { useRetour } from '../lib/useRetour.js';
 import { Bouton } from './caprices/index.js';
 
 const FOCALISABLES =
@@ -44,6 +45,7 @@ export function Panneau({
   const boite = useRef<HTMLDivElement>(null);
   const fermer = useRef(onFermer);
   fermer.current = onFermer;
+  useRetour(true, onFermer);
   const reduit = useReducedMotion() === true;
   const glisse = useRef<{ pointeur: number; depart: number } | null>(null);
 

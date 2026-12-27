@@ -44,6 +44,8 @@ export interface MesuresJeton {
   nom: { taille: number; ligne: number };
   statut: number;
   roleEntier: boolean;
+  /** La cellule est trop étroite pour « votre choix ». */
+  motCourt?: boolean;
 }
 
 export interface JetonProps {
@@ -185,7 +187,9 @@ export function Jeton(props: JetonProps) {
     : reconnexionSoi
       ? 'reconnexion…'
       : choisi
-        ? 'votre choix'
+        ? mesures.motCourt === true
+          ? 'choisi'
+          : 'votre choix'
         : interdit
           ? 'hier'
           : gracie
@@ -373,11 +377,11 @@ export function Jeton(props: JetonProps) {
       <span aria-hidden="true" className="block" style={{ height: mesures.haut }} />
       {medaillon}
       {ligneNom}
-      {statut !== null && alive && (
+      {statut !== null && alive && mesures.statut > 0 && (
         <span
           aria-hidden="true"
           data-testid={absent ? `presence-${String(seat)}` : undefined}
-          className="block w-full truncate text-center text-[12px] tabular-nums"
+          className="jeton-statut block w-full truncate text-center text-[12px] tabular-nums"
           style={{
             lineHeight: `${String(mesures.statut)}px`,
             color: choisi ? 'var(--encre)' : 'var(--encre-2)',
@@ -388,13 +392,19 @@ export function Jeton(props: JetonProps) {
         </span>
       )}
       {roleSousNom !== null ? (
-        <span aria-hidden="true" className="flex justify-center">
+        // Sans ligne de statut (petit téléphone, grande table), le mot se pose sur le médaillon.
+        <span
+          aria-hidden="true"
+          className="flex justify-center"
+          style={mesures.statut > 0 ? undefined : { position: 'absolute', top: mesures.haut + m - 14 }}
+        >
           <Cartouche forme={formeDuRole(roleSousNom)} taille={20}>
             {mesures.roleEntier && !gracie ? nomRole(roleSousNom) : motCamp(roleSousNom)}
           </Cartouche>
         </span>
       ) : (
-        !alive && (
+        !alive &&
+        mesures.statut > 0 && (
           <span aria-hidden="true" className="flex justify-center">
             <Cartouche forme="neutre" taille={20}>
               Carte cachée

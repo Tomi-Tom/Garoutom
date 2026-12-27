@@ -24,6 +24,7 @@ import type { ChatChannel } from '@garoutom/engine';
 
 import { useGame, useVoix } from '../../lib/partie.js';
 import { useReglages } from '../../lib/reglages.js';
+import { useRetour } from '../../lib/useRetour.js';
 import { Bouton } from '../caprices/Bouton.js';
 import { Cartouche } from '../caprices/Cartouche.js';
 import type { FilOuvert } from '../caprices/Gabarit.js';
@@ -80,6 +81,8 @@ export function Fil({ mode, canaux, className = '', etendue, onEtendre, resume, 
   const [plein, setPlein] = useState(false);
 
   const compose = mode === 'tiroir' && etendue !== undefined;
+  // Au téléphone, « retour » referme le fil au lieu de quitter la table.
+  useRetour(compose && etendue !== 'ferme', () => onEtendre?.('ferme'));
   const onglets = game === null ? [] : ongletsVisibles(game, canaux);
   const actif = choisi !== null && onglets.includes(choisi) ? choisi : onglets[0];
   const visible = mode !== 'tiroir' || (compose ? etendue !== 'ferme' : ouvert);
@@ -137,6 +140,12 @@ export function Fil({ mode, canaux, className = '', etendue, onEtendre, resume, 
       idPrefix={id}
       resume={resumeEpingle}
       outils={outils}
+      {...(compose
+        ? {
+            onTirer: (sens: 'haut' | 'bas') =>
+              onEtendre?.(sens === 'haut' ? 'plein' : etendue === 'plein' ? 'tiers' : 'ferme'),
+          }
+        : {})}
     />
   );
 

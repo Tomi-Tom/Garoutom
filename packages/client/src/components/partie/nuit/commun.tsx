@@ -76,7 +76,7 @@ export function BoutonChoisir({ libelle, avis }: { libelle: string; avis: string
  */
 export function LigneResume({ children, outil }: { children?: ReactNode; outil?: ReactNode }) {
   return (
-    <div className="flex h-6 items-center gap-2">
+    <div className="flex min-h-6 items-center gap-2">
       <div className="min-w-0 flex-1">{children}</div>
       {outil}
     </div>
