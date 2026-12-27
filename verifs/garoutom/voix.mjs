@@ -7,6 +7,8 @@ const IDS=[...code.slice(code.indexOf('PHRASES = ['),code.indexOf('] as const;',
 const note=s=>{const n=Math.round(8000*s),b=Buffer.alloc(44+n*2);b.write('RIFF',0);b.writeUInt32LE(36+n*2,4);b.write('WAVEfmt ',8);b.writeUInt32LE(16,16);b.writeUInt16LE(1,20);b.writeUInt16LE(1,22);b.writeUInt32LE(8000,24);b.writeUInt32LE(16000,28);b.writeUInt16LE(2,32);b.writeUInt16LE(16,34);b.write('data',36);b.writeUInt32LE(n*2,40);for(let i=0;i<n;i++)b.writeInt16LE(Math.round(3000*Math.sin(i/6)),44+i*2);return b};
 const VIT={'1-vieux-conteur':[6.2,3.9],'2-conteuse':[2.4,1.3]};
 for(const [v,[o,f]] of Object.entries(VIT)){fs.mkdirSync(SRC+`meneur/${v}/pirates`,{recursive:true});for(const id of IDS)fs.writeFileSync(SRC+`meneur/${v}/pirates/${id}.mp3`,note(id.endsWith('-ouvre')?o:id.endsWith('-referme')?f:2));}
+// Le jeu a maintenant toutes ses voix : on en retire une, sur la machine de GitHub seulement, pour garder le cas « voix absente ».
+fs.rmSync(SRC+'meneur/3-maitre-de-ceremonie/pirates',{recursive:true,force:true});
 await new Promise(r=>setTimeout(r,3000));
 let ko=0; const juge=(ok,t)=>{console.log((ok?'ok ':'KO EXC ')+t);if(!ok)ko++};
 const b=await ouvrir(); const p=await tel(b,T.b,'about:blank');
