@@ -1,0 +1,1571 @@
+{
+  "jeu": "Garoutom, un seul téléphone",
+  "fichiers": {
+    "emplacement": "D:/TomArcade/Garoutom/packages/client/src/local/meneur/<id de l'univers>/<id de la phrase>.mp3",
+    "format": "MP3 mono, 44,1 ou 48 kHz, 64 à 96 kbit/s",
+    "consignes": [
+      "Couper le silence au début et à la fin : 50 ms avant, 200 ms après au plus.",
+      "Même niveau sonore pour toutes les phrases d'un univers.",
+      "Ne pas dépasser duree_max_s : la phrase suivante ou le signal suivant arrive juste après.",
+      "Un seul enregistrement par phrase : pas de variante selon la situation, elle trahirait un secret.",
+      "Les phrases en -ouvre et -referme gardent un ton neutre et égal, car elles sont dites aussi pour un rôle mort.",
+      "Un fichier manquant ne bloque rien : le jeu garde les signaux et le texte."
+    ]
+  },
+  "univers": [
+    {
+      "id": "thiercelieux",
+      "nom": "Les Loups-Garous de Thiercelieux",
+      "voix_voulue": "Un conteur au coin du feu. Voix grave, posée, qui prend son temps. Il annonce, il ne commente pas.",
+      "phrases": [
+        {
+          "id": "cartes",
+          "texte": "Bienvenue à Thiercelieux. Prenez le téléphone chacun votre tour, et gardez votre secret.",
+          "ton": "Accueillant, un peu complice. On installe l'histoire.",
+          "moment": "Le téléphone commence son tour, chacun va lire sa carte.",
+          "duree_max_s": 8
+        },
+        {
+          "id": "nuit-tombe",
+          "texte": "La nuit tombe sur Thiercelieux. Fermez tous les yeux.",
+          "ton": "Grave et lent. La voix baisse sur la dernière phrase.",
+          "moment": "Début de chaque nuit, juste avant que tout le monde ferme les yeux.",
+          "duree_max_s": 4.5
+        },
+        {
+          "id": "cupidon-ouvre",
+          "texte": "Cupidon ouvre les yeux, et lie deux destins.",
+          "ton": "Bas et calme, toujours neutre. Le même ton que pour les autres appels.",
+          "moment": "Appel du rôle, juste après son signal. Dit de la même façon même si le rôle est mort.",
+          "duree_max_s": 5.2
+        },
+        {
+          "id": "cupidon-referme",
+          "texte": "Cupidon referme les yeux.",
+          "ton": "Bas et calme, la voix s'éteint. Toujours neutre.",
+          "moment": "Le rôle referme les yeux. Dit de la même façon même si le rôle est mort.",
+          "duree_max_s": 3.5
+        },
+        {
+          "id": "serment",
+          "texte": "Ouvrez tous les yeux. Chacun va lire, en secret, si son destin est lié.",
+          "ton": "Doux, mystérieux.",
+          "moment": "Première nuit, après Cupidon : tout le monde rouvre les yeux pour lire s'il est lié.",
+          "duree_max_s": 7
+        },
+        {
+          "id": "nuit-reprend",
+          "texte": "La nuit reprend. Refermez tous les yeux.",
+          "ton": "Comme la tombée de la nuit, plus bref.",
+          "moment": "Après la lecture des liens, on referme les yeux.",
+          "duree_max_s": 4.5
+        },
+        {
+          "id": "salvateur-ouvre",
+          "texte": "Le Salvateur ouvre les yeux, et choisit qui protéger.",
+          "ton": "Bas et calme, toujours neutre. Le même ton que pour les autres appels.",
+          "moment": "Appel du rôle, juste après son signal. Dit de la même façon même si le rôle est mort.",
+          "duree_max_s": 5.2
+        },
+        {
+          "id": "salvateur-referme",
+          "texte": "Le Salvateur referme les yeux.",
+          "ton": "Bas et calme, la voix s'éteint. Toujours neutre.",
+          "moment": "Le rôle referme les yeux. Dit de la même façon même si le rôle est mort.",
+          "duree_max_s": 3.5
+        },
+        {
+          "id": "voyante-ouvre",
+          "texte": "La Voyante ouvre les yeux, et choisit une carte à découvrir.",
+          "ton": "Bas et calme, toujours neutre. Le même ton que pour les autres appels.",
+          "moment": "Appel du rôle, juste après son signal. Dit de la même façon même si le rôle est mort.",
+          "duree_max_s": 5.2
+        },
+        {
+          "id": "voyante-referme",
+          "texte": "La Voyante referme les yeux.",
+          "ton": "Bas et calme, la voix s'éteint. Toujours neutre.",
+          "moment": "Le rôle referme les yeux. Dit de la même façon même si le rôle est mort.",
+          "duree_max_s": 3.5
+        },
+        {
+          "id": "loup-ouvre",
+          "texte": "La meute ouvre les yeux, et choisit sa proie.",
+          "ton": "Bas et calme, toujours neutre. Le même ton que pour les autres appels. Un peu plus menaçant.",
+          "moment": "Appel du rôle, juste après son signal. Dit de la même façon même si le rôle est mort.",
+          "duree_max_s": 5.2
+        },
+        {
+          "id": "loup-referme",
+          "texte": "La meute referme les yeux.",
+          "ton": "Bas et calme, la voix s'éteint. Toujours neutre.",
+          "moment": "Le rôle referme les yeux. Dit de la même façon même si le rôle est mort.",
+          "duree_max_s": 3.5
+        },
+        {
+          "id": "sorciere-ouvre",
+          "texte": "La Sorcière ouvre les yeux, et regarde ses potions.",
+          "ton": "Bas et calme, toujours neutre. Le même ton que pour les autres appels.",
+          "moment": "Appel du rôle, juste après son signal. Dit de la même façon même si le rôle est mort.",
+          "duree_max_s": 5.2
+        },
+        {
+          "id": "sorciere-referme",
+          "texte": "La Sorcière referme les yeux.",
+          "ton": "Bas et calme, la voix s'éteint. Toujours neutre.",
+          "moment": "Le rôle referme les yeux. Dit de la même façon même si le rôle est mort.",
+          "duree_max_s": 3.5
+        },
+        {
+          "id": "jour-leve",
+          "texte": "Le jour se lève sur Thiercelieux. Ouvrez tous les yeux.",
+          "ton": "Clair, posé, sans laisser deviner ce qui s'est passé.",
+          "moment": "Fin de la nuit, juste après la cloche. Rien n'est encore annoncé.",
+          "duree_max_s": 4.5
+        },
+        {
+          "id": "aube-paisible",
+          "texte": "Cette nuit, personne n’est mort. Le village se réveille entier.",
+          "ton": "Soulagé, avec un reste de méfiance.",
+          "moment": "Le matin, personne n'est mort.",
+          "duree_max_s": 6
+        },
+        {
+          "id": "aube-mort",
+          "texte": "Cette nuit, la mort est passée. Une place reste vide.",
+          "ton": "Sobre et grave. Aucun effet.",
+          "moment": "Le matin, une seule personne est morte. L'écran donne le nom.",
+          "duree_max_s": 6
+        },
+        {
+          "id": "aube-morts",
+          "texte": "Cette nuit, la mort est passée plusieurs fois.",
+          "ton": "Plus lourd que pour une seule mort. Prendre son temps.",
+          "moment": "Le matin, plusieurs personnes sont mortes. L'écran donne les noms.",
+          "duree_max_s": 6
+        },
+        {
+          "id": "election",
+          "texte": "Le village se choisit un capitaine. Votez à main levée.",
+          "ton": "Solennel, public.",
+          "moment": "Premier matin, on élit la personne dont la voix comptera double.",
+          "duree_max_s": 5
+        },
+        {
+          "id": "capitaine-elu",
+          "texte": "Le brassard est remis. Cette voix comptera double.",
+          "ton": "Officiel, bref.",
+          "moment": "L'élection est faite.",
+          "duree_max_s": 4.5
+        },
+        {
+          "id": "debat",
+          "texte": "Les loups sont parmi vous. Débattez.",
+          "ton": "Tendu, il lance la discussion.",
+          "moment": "Le débat s'ouvre.",
+          "duree_max_s": 4.5
+        },
+        {
+          "id": "temps-ecoule",
+          "texte": "Assez parlé. Il est l’heure de voter.",
+          "ton": "Ferme, il coupe les bavardages sans crier.",
+          "moment": "Le temps du débat est écoulé.",
+          "duree_max_s": 4.5
+        },
+        {
+          "id": "vote",
+          "texte": "Le village va voter. À trois, pointez du doigt qui vous condamnez.",
+          "ton": "Solennel. On sent que quelqu'un va tomber.",
+          "moment": "Juste avant le compte à rebours du vote.",
+          "duree_max_s": 6.5
+        },
+        {
+          "id": "vote-pointez",
+          "texte": "Pointez !",
+          "ton": "Un ordre sec, net, tout de suite.",
+          "moment": "À la fin du compte à rebours, exactement.",
+          "duree_max_s": 1.2
+        },
+        {
+          "id": "vote-condamne",
+          "texte": "Le village a tranché. La potence a son condamné.",
+          "ton": "Froid, sans cruauté.",
+          "moment": "Le vote a désigné quelqu'un. L'écran donne le nom et la carte.",
+          "duree_max_s": 5
+        },
+        {
+          "id": "vote-personne",
+          "texte": "Le village hésite. Personne ne montera à la potence.",
+          "ton": "Retenu, la tension reste.",
+          "moment": "Le vote ne condamne personne.",
+          "duree_max_s": 5
+        },
+        {
+          "id": "grace",
+          "texte": "La corde se détend. C’est l’Idiot du village : il vivra, mais ne votera plus.",
+          "ton": "Surprise, un sourire dans la voix.",
+          "moment": "La personne condamnée est graciée : elle reste en vie mais ne votera plus.",
+          "duree_max_s": 7
+        },
+        {
+          "id": "tir",
+          "texte": "Le Chasseur tombe, la main sur la gâchette. Qui emporte-t-il ?",
+          "ton": "Suspendu, presque chuchoté.",
+          "moment": "La personne qui vient de tomber peut emporter quelqu'un.",
+          "duree_max_s": 6.5
+        },
+        {
+          "id": "tir-atteint",
+          "texte": "Le coup est parti. Il a touché.",
+          "ton": "Bref, sec.",
+          "moment": "Le dernier tir a touché quelqu'un.",
+          "duree_max_s": 4.5
+        },
+        {
+          "id": "tir-en-lair",
+          "texte": "Le coup est parti en l’air.",
+          "ton": "Retombée de tension.",
+          "moment": "Le dernier tir n'a visé personne.",
+          "duree_max_s": 4.5
+        },
+        {
+          "id": "succession",
+          "texte": "Le capitaine est tombé. À qui remet-il son brassard ?",
+          "ton": "Solennel.",
+          "moment": "La personne à la voix double est tombée, elle choisit qui lui succède.",
+          "duree_max_s": 5.5
+        },
+        {
+          "id": "capitaine-successeur",
+          "texte": "Le brassard change de bras.",
+          "ton": "Officiel, bref.",
+          "moment": "La succession est faite.",
+          "duree_max_s": 4.5
+        },
+        {
+          "id": "fin-village",
+          "texte": "Plus un loup ne rôde autour de Thiercelieux. Le village a gagné.",
+          "ton": "Large, victorieux, chaleureux.",
+          "moment": "Victoire du village.",
+          "duree_max_s": 6
+        },
+        {
+          "id": "fin-loups",
+          "texte": "La meute a pris Thiercelieux. Le village ne répond plus.",
+          "ton": "Sombre, satisfait, presque amusé.",
+          "moment": "Victoire des loups.",
+          "duree_max_s": 6
+        },
+        {
+          "id": "fin-amoureux",
+          "texte": "Il ne reste que deux amoureux. La partie est à eux.",
+          "ton": "Tendre, un peu triste.",
+          "moment": "Victoire des amoureux.",
+          "duree_max_s": 6
+        },
+        {
+          "id": "fin-personne",
+          "texte": "Il ne reste personne pour raconter cette histoire.",
+          "ton": "Vide, lent, un silence avant la dernière phrase.",
+          "moment": "Tout le monde est mort.",
+          "duree_max_s": 6
+        }
+      ]
+    },
+    {
+      "id": "shiganshina",
+      "nom": "Attack on Titan",
+      "voix_voulue": "Un officier du haut des remparts. Voix tendue, militaire, qui contient sa peur.",
+      "phrases": [
+        {
+          "id": "cartes",
+          "texte": "Les Portes de Shiganshina se referment. Prenez le téléphone chacun votre tour, et gardez votre secret.",
+          "ton": "Accueillant, un peu complice. On installe l'histoire.",
+          "moment": "Le téléphone commence son tour, chacun va lire sa carte.",
+          "duree_max_s": 8
+        },
+        {
+          "id": "nuit-tombe",
+          "texte": "La nuit tombe sur les murs. Fermez tous les yeux.",
+          "ton": "Grave et lent. La voix baisse sur la dernière phrase.",
+          "moment": "Début de chaque nuit, juste avant que tout le monde ferme les yeux.",
+          "duree_max_s": 4.5
+        },
+        {
+          "id": "cupidon-ouvre",
+          "texte": "Ymir ouvre les yeux, et lie deux destins.",
+          "ton": "Bas et calme, toujours neutre. Le même ton que pour les autres appels.",
+          "moment": "Appel du rôle, juste après son signal. Dit de la même façon même si le rôle est mort.",
+          "duree_max_s": 5.2
+        },
+        {
+          "id": "cupidon-referme",
+          "texte": "Ymir referme les yeux.",
+          "ton": "Bas et calme, la voix s'éteint. Toujours neutre.",
+          "moment": "Le rôle referme les yeux. Dit de la même façon même si le rôle est mort.",
+          "duree_max_s": 3.5
+        },
+        {
+          "id": "serment",
+          "texte": "Ouvrez tous les yeux. Chacun va lire, en secret, si son destin est lié.",
+          "ton": "Doux, mystérieux.",
+          "moment": "Première nuit, après Cupidon : tout le monde rouvre les yeux pour lire s'il est lié.",
+          "duree_max_s": 7
+        },
+        {
+          "id": "nuit-reprend",
+          "texte": "La nuit reprend. Refermez tous les yeux.",
+          "ton": "Comme la tombée de la nuit, plus bref.",
+          "moment": "Après la lecture des liens, on referme les yeux.",
+          "duree_max_s": 4.5
+        },
+        {
+          "id": "salvateur-ouvre",
+          "texte": "La Sentinelle ouvre les yeux, et choisit qui protéger.",
+          "ton": "Bas et calme, toujours neutre. Le même ton que pour les autres appels.",
+          "moment": "Appel du rôle, juste après son signal. Dit de la même façon même si le rôle est mort.",
+          "duree_max_s": 5.2
+        },
+        {
+          "id": "salvateur-referme",
+          "texte": "La Sentinelle referme les yeux.",
+          "ton": "Bas et calme, la voix s'éteint. Toujours neutre.",
+          "moment": "Le rôle referme les yeux. Dit de la même façon même si le rôle est mort.",
+          "duree_max_s": 3.5
+        },
+        {
+          "id": "voyante-ouvre",
+          "texte": "L’Éclaireuse ouvre les yeux, et choisit qui observer.",
+          "ton": "Bas et calme, toujours neutre. Le même ton que pour les autres appels.",
+          "moment": "Appel du rôle, juste après son signal. Dit de la même façon même si le rôle est mort.",
+          "duree_max_s": 5.2
+        },
+        {
+          "id": "voyante-referme",
+          "texte": "L’Éclaireuse referme les yeux.",
+          "ton": "Bas et calme, la voix s'éteint. Toujours neutre.",
+          "moment": "Le rôle referme les yeux. Dit de la même façon même si le rôle est mort.",
+          "duree_max_s": 3.5
+        },
+        {
+          "id": "loup-ouvre",
+          "texte": "Les Titans ouvrent les yeux, et choisissent leur proie.",
+          "ton": "Bas et calme, toujours neutre. Le même ton que pour les autres appels. Un peu plus menaçant.",
+          "moment": "Appel du rôle, juste après son signal. Dit de la même façon même si le rôle est mort.",
+          "duree_max_s": 5.2
+        },
+        {
+          "id": "loup-referme",
+          "texte": "Les Titans referment les yeux.",
+          "ton": "Bas et calme, la voix s'éteint. Toujours neutre.",
+          "moment": "Le rôle referme les yeux. Dit de la même façon même si le rôle est mort.",
+          "duree_max_s": 3.5
+        },
+        {
+          "id": "sorciere-ouvre",
+          "texte": "La Scientifique ouvre les yeux, et regarde ses fioles.",
+          "ton": "Bas et calme, toujours neutre. Le même ton que pour les autres appels.",
+          "moment": "Appel du rôle, juste après son signal. Dit de la même façon même si le rôle est mort.",
+          "duree_max_s": 5.2
+        },
+        {
+          "id": "sorciere-referme",
+          "texte": "La Scientifique referme les yeux.",
+          "ton": "Bas et calme, la voix s'éteint. Toujours neutre.",
+          "moment": "Le rôle referme les yeux. Dit de la même façon même si le rôle est mort.",
+          "duree_max_s": 3.5
+        },
+        {
+          "id": "jour-leve",
+          "texte": "Le jour se lève sur les murs. Ouvrez tous les yeux.",
+          "ton": "Clair, posé, sans laisser deviner ce qui s'est passé.",
+          "moment": "Fin de la nuit, juste après la cloche. Rien n'est encore annoncé.",
+          "duree_max_s": 4.5
+        },
+        {
+          "id": "aube-paisible",
+          "texte": "Une nuit sans assaut. Tout le monde est là.",
+          "ton": "Soulagé, avec un reste de méfiance.",
+          "moment": "Le matin, personne n'est mort.",
+          "duree_max_s": 6
+        },
+        {
+          "id": "aube-mort",
+          "texte": "Cette nuit, le district a perdu quelqu’un.",
+          "ton": "Sobre et grave. Aucun effet.",
+          "moment": "Le matin, une seule personne est morte. L'écran donne le nom.",
+          "duree_max_s": 6
+        },
+        {
+          "id": "aube-morts",
+          "texte": "Cette nuit, le district a perdu plusieurs des siens.",
+          "ton": "Plus lourd que pour une seule mort. Prendre son temps.",
+          "moment": "Le matin, plusieurs personnes sont mortes. L'écran donne les noms.",
+          "duree_max_s": 6
+        },
+        {
+          "id": "election",
+          "texte": "Le district se choisit un commandant. Votez à main levée.",
+          "ton": "Solennel, public.",
+          "moment": "Premier matin, on élit la personne dont la voix comptera double.",
+          "duree_max_s": 5
+        },
+        {
+          "id": "capitaine-elu",
+          "texte": "Le commandement est remis. Cette voix comptera double.",
+          "ton": "Officiel, bref.",
+          "moment": "L'élection est faite.",
+          "duree_max_s": 4.5
+        },
+        {
+          "id": "debat",
+          "texte": "Les Titans sont parmi vous. Débattez.",
+          "ton": "Tendu, il lance la discussion.",
+          "moment": "Le débat s'ouvre.",
+          "duree_max_s": 4.5
+        },
+        {
+          "id": "temps-ecoule",
+          "texte": "Assez parlé. L’assemblée doit voter.",
+          "ton": "Ferme, il coupe les bavardages sans crier.",
+          "moment": "Le temps du débat est écoulé.",
+          "duree_max_s": 4.5
+        },
+        {
+          "id": "vote",
+          "texte": "Le district va voter. À trois, pointez du doigt qui passera les Portes.",
+          "ton": "Solennel. On sent que quelqu'un va tomber.",
+          "moment": "Juste avant le compte à rebours du vote.",
+          "duree_max_s": 6.5
+        },
+        {
+          "id": "vote-pointez",
+          "texte": "Pointez !",
+          "ton": "Un ordre sec, net, tout de suite.",
+          "moment": "À la fin du compte à rebours, exactement.",
+          "duree_max_s": 1.2
+        },
+        {
+          "id": "vote-condamne",
+          "texte": "Le district a tranché. Les Portes s’ouvrent, et se referment.",
+          "ton": "Froid, sans cruauté.",
+          "moment": "Le vote a désigné quelqu'un. L'écran donne le nom et la carte.",
+          "duree_max_s": 5
+        },
+        {
+          "id": "vote-personne",
+          "texte": "Le district hésite. Personne ne passera les Portes.",
+          "ton": "Retenu, la tension reste.",
+          "moment": "Le vote ne condamne personne.",
+          "duree_max_s": 5
+        },
+        {
+          "id": "grace",
+          "texte": "Les Portes restent closes. C’est la Goinfre : elle vivra, mais ne votera plus.",
+          "ton": "Surprise, un sourire dans la voix.",
+          "moment": "La personne condamnée est graciée : elle reste en vie mais ne votera plus.",
+          "duree_max_s": 7
+        },
+        {
+          "id": "tir",
+          "texte": "Le Caporal tombe, la main sur la lame. Qui emporte-t-il ?",
+          "ton": "Suspendu, presque chuchoté.",
+          "moment": "La personne qui vient de tomber peut emporter quelqu'un.",
+          "duree_max_s": 6.5
+        },
+        {
+          "id": "tir-atteint",
+          "texte": "La lame est partie. Elle a touché.",
+          "ton": "Bref, sec.",
+          "moment": "Le dernier tir a touché quelqu'un.",
+          "duree_max_s": 4.5
+        },
+        {
+          "id": "tir-en-lair",
+          "texte": "La lame retourne au fourreau.",
+          "ton": "Retombée de tension.",
+          "moment": "Le dernier tir n'a visé personne.",
+          "duree_max_s": 4.5
+        },
+        {
+          "id": "succession",
+          "texte": "Le commandant est tombé. À qui remet-il le commandement ?",
+          "ton": "Solennel.",
+          "moment": "La personne à la voix double est tombée, elle choisit qui lui succède.",
+          "duree_max_s": 5.5
+        },
+        {
+          "id": "capitaine-successeur",
+          "texte": "Le commandement change de main.",
+          "ton": "Officiel, bref.",
+          "moment": "La succession est faite.",
+          "duree_max_s": 4.5
+        },
+        {
+          "id": "fin-village",
+          "texte": "Plus un Titan entre les murs. Le district a gagné.",
+          "ton": "Large, victorieux, chaleureux.",
+          "moment": "Victoire du village.",
+          "duree_max_s": 6
+        },
+        {
+          "id": "fin-loups",
+          "texte": "Les Titans ont franchi les Portes. Shiganshina ne répond plus.",
+          "ton": "Sombre, satisfait, presque amusé.",
+          "moment": "Victoire des loups.",
+          "duree_max_s": 6
+        },
+        {
+          "id": "fin-amoureux",
+          "texte": "Deux amoureux, seuls dans le district. La partie est à eux.",
+          "ton": "Tendre, un peu triste.",
+          "moment": "Victoire des amoureux.",
+          "duree_max_s": 6
+        },
+        {
+          "id": "fin-personne",
+          "texte": "Il ne reste personne pour fermer les Portes.",
+          "ton": "Vide, lent, un silence avant la dernière phrase.",
+          "moment": "Tout le monde est mort.",
+          "duree_max_s": 6
+        }
+      ]
+    },
+    {
+      "id": "giletsjaunes",
+      "nom": "Gilets Jaunes",
+      "voix_voulue": "Quelqu'un du rond-point, près du brasero, la nuit. Voix chaude, un peu cassée, pince-sans-rire.",
+      "phrases": [
+        {
+          "id": "cartes",
+          "texte": "Bienvenue au rond-point. Prenez le téléphone chacun votre tour, et gardez votre secret.",
+          "ton": "Accueillant, un peu complice. On installe l'histoire.",
+          "moment": "Le téléphone commence son tour, chacun va lire sa carte.",
+          "duree_max_s": 8
+        },
+        {
+          "id": "nuit-tombe",
+          "texte": "La nuit tombe sur le rond-point. Fermez tous les yeux.",
+          "ton": "Grave et lent. La voix baisse sur la dernière phrase.",
+          "moment": "Début de chaque nuit, juste avant que tout le monde ferme les yeux.",
+          "duree_max_s": 4.5
+        },
+        {
+          "id": "cupidon-ouvre",
+          "texte": "Le Beau-frère ouvre les yeux, et lie deux destins.",
+          "ton": "Bas et calme, toujours neutre. Le même ton que pour les autres appels.",
+          "moment": "Appel du rôle, juste après son signal. Dit de la même façon même si le rôle est mort.",
+          "duree_max_s": 5.2
+        },
+        {
+          "id": "cupidon-referme",
+          "texte": "Le Beau-frère referme les yeux.",
+          "ton": "Bas et calme, la voix s'éteint. Toujours neutre.",
+          "moment": "Le rôle referme les yeux. Dit de la même façon même si le rôle est mort.",
+          "duree_max_s": 3.5
+        },
+        {
+          "id": "serment",
+          "texte": "Ouvrez tous les yeux. Chacun va lire, en secret, si son destin est lié.",
+          "ton": "Doux, mystérieux.",
+          "moment": "Première nuit, après Cupidon : tout le monde rouvre les yeux pour lire s'il est lié.",
+          "duree_max_s": 7
+        },
+        {
+          "id": "nuit-reprend",
+          "texte": "La nuit reprend. Refermez tous les yeux.",
+          "ton": "Comme la tombée de la nuit, plus bref.",
+          "moment": "Après la lecture des liens, on referme les yeux.",
+          "duree_max_s": 4.5
+        },
+        {
+          "id": "salvateur-ouvre",
+          "texte": "L’Avocat ouvre les yeux, et choisit qui défendre.",
+          "ton": "Bas et calme, toujours neutre. Le même ton que pour les autres appels.",
+          "moment": "Appel du rôle, juste après son signal. Dit de la même façon même si le rôle est mort.",
+          "duree_max_s": 5.2
+        },
+        {
+          "id": "salvateur-referme",
+          "texte": "L’Avocat referme les yeux.",
+          "ton": "Bas et calme, la voix s'éteint. Toujours neutre.",
+          "moment": "Le rôle referme les yeux. Dit de la même façon même si le rôle est mort.",
+          "duree_max_s": 3.5
+        },
+        {
+          "id": "voyante-ouvre",
+          "texte": "La Fouilleuse ouvre les yeux, et choisit qui fouiller.",
+          "ton": "Bas et calme, toujours neutre. Le même ton que pour les autres appels.",
+          "moment": "Appel du rôle, juste après son signal. Dit de la même façon même si le rôle est mort.",
+          "duree_max_s": 5.2
+        },
+        {
+          "id": "voyante-referme",
+          "texte": "La Fouilleuse referme les yeux.",
+          "ton": "Bas et calme, la voix s'éteint. Toujours neutre.",
+          "moment": "Le rôle referme les yeux. Dit de la même façon même si le rôle est mort.",
+          "duree_max_s": 3.5
+        },
+        {
+          "id": "loup-ouvre",
+          "texte": "Les forces de l’ordre ouvrent les yeux, et choisissent qui embarquer.",
+          "ton": "Bas et calme, toujours neutre. Le même ton que pour les autres appels. Un peu plus menaçant.",
+          "moment": "Appel du rôle, juste après son signal. Dit de la même façon même si le rôle est mort.",
+          "duree_max_s": 5.2
+        },
+        {
+          "id": "loup-referme",
+          "texte": "Les forces de l’ordre referment les yeux.",
+          "ton": "Bas et calme, la voix s'éteint. Toujours neutre.",
+          "moment": "Le rôle referme les yeux. Dit de la même façon même si le rôle est mort.",
+          "duree_max_s": 3.5
+        },
+        {
+          "id": "sorciere-ouvre",
+          "texte": "La Secouriste ouvre les yeux, et regarde dans sa trousse.",
+          "ton": "Bas et calme, toujours neutre. Le même ton que pour les autres appels.",
+          "moment": "Appel du rôle, juste après son signal. Dit de la même façon même si le rôle est mort.",
+          "duree_max_s": 5.2
+        },
+        {
+          "id": "sorciere-referme",
+          "texte": "La Secouriste referme les yeux.",
+          "ton": "Bas et calme, la voix s'éteint. Toujours neutre.",
+          "moment": "Le rôle referme les yeux. Dit de la même façon même si le rôle est mort.",
+          "duree_max_s": 3.5
+        },
+        {
+          "id": "jour-leve",
+          "texte": "Le jour se lève sur le rond-point. Ouvrez tous les yeux.",
+          "ton": "Clair, posé, sans laisser deviner ce qui s'est passé.",
+          "moment": "Fin de la nuit, juste après la cloche. Rien n'est encore annoncé.",
+          "duree_max_s": 4.5
+        },
+        {
+          "id": "aube-paisible",
+          "texte": "Cette nuit, personne n’a été embarqué. Le feu reprend.",
+          "ton": "Soulagé, avec un reste de méfiance.",
+          "moment": "Le matin, personne n'est mort.",
+          "duree_max_s": 6
+        },
+        {
+          "id": "aube-mort",
+          "texte": "Cette nuit, il y a eu du passage. Il manque quelqu’un.",
+          "ton": "Sobre et grave. Aucun effet.",
+          "moment": "Le matin, une seule personne est morte. L'écran donne le nom.",
+          "duree_max_s": 6
+        },
+        {
+          "id": "aube-morts",
+          "texte": "Cette nuit, il y a eu du passage. Il manque du monde.",
+          "ton": "Plus lourd que pour une seule mort. Prendre son temps.",
+          "moment": "Le matin, plusieurs personnes sont mortes. L'écran donne les noms.",
+          "duree_max_s": 6
+        },
+        {
+          "id": "election",
+          "texte": "Le rond-point se choisit un porte-parole. Votez à main levée.",
+          "ton": "Solennel, public.",
+          "moment": "Premier matin, on élit la personne dont la voix comptera double.",
+          "duree_max_s": 5
+        },
+        {
+          "id": "capitaine-elu",
+          "texte": "Le mégaphone est remis. Cette voix comptera double.",
+          "ton": "Officiel, bref.",
+          "moment": "L'élection est faite.",
+          "duree_max_s": 4.5
+        },
+        {
+          "id": "debat",
+          "texte": "Les CRS sont parmi vous. Débattez.",
+          "ton": "Tendu, il lance la discussion.",
+          "moment": "Le débat s'ouvre.",
+          "duree_max_s": 4.5
+        },
+        {
+          "id": "temps-ecoule",
+          "texte": "Assez parlé. L’assemblée doit voter.",
+          "ton": "Ferme, il coupe les bavardages sans crier.",
+          "moment": "Le temps du débat est écoulé.",
+          "duree_max_s": 4.5
+        },
+        {
+          "id": "vote",
+          "texte": "L’assemblée va voter. À trois, pointez du doigt qui part au fourgon.",
+          "ton": "Solennel. On sent que quelqu'un va tomber.",
+          "moment": "Juste avant le compte à rebours du vote.",
+          "duree_max_s": 6.5
+        },
+        {
+          "id": "vote-pointez",
+          "texte": "Pointez !",
+          "ton": "Un ordre sec, net, tout de suite.",
+          "moment": "À la fin du compte à rebours, exactement.",
+          "duree_max_s": 1.2
+        },
+        {
+          "id": "vote-condamne",
+          "texte": "L’assemblée a tranché. Le fourgon ne repart pas à vide.",
+          "ton": "Froid, sans cruauté.",
+          "moment": "Le vote a désigné quelqu'un. L'écran donne le nom et la carte.",
+          "duree_max_s": 5
+        },
+        {
+          "id": "vote-personne",
+          "texte": "L’assemblée hésite. Le fourgon repart à vide.",
+          "ton": "Retenu, la tension reste.",
+          "moment": "Le vote ne condamne personne.",
+          "duree_max_s": 5
+        },
+        {
+          "id": "grace",
+          "texte": "Le fourgon s’arrête. C’est l’Idiot du rond-point : il reste, mais ne votera plus.",
+          "ton": "Surprise, un sourire dans la voix.",
+          "moment": "La personne condamnée est graciée : elle reste en vie mais ne votera plus.",
+          "duree_max_s": 7
+        },
+        {
+          "id": "tir",
+          "texte": "Le Chasseur tombe, le doigt sur la détente. Qui emporte-t-il ?",
+          "ton": "Suspendu, presque chuchoté.",
+          "moment": "La personne qui vient de tomber peut emporter quelqu'un.",
+          "duree_max_s": 6.5
+        },
+        {
+          "id": "tir-atteint",
+          "texte": "Le coup est parti. Il a touché.",
+          "ton": "Bref, sec.",
+          "moment": "Le dernier tir a touché quelqu'un.",
+          "duree_max_s": 4.5
+        },
+        {
+          "id": "tir-en-lair",
+          "texte": "Le Chasseur garde sa cartouche.",
+          "ton": "Retombée de tension.",
+          "moment": "Le dernier tir n'a visé personne.",
+          "duree_max_s": 4.5
+        },
+        {
+          "id": "succession",
+          "texte": "Le porte-parole est tombé. À qui passe-t-il le mégaphone ?",
+          "ton": "Solennel.",
+          "moment": "La personne à la voix double est tombée, elle choisit qui lui succède.",
+          "duree_max_s": 5.5
+        },
+        {
+          "id": "capitaine-successeur",
+          "texte": "Le mégaphone change de main.",
+          "ton": "Officiel, bref.",
+          "moment": "La succession est faite.",
+          "duree_max_s": 4.5
+        },
+        {
+          "id": "fin-village",
+          "texte": "Plus un bouclier sur la départementale. Le rond-point a gagné.",
+          "ton": "Large, victorieux, chaleureux.",
+          "moment": "Victoire du village.",
+          "duree_max_s": 6
+        },
+        {
+          "id": "fin-loups",
+          "texte": "Le rond-point est dégagé. Circulez.",
+          "ton": "Sombre, satisfait, presque amusé.",
+          "moment": "Victoire des loups.",
+          "duree_max_s": 6
+        },
+        {
+          "id": "fin-amoureux",
+          "texte": "Il ne reste que deux tourtereaux, au rond-point. La partie est à eux.",
+          "ton": "Tendre, un peu triste.",
+          "moment": "Victoire des amoureux.",
+          "duree_max_s": 6
+        },
+        {
+          "id": "fin-personne",
+          "texte": "Il ne reste personne pour garder la cabane.",
+          "ton": "Vide, lent, un silence avant la dernière phrase.",
+          "moment": "Tout le monde est mort.",
+          "duree_max_s": 6
+        }
+      ]
+    },
+    {
+      "id": "farwest",
+      "nom": "Far West",
+      "voix_voulue": "Un vieux cow-boy sous le porche du saloon. Voix rocailleuse, traînante, peu de mots.",
+      "phrases": [
+        {
+          "id": "cartes",
+          "texte": "Bienvenue au bourg. Prenez le téléphone chacun votre tour, et gardez votre secret.",
+          "ton": "Accueillant, un peu complice. On installe l'histoire.",
+          "moment": "Le téléphone commence son tour, chacun va lire sa carte.",
+          "duree_max_s": 8
+        },
+        {
+          "id": "nuit-tombe",
+          "texte": "La nuit tombe sur la grand-rue. Fermez tous les yeux.",
+          "ton": "Grave et lent. La voix baisse sur la dernière phrase.",
+          "moment": "Début de chaque nuit, juste avant que tout le monde ferme les yeux.",
+          "duree_max_s": 4.5
+        },
+        {
+          "id": "cupidon-ouvre",
+          "texte": "Le Prédicateur ouvre les yeux, et lie deux destins.",
+          "ton": "Bas et calme, toujours neutre. Le même ton que pour les autres appels.",
+          "moment": "Appel du rôle, juste après son signal. Dit de la même façon même si le rôle est mort.",
+          "duree_max_s": 5.2
+        },
+        {
+          "id": "cupidon-referme",
+          "texte": "Le Prédicateur referme les yeux.",
+          "ton": "Bas et calme, la voix s'éteint. Toujours neutre.",
+          "moment": "Le rôle referme les yeux. Dit de la même façon même si le rôle est mort.",
+          "duree_max_s": 3.5
+        },
+        {
+          "id": "serment",
+          "texte": "Ouvrez tous les yeux. Chacun va lire, en secret, si son destin est lié.",
+          "ton": "Doux, mystérieux.",
+          "moment": "Première nuit, après Cupidon : tout le monde rouvre les yeux pour lire s'il est lié.",
+          "duree_max_s": 7
+        },
+        {
+          "id": "nuit-reprend",
+          "texte": "La nuit reprend. Refermez tous les yeux.",
+          "ton": "Comme la tombée de la nuit, plus bref.",
+          "moment": "Après la lecture des liens, on referme les yeux.",
+          "duree_max_s": 4.5
+        },
+        {
+          "id": "salvateur-ouvre",
+          "texte": "Le Juge de paix ouvre les yeux, et choisit qui protéger.",
+          "ton": "Bas et calme, toujours neutre. Le même ton que pour les autres appels.",
+          "moment": "Appel du rôle, juste après son signal. Dit de la même façon même si le rôle est mort.",
+          "duree_max_s": 5.2
+        },
+        {
+          "id": "salvateur-referme",
+          "texte": "Le Juge de paix referme les yeux.",
+          "ton": "Bas et calme, la voix s'éteint. Toujours neutre.",
+          "moment": "Le rôle referme les yeux. Dit de la même façon même si le rôle est mort.",
+          "duree_max_s": 3.5
+        },
+        {
+          "id": "voyante-ouvre",
+          "texte": "La Cartomancienne ouvre les yeux, et choisit pour qui tirer les cartes.",
+          "ton": "Bas et calme, toujours neutre. Le même ton que pour les autres appels.",
+          "moment": "Appel du rôle, juste après son signal. Dit de la même façon même si le rôle est mort.",
+          "duree_max_s": 5.2
+        },
+        {
+          "id": "voyante-referme",
+          "texte": "La Cartomancienne referme les yeux.",
+          "ton": "Bas et calme, la voix s'éteint. Toujours neutre.",
+          "moment": "Le rôle referme les yeux. Dit de la même façon même si le rôle est mort.",
+          "duree_max_s": 3.5
+        },
+        {
+          "id": "loup-ouvre",
+          "texte": "Les hors-la-loi ouvrent les yeux, et choisissent leur cible.",
+          "ton": "Bas et calme, toujours neutre. Le même ton que pour les autres appels. Un peu plus menaçant.",
+          "moment": "Appel du rôle, juste après son signal. Dit de la même façon même si le rôle est mort.",
+          "duree_max_s": 5.2
+        },
+        {
+          "id": "loup-referme",
+          "texte": "Les hors-la-loi referment les yeux.",
+          "ton": "Bas et calme, la voix s'éteint. Toujours neutre.",
+          "moment": "Le rôle referme les yeux. Dit de la même façon même si le rôle est mort.",
+          "duree_max_s": 3.5
+        },
+        {
+          "id": "sorciere-ouvre",
+          "texte": "La Guérisseuse ouvre les yeux, et regarde ses flacons.",
+          "ton": "Bas et calme, toujours neutre. Le même ton que pour les autres appels.",
+          "moment": "Appel du rôle, juste après son signal. Dit de la même façon même si le rôle est mort.",
+          "duree_max_s": 5.2
+        },
+        {
+          "id": "sorciere-referme",
+          "texte": "La Guérisseuse referme les yeux.",
+          "ton": "Bas et calme, la voix s'éteint. Toujours neutre.",
+          "moment": "Le rôle referme les yeux. Dit de la même façon même si le rôle est mort.",
+          "duree_max_s": 3.5
+        },
+        {
+          "id": "jour-leve",
+          "texte": "Le jour se lève sur la grand-rue. Ouvrez tous les yeux.",
+          "ton": "Clair, posé, sans laisser deviner ce qui s'est passé.",
+          "moment": "Fin de la nuit, juste après la cloche. Rien n'est encore annoncé.",
+          "duree_max_s": 4.5
+        },
+        {
+          "id": "aube-paisible",
+          "texte": "Cette nuit, pas un coup de feu. Le saloon ouvre ses portes.",
+          "ton": "Soulagé, avec un reste de méfiance.",
+          "moment": "Le matin, personne n'est mort.",
+          "duree_max_s": 6
+        },
+        {
+          "id": "aube-mort",
+          "texte": "Cette nuit, on a tiré. Quelqu’un ne se relèvera pas.",
+          "ton": "Sobre et grave. Aucun effet.",
+          "moment": "Le matin, une seule personne est morte. L'écran donne le nom.",
+          "duree_max_s": 6
+        },
+        {
+          "id": "aube-morts",
+          "texte": "Cette nuit, on a tiré plusieurs fois. Le croque-mort a du travail.",
+          "ton": "Plus lourd que pour une seule mort. Prendre son temps.",
+          "moment": "Le matin, plusieurs personnes sont mortes. L'écran donne les noms.",
+          "duree_max_s": 6
+        },
+        {
+          "id": "election",
+          "texte": "Le bourg se choisit un shérif. Votez à main levée.",
+          "ton": "Solennel, public.",
+          "moment": "Premier matin, on élit la personne dont la voix comptera double.",
+          "duree_max_s": 5
+        },
+        {
+          "id": "capitaine-elu",
+          "texte": "L’étoile est remise. Cette voix comptera double.",
+          "ton": "Officiel, bref.",
+          "moment": "L'élection est faite.",
+          "duree_max_s": 4.5
+        },
+        {
+          "id": "debat",
+          "texte": "Les hors-la-loi sont parmi vous. Débattez.",
+          "ton": "Tendu, il lance la discussion.",
+          "moment": "Le débat s'ouvre.",
+          "duree_max_s": 4.5
+        },
+        {
+          "id": "temps-ecoule",
+          "texte": "Assez parlé. Il est l’heure de voter.",
+          "ton": "Ferme, il coupe les bavardages sans crier.",
+          "moment": "Le temps du débat est écoulé.",
+          "duree_max_s": 4.5
+        },
+        {
+          "id": "vote",
+          "texte": "Le bourg va voter. À trois, pointez du doigt qui vous condamnez.",
+          "ton": "Solennel. On sent que quelqu'un va tomber.",
+          "moment": "Juste avant le compte à rebours du vote.",
+          "duree_max_s": 6.5
+        },
+        {
+          "id": "vote-pointez",
+          "texte": "Pointez !",
+          "ton": "Un ordre sec, net, tout de suite.",
+          "moment": "À la fin du compte à rebours, exactement.",
+          "duree_max_s": 1.2
+        },
+        {
+          "id": "vote-condamne",
+          "texte": "Le bourg a tranché. La potence a son condamné.",
+          "ton": "Froid, sans cruauté.",
+          "moment": "Le vote a désigné quelqu'un. L'écran donne le nom et la carte.",
+          "duree_max_s": 5
+        },
+        {
+          "id": "vote-personne",
+          "texte": "Le bourg hésite. La potence attendra.",
+          "ton": "Retenu, la tension reste.",
+          "moment": "Le vote ne condamne personne.",
+          "duree_max_s": 5
+        },
+        {
+          "id": "grace",
+          "texte": "La corde a lâché. C’est l’Idiot du saloon : il vivra, mais ne votera plus.",
+          "ton": "Surprise, un sourire dans la voix.",
+          "moment": "La personne condamnée est graciée : elle reste en vie mais ne votera plus.",
+          "duree_max_s": 7
+        },
+        {
+          "id": "tir",
+          "texte": "Le Trappeur tombe, le doigt sur la détente. Qui emporte-t-il ?",
+          "ton": "Suspendu, presque chuchoté.",
+          "moment": "La personne qui vient de tomber peut emporter quelqu'un.",
+          "duree_max_s": 6.5
+        },
+        {
+          "id": "tir-atteint",
+          "texte": "Le coup est parti. Il a touché.",
+          "ton": "Bref, sec.",
+          "moment": "Le dernier tir a touché quelqu'un.",
+          "duree_max_s": 4.5
+        },
+        {
+          "id": "tir-en-lair",
+          "texte": "Le Trappeur garde sa cartouche.",
+          "ton": "Retombée de tension.",
+          "moment": "Le dernier tir n'a visé personne.",
+          "duree_max_s": 4.5
+        },
+        {
+          "id": "succession",
+          "texte": "Le shérif est tombé. À qui remet-il son étoile ?",
+          "ton": "Solennel.",
+          "moment": "La personne à la voix double est tombée, elle choisit qui lui succède.",
+          "duree_max_s": 5.5
+        },
+        {
+          "id": "capitaine-successeur",
+          "texte": "L’étoile change de poitrine.",
+          "ton": "Officiel, bref.",
+          "moment": "La succession est faite.",
+          "duree_max_s": 4.5
+        },
+        {
+          "id": "fin-village",
+          "texte": "Plus un bandana dans la rue. Le bourg a gagné.",
+          "ton": "Large, victorieux, chaleureux.",
+          "moment": "Victoire du village.",
+          "duree_max_s": 6
+        },
+        {
+          "id": "fin-loups",
+          "texte": "Le bourg est vide. Les hors-la-loi ont gagné.",
+          "ton": "Sombre, satisfait, presque amusé.",
+          "moment": "Victoire des loups.",
+          "duree_max_s": 6
+        },
+        {
+          "id": "fin-amoureux",
+          "texte": "Deux tourtereaux, seuls dans la grand-rue. La partie est à eux.",
+          "ton": "Tendre, un peu triste.",
+          "moment": "Victoire des amoureux.",
+          "duree_max_s": 6
+        },
+        {
+          "id": "fin-personne",
+          "texte": "Il ne reste personne pour fermer le saloon.",
+          "ton": "Vide, lent, un silence avant la dernière phrase.",
+          "moment": "Tout le monde est mort.",
+          "duree_max_s": 6
+        }
+      ]
+    },
+    {
+      "id": "pirates",
+      "nom": "Pirates",
+      "voix_voulue": "Un vieux marin qui raconte au fond de la cale. Voix râpeuse, gourmande, qui roule un peu.",
+      "phrases": [
+        {
+          "id": "cartes",
+          "texte": "Bienvenue à bord. Prenez le téléphone chacun votre tour, et gardez votre secret.",
+          "ton": "Accueillant, un peu complice. On installe l'histoire.",
+          "moment": "Le téléphone commence son tour, chacun va lire sa carte.",
+          "duree_max_s": 8
+        },
+        {
+          "id": "nuit-tombe",
+          "texte": "La nuit tombe sur le pont. Fermez tous les yeux.",
+          "ton": "Grave et lent. La voix baisse sur la dernière phrase.",
+          "moment": "Début de chaque nuit, juste avant que tout le monde ferme les yeux.",
+          "duree_max_s": 4.5
+        },
+        {
+          "id": "cupidon-ouvre",
+          "texte": "Le Barbier ouvre les yeux, et lie deux destins.",
+          "ton": "Bas et calme, toujours neutre. Le même ton que pour les autres appels.",
+          "moment": "Appel du rôle, juste après son signal. Dit de la même façon même si le rôle est mort.",
+          "duree_max_s": 5.2
+        },
+        {
+          "id": "cupidon-referme",
+          "texte": "Le Barbier referme les yeux.",
+          "ton": "Bas et calme, la voix s'éteint. Toujours neutre.",
+          "moment": "Le rôle referme les yeux. Dit de la même façon même si le rôle est mort.",
+          "duree_max_s": 3.5
+        },
+        {
+          "id": "serment",
+          "texte": "Ouvrez tous les yeux. Chacun va lire, en secret, si son destin est lié.",
+          "ton": "Doux, mystérieux.",
+          "moment": "Première nuit, après Cupidon : tout le monde rouvre les yeux pour lire s'il est lié.",
+          "duree_max_s": 7
+        },
+        {
+          "id": "nuit-reprend",
+          "texte": "La nuit reprend. Refermez tous les yeux.",
+          "ton": "Comme la tombée de la nuit, plus bref.",
+          "moment": "Après la lecture des liens, on referme les yeux.",
+          "duree_max_s": 4.5
+        },
+        {
+          "id": "salvateur-ouvre",
+          "texte": "Le Charpentier ouvre les yeux, et choisit qui protéger.",
+          "ton": "Bas et calme, toujours neutre. Le même ton que pour les autres appels.",
+          "moment": "Appel du rôle, juste après son signal. Dit de la même façon même si le rôle est mort.",
+          "duree_max_s": 5.2
+        },
+        {
+          "id": "salvateur-referme",
+          "texte": "Le Charpentier referme les yeux.",
+          "ton": "Bas et calme, la voix s'éteint. Toujours neutre.",
+          "moment": "Le rôle referme les yeux. Dit de la même façon même si le rôle est mort.",
+          "duree_max_s": 3.5
+        },
+        {
+          "id": "voyante-ouvre",
+          "texte": "La Vigie ouvre les yeux, et choisit qui surveiller.",
+          "ton": "Bas et calme, toujours neutre. Le même ton que pour les autres appels.",
+          "moment": "Appel du rôle, juste après son signal. Dit de la même façon même si le rôle est mort.",
+          "duree_max_s": 5.2
+        },
+        {
+          "id": "voyante-referme",
+          "texte": "La Vigie referme les yeux.",
+          "ton": "Bas et calme, la voix s'éteint. Toujours neutre.",
+          "moment": "Le rôle referme les yeux. Dit de la même façon même si le rôle est mort.",
+          "duree_max_s": 3.5
+        },
+        {
+          "id": "loup-ouvre",
+          "texte": "Les mutins ouvrent les yeux, et choisissent qui jeter à la mer.",
+          "ton": "Bas et calme, toujours neutre. Le même ton que pour les autres appels. Un peu plus menaçant.",
+          "moment": "Appel du rôle, juste après son signal. Dit de la même façon même si le rôle est mort.",
+          "duree_max_s": 5.2
+        },
+        {
+          "id": "loup-referme",
+          "texte": "Les mutins referment les yeux.",
+          "ton": "Bas et calme, la voix s'éteint. Toujours neutre.",
+          "moment": "Le rôle referme les yeux. Dit de la même façon même si le rôle est mort.",
+          "duree_max_s": 3.5
+        },
+        {
+          "id": "sorciere-ouvre",
+          "texte": "La Guérisseuse ouvre les yeux, et regarde ses fioles.",
+          "ton": "Bas et calme, toujours neutre. Le même ton que pour les autres appels.",
+          "moment": "Appel du rôle, juste après son signal. Dit de la même façon même si le rôle est mort.",
+          "duree_max_s": 5.2
+        },
+        {
+          "id": "sorciere-referme",
+          "texte": "La Guérisseuse referme les yeux.",
+          "ton": "Bas et calme, la voix s'éteint. Toujours neutre.",
+          "moment": "Le rôle referme les yeux. Dit de la même façon même si le rôle est mort.",
+          "duree_max_s": 3.5
+        },
+        {
+          "id": "jour-leve",
+          "texte": "Le jour se lève sur le pont. Ouvrez tous les yeux.",
+          "ton": "Clair, posé, sans laisser deviner ce qui s'est passé.",
+          "moment": "Fin de la nuit, juste après la cloche. Rien n'est encore annoncé.",
+          "duree_max_s": 4.5
+        },
+        {
+          "id": "aube-paisible",
+          "texte": "Cette nuit, la mer n’a pris personne. L’équipage est entier.",
+          "ton": "Soulagé, avec un reste de méfiance.",
+          "moment": "Le matin, personne n'est mort.",
+          "duree_max_s": 6
+        },
+        {
+          "id": "aube-mort",
+          "texte": "Cette nuit, la mer a pris quelqu’un. Un hamac reste vide.",
+          "ton": "Sobre et grave. Aucun effet.",
+          "moment": "Le matin, une seule personne est morte. L'écran donne le nom.",
+          "duree_max_s": 6
+        },
+        {
+          "id": "aube-morts",
+          "texte": "Cette nuit, la mer a été gourmande. Plusieurs hamacs restent vides.",
+          "ton": "Plus lourd que pour une seule mort. Prendre son temps.",
+          "moment": "Le matin, plusieurs personnes sont mortes. L'écran donne les noms.",
+          "duree_max_s": 6
+        },
+        {
+          "id": "election",
+          "texte": "L’équipage se choisit un capitaine. Votez à main levée.",
+          "ton": "Solennel, public.",
+          "moment": "Premier matin, on élit la personne dont la voix comptera double.",
+          "duree_max_s": 5
+        },
+        {
+          "id": "capitaine-elu",
+          "texte": "La barre est remise. Cette voix comptera double.",
+          "ton": "Officiel, bref.",
+          "moment": "L'élection est faite.",
+          "duree_max_s": 4.5
+        },
+        {
+          "id": "debat",
+          "texte": "Les mutins sont parmi vous. Débattez.",
+          "ton": "Tendu, il lance la discussion.",
+          "moment": "Le débat s'ouvre.",
+          "duree_max_s": 4.5
+        },
+        {
+          "id": "temps-ecoule",
+          "texte": "Assez parlé. Le conseil doit voter.",
+          "ton": "Ferme, il coupe les bavardages sans crier.",
+          "moment": "Le temps du débat est écoulé.",
+          "duree_max_s": 4.5
+        },
+        {
+          "id": "vote",
+          "texte": "Le conseil va voter. À trois, pointez du doigt qui ira sur la planche.",
+          "ton": "Solennel. On sent que quelqu'un va tomber.",
+          "moment": "Juste avant le compte à rebours du vote.",
+          "duree_max_s": 6.5
+        },
+        {
+          "id": "vote-pointez",
+          "texte": "Pointez !",
+          "ton": "Un ordre sec, net, tout de suite.",
+          "moment": "À la fin du compte à rebours, exactement.",
+          "duree_max_s": 1.2
+        },
+        {
+          "id": "vote-condamne",
+          "texte": "Le conseil a tranché. La planche a son condamné.",
+          "ton": "Froid, sans cruauté.",
+          "moment": "Le vote a désigné quelqu'un. L'écran donne le nom et la carte.",
+          "duree_max_s": 5
+        },
+        {
+          "id": "vote-personne",
+          "texte": "Le conseil hésite. La planche reste vide.",
+          "ton": "Retenu, la tension reste.",
+          "moment": "Le vote ne condamne personne.",
+          "duree_max_s": 5
+        },
+        {
+          "id": "grace",
+          "texte": "La planche a tenu bon. C’est l’Idiot de l’équipage : il vivra, mais ne votera plus.",
+          "ton": "Surprise, un sourire dans la voix.",
+          "moment": "La personne condamnée est graciée : elle reste en vie mais ne votera plus.",
+          "duree_max_s": 7
+        },
+        {
+          "id": "tir",
+          "texte": "Le Canonnier tombe, la mèche entre les doigts. Qui emporte-t-il ?",
+          "ton": "Suspendu, presque chuchoté.",
+          "moment": "La personne qui vient de tomber peut emporter quelqu'un.",
+          "duree_max_s": 6.5
+        },
+        {
+          "id": "tir-atteint",
+          "texte": "Le boulet est parti. Il a touché.",
+          "ton": "Bref, sec.",
+          "moment": "Le dernier tir a touché quelqu'un.",
+          "duree_max_s": 4.5
+        },
+        {
+          "id": "tir-en-lair",
+          "texte": "Le Canonnier a tiré à blanc.",
+          "ton": "Retombée de tension.",
+          "moment": "Le dernier tir n'a visé personne.",
+          "duree_max_s": 4.5
+        },
+        {
+          "id": "succession",
+          "texte": "Le capitaine est tombé. À qui laisse-t-il la barre ?",
+          "ton": "Solennel.",
+          "moment": "La personne à la voix double est tombée, elle choisit qui lui succède.",
+          "duree_max_s": 5.5
+        },
+        {
+          "id": "capitaine-successeur",
+          "texte": "La barre change de main.",
+          "ton": "Officiel, bref.",
+          "moment": "La succession est faite.",
+          "duree_max_s": 4.5
+        },
+        {
+          "id": "fin-village",
+          "texte": "La cale ne gronde plus. L’équipage a gagné.",
+          "ton": "Large, victorieux, chaleureux.",
+          "moment": "Victoire du village.",
+          "duree_max_s": 6
+        },
+        {
+          "id": "fin-loups",
+          "texte": "La mutinerie a pris le navire. Plus une voix sur le pont.",
+          "ton": "Sombre, satisfait, presque amusé.",
+          "moment": "Victoire des loups.",
+          "duree_max_s": 6
+        },
+        {
+          "id": "fin-amoureux",
+          "texte": "Deux tourtereaux, seuls sur le pont. Le navire est à eux.",
+          "ton": "Tendre, un peu triste.",
+          "moment": "Victoire des amoureux.",
+          "duree_max_s": 6
+        },
+        {
+          "id": "fin-personne",
+          "texte": "Il ne reste personne pour tenir la barre.",
+          "ton": "Vide, lent, un silence avant la dernière phrase.",
+          "moment": "Tout le monde est mort.",
+          "duree_max_s": 6
+        }
+      ]
+    },
+    {
+      "id": "openspace",
+      "nom": "Open Space",
+      "voix_voulue": "Une annonce interne d'entreprise. Voix lisse, souriante, trop aimable. L'humour vient du sérieux.",
+      "phrases": [
+        {
+          "id": "cartes",
+          "texte": "Bienvenue sur le plateau. Prenez le téléphone chacun votre tour, et gardez votre secret.",
+          "ton": "Accueillant, un peu complice. On installe l'histoire.",
+          "moment": "Le téléphone commence son tour, chacun va lire sa carte.",
+          "duree_max_s": 8
+        },
+        {
+          "id": "nuit-tombe",
+          "texte": "Les écrans passent en veille. Fermez tous les yeux.",
+          "ton": "Grave et lent. La voix baisse sur la dernière phrase.",
+          "moment": "Début de chaque nuit, juste avant que tout le monde ferme les yeux.",
+          "duree_max_s": 4.5
+        },
+        {
+          "id": "cupidon-ouvre",
+          "texte": "L’Animateur du séminaire ouvre les yeux, et lie deux destins.",
+          "ton": "Bas et calme, toujours neutre. Le même ton que pour les autres appels.",
+          "moment": "Appel du rôle, juste après son signal. Dit de la même façon même si le rôle est mort.",
+          "duree_max_s": 5.2
+        },
+        {
+          "id": "cupidon-referme",
+          "texte": "L’Animateur du séminaire referme les yeux.",
+          "ton": "Bas et calme, la voix s'éteint. Toujours neutre.",
+          "moment": "Le rôle referme les yeux. Dit de la même façon même si le rôle est mort.",
+          "duree_max_s": 3.5
+        },
+        {
+          "id": "serment",
+          "texte": "Ouvrez tous les yeux. Chacun va lire, en secret, si son destin est lié.",
+          "ton": "Doux, mystérieux.",
+          "moment": "Première nuit, après Cupidon : tout le monde rouvre les yeux pour lire s'il est lié.",
+          "duree_max_s": 7
+        },
+        {
+          "id": "nuit-reprend",
+          "texte": "La nuit reprend. Refermez tous les yeux.",
+          "ton": "Comme la tombée de la nuit, plus bref.",
+          "moment": "Après la lecture des liens, on referme les yeux.",
+          "duree_max_s": 4.5
+        },
+        {
+          "id": "salvateur-ouvre",
+          "texte": "Le Syndicaliste ouvre les yeux, et choisit qui défendre.",
+          "ton": "Bas et calme, toujours neutre. Le même ton que pour les autres appels.",
+          "moment": "Appel du rôle, juste après son signal. Dit de la même façon même si le rôle est mort.",
+          "duree_max_s": 5.2
+        },
+        {
+          "id": "salvateur-referme",
+          "texte": "Le Syndicaliste referme les yeux.",
+          "ton": "Bas et calme, la voix s'éteint. Toujours neutre.",
+          "moment": "Le rôle referme les yeux. Dit de la même façon même si le rôle est mort.",
+          "duree_max_s": 3.5
+        },
+        {
+          "id": "voyante-ouvre",
+          "texte": "La Contrôleuse de gestion ouvre les yeux, et choisit qui inspecter.",
+          "ton": "Bas et calme, toujours neutre. Le même ton que pour les autres appels.",
+          "moment": "Appel du rôle, juste après son signal. Dit de la même façon même si le rôle est mort.",
+          "duree_max_s": 5.2
+        },
+        {
+          "id": "voyante-referme",
+          "texte": "La Contrôleuse de gestion referme les yeux.",
+          "ton": "Bas et calme, la voix s'éteint. Toujours neutre.",
+          "moment": "Le rôle referme les yeux. Dit de la même façon même si le rôle est mort.",
+          "duree_max_s": 3.5
+        },
+        {
+          "id": "loup-ouvre",
+          "texte": "La direction ouvre les yeux, et choisit qui licencier.",
+          "ton": "Bas et calme, toujours neutre. Le même ton que pour les autres appels. Un peu plus menaçant.",
+          "moment": "Appel du rôle, juste après son signal. Dit de la même façon même si le rôle est mort.",
+          "duree_max_s": 5.2
+        },
+        {
+          "id": "loup-referme",
+          "texte": "La direction referme les yeux.",
+          "ton": "Bas et calme, la voix s'éteint. Toujours neutre.",
+          "moment": "Le rôle referme les yeux. Dit de la même façon même si le rôle est mort.",
+          "duree_max_s": 3.5
+        },
+        {
+          "id": "sorciere-ouvre",
+          "texte": "La Pharmacienne ouvre les yeux, et regarde ses flacons.",
+          "ton": "Bas et calme, toujours neutre. Le même ton que pour les autres appels.",
+          "moment": "Appel du rôle, juste après son signal. Dit de la même façon même si le rôle est mort.",
+          "duree_max_s": 5.2
+        },
+        {
+          "id": "sorciere-referme",
+          "texte": "La Pharmacienne referme les yeux.",
+          "ton": "Bas et calme, la voix s'éteint. Toujours neutre.",
+          "moment": "Le rôle referme les yeux. Dit de la même façon même si le rôle est mort.",
+          "duree_max_s": 3.5
+        },
+        {
+          "id": "jour-leve",
+          "texte": "Le jour se lève sur le plateau. Ouvrez tous les yeux.",
+          "ton": "Clair, posé, sans laisser deviner ce qui s'est passé.",
+          "moment": "Fin de la nuit, juste après la cloche. Rien n'est encore annoncé.",
+          "duree_max_s": 4.5
+        },
+        {
+          "id": "aube-paisible",
+          "texte": "Cette nuit, aucun départ à signaler. Le café est chaud.",
+          "ton": "Soulagé, avec un reste de méfiance.",
+          "moment": "Le matin, personne n'est mort.",
+          "duree_max_s": 6
+        },
+        {
+          "id": "aube-mort",
+          "texte": "Cette nuit, un bureau s’est libéré.",
+          "ton": "Sobre et grave. Aucun effet.",
+          "moment": "Le matin, une seule personne est morte. L'écran donne le nom.",
+          "duree_max_s": 6
+        },
+        {
+          "id": "aube-morts",
+          "texte": "Cette nuit, plusieurs bureaux se sont libérés.",
+          "ton": "Plus lourd que pour une seule mort. Prendre son temps.",
+          "moment": "Le matin, plusieurs personnes sont mortes. L'écran donne les noms.",
+          "duree_max_s": 6
+        },
+        {
+          "id": "election",
+          "texte": "Le plateau se choisit un chef de projet. Votez à main levée.",
+          "ton": "Solennel, public.",
+          "moment": "Premier matin, on élit la personne dont la voix comptera double.",
+          "duree_max_s": 5
+        },
+        {
+          "id": "capitaine-elu",
+          "texte": "Le marqueur est remis. Cette voix comptera double.",
+          "ton": "Officiel, bref.",
+          "moment": "L'élection est faite.",
+          "duree_max_s": 4.5
+        },
+        {
+          "id": "debat",
+          "texte": "La direction est parmi vous. Débattez.",
+          "ton": "Tendu, il lance la discussion.",
+          "moment": "Le débat s'ouvre.",
+          "duree_max_s": 4.5
+        },
+        {
+          "id": "temps-ecoule",
+          "texte": "Merci pour ces échanges. Il est l’heure de voter.",
+          "ton": "Ferme, il coupe les bavardages sans crier.",
+          "moment": "Le temps du débat est écoulé.",
+          "duree_max_s": 4.5
+        },
+        {
+          "id": "vote",
+          "texte": "Le plateau va voter. À trois, pointez du doigt qui ira chez les RH.",
+          "ton": "Solennel. On sent que quelqu'un va tomber.",
+          "moment": "Juste avant le compte à rebours du vote.",
+          "duree_max_s": 6.5
+        },
+        {
+          "id": "vote-pointez",
+          "texte": "Pointez !",
+          "ton": "Un ordre sec, net, tout de suite.",
+          "moment": "À la fin du compte à rebours, exactement.",
+          "duree_max_s": 1.2
+        },
+        {
+          "id": "vote-condamne",
+          "texte": "Le plateau a tranché. Les RH vont vous recevoir.",
+          "ton": "Froid, sans cruauté.",
+          "moment": "Le vote a désigné quelqu'un. L'écran donne le nom et la carte.",
+          "duree_max_s": 5
+        },
+        {
+          "id": "vote-personne",
+          "texte": "Le plateau hésite. Les RH repartent à vide.",
+          "ton": "Retenu, la tension reste.",
+          "moment": "Le vote ne condamne personne.",
+          "duree_max_s": 5
+        },
+        {
+          "id": "grace",
+          "texte": "Le dossier est classé. C’est l’Idiot de l’open space : il reste, mais ne votera plus.",
+          "ton": "Surprise, un sourire dans la voix.",
+          "moment": "La personne condamnée est graciée : elle reste en vie mais ne votera plus.",
+          "duree_max_s": 7
+        },
+        {
+          "id": "tir",
+          "texte": "Le Directeur des ventes tombe, la main sur le téléphone. Qui emporte-t-il ?",
+          "ton": "Suspendu, presque chuchoté.",
+          "moment": "La personne qui vient de tomber peut emporter quelqu'un.",
+          "duree_max_s": 6.5
+        },
+        {
+          "id": "tir-atteint",
+          "texte": "La relance est partie. Elle a touché.",
+          "ton": "Bref, sec.",
+          "moment": "Le dernier tir a touché quelqu'un.",
+          "duree_max_s": 4.5
+        },
+        {
+          "id": "tir-en-lair",
+          "texte": "Le Directeur des ventes garde sa relance.",
+          "ton": "Retombée de tension.",
+          "moment": "Le dernier tir n'a visé personne.",
+          "duree_max_s": 4.5
+        },
+        {
+          "id": "succession",
+          "texte": "Le chef de projet est tombé. À qui passe-t-il le marqueur ?",
+          "ton": "Solennel.",
+          "moment": "La personne à la voix double est tombée, elle choisit qui lui succède.",
+          "duree_max_s": 5.5
+        },
+        {
+          "id": "capitaine-successeur",
+          "texte": "Le marqueur change de main.",
+          "ton": "Officiel, bref.",
+          "moment": "La succession est faite.",
+          "duree_max_s": 4.5
+        },
+        {
+          "id": "fin-village",
+          "texte": "Plus un costume sur le plateau. Les salariés ont gagné.",
+          "ton": "Large, victorieux, chaleureux.",
+          "moment": "Victoire du village.",
+          "duree_max_s": 6
+        },
+        {
+          "id": "fin-loups",
+          "texte": "Le plateau est désert. La direction vous remercie.",
+          "ton": "Sombre, satisfait, presque amusé.",
+          "moment": "Victoire des loups.",
+          "duree_max_s": 6
+        },
+        {
+          "id": "fin-amoureux",
+          "texte": "Deux tourtereaux, seuls à la machine à café. La partie est à eux.",
+          "ton": "Tendre, un peu triste.",
+          "moment": "Victoire des amoureux.",
+          "duree_max_s": 6
+        },
+        {
+          "id": "fin-personne",
+          "texte": "Il ne reste personne pour éteindre les écrans.",
+          "ton": "Vide, lent, un silence avant la dernière phrase.",
+          "moment": "Tout le monde est mort.",
+          "duree_max_s": 6
+        }
+      ]
+    }
+  ]
+}
