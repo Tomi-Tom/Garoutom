@@ -66,7 +66,10 @@ for n, phrase in enumerate(phrases):
         sons, freq = modele.generate_voice_clone(text=phrase["texte"], language="French", voice_clone_prompt=timbre)
         son = rogner(np.asarray(sons[0], dtype=np.float32), freq)
         sf.write("prise.wav", son, freq)
-        entendu = " ".join(s.text for s in oreille.transcribe("prise.wav", language="fr", beam_size=5)[0]).strip()
+        # 16 kHz en mémoire : la reconnaissance vocale n'ouvre aucun fichier elle-même.
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", "prise.wav", "-ar", "16000", "ecoute.wav"], check=True)
+        ecoute = sf.read("ecoute.wav", dtype="float32")[0]
+        entendu = " ".join(s.text for s in oreille.transcribe(ecoute, language="fr", beam_size=5)[0]).strip()
         fidele = difflib.SequenceMatcher(None, simple(phrase["texte"]), simple(entendu)).ratio()
         duree = len(son) / freq
         trop = max(0.0, duree - phrase["duree_max_s"])
