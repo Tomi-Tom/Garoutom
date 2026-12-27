@@ -16,7 +16,7 @@ jobs:
       fail-fast: false
       matrix:
         voix: [1-vieux-conteur, 2-conteuse, 3-maitre-de-ceremonie]
-        univers: [thiercelieux]
+        univers: [shiganshina, giletsjaunes, farwest, pirates, openspace]
     env:
       VOIX: ${{ matrix.voix }}
       UNIVERS: ${{ matrix.univers }}

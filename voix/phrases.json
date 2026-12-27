@@ -1,7 +1,7 @@
 {
   "jeu": "Garoutom, un seul téléphone",
   "fichiers": {
-    "emplacement": "D:/TomArcade/Garoutom/packages/client/src/local/meneur/<id de l'univers>/<id de la phrase>.mp3",
+    "emplacement": "D:/TomArcade/Garoutom/packages/client/src/local/meneur/<id de la voix>/<id de l'univers>/<id de la phrase>.mp3",
     "format": "MP3 mono, 44,1 ou 48 kHz, 64 à 96 kbit/s",
     "consignes": [
       "Couper le silence au début et à la fin : 50 ms avant, 200 ms après au plus.",
