@@ -65,7 +65,12 @@ function fixeLargeur(large: boolean): void {
     }) as MediaQueryList) as typeof window.matchMedia;
 }
 
-describe('<Salon /> — sur le bureau, trois colonnes', () => {
+/** Ouvre un chapitre depuis sa ligne de résumé (« La donne · 2 loups… · Changer »). */
+async function ouvre(titre: 'L’univers' | 'La donne' | 'Les règles'): Promise<void> {
+  await userEvent.click(screen.getByRole('button', { name: new RegExp(`^${titre}.*(Changer|Voir)$`) }));
+}
+
+describe('<Salon /> — sur le bureau, la table d’abord', () => {
   let canal: Channel;
 
   beforeEach(() => {
@@ -129,13 +134,13 @@ describe('<Salon /> — sur le bureau, trois colonnes', () => {
     const bouton = screen.getByRole('button', { name: 'Lancer la partie' });
     expect(bouton).toBeDisabled();
     // La raison se dit : combien manquent, pas seulement « impossible ».
-    expect(screen.getByText(/Il faut 6 joueurs pour lancer — 5 à la table, il en manque 1/)).toBeInTheDocument();
-    expect(screen.getByText(/il en manque 1 pour lancer/)).toBeInTheDocument();
+    expect(screen.getByText('Il manque 1 joueur')).toBeInTheDocument();
+    expect(bouton).toHaveAccessibleDescription(/Il faut 6 joueurs pour lancer/);
     // La table accepte jusqu'à 18 joueurs : treize sièges attendent encore.
     expect(screen.getByText(/13 places libres/)).toBeInTheDocument();
   });
 
-  it('l’invité lit les règles, la main de l’hôte seule peut les toucher', () => {
+  it('l’invité lit les règles, la main de l’hôte seule peut les toucher', async () => {
     // Composition manuelle : les suggestions du moteur sont visibles, et
     // doivent être aussi inviolables que le reste des règles.
     useStore.getState().applySync(sync(6, { ...DEFAULT_OPTIONS, auto: false }));
@@ -144,8 +149,10 @@ describe('<Salon /> — sur le bureau, trois colonnes', () => {
 
     expect(screen.queryByRole('button', { name: /lancer la partie/i })).toBeNull();
     expect(screen.getByText(/l’hôte peut lancer la partie/)).toBeInTheDocument();
+    await ouvre('Les règles');
     expect(screen.getByText('réglées par l’hôte')).toBeInTheDocument();
     expect(screen.getByRole('checkbox', { name: /Le fil du village/ })).toBeDisabled();
+    await ouvre('La donne');
     expect(screen.getByRole('radio', { name: /2 loups · la Voyante · la Sorcière/ })).toBeDisabled();
     expect(screen.getByRole('button', { name: 'Au hasard' })).toBeDisabled();
   });
@@ -165,6 +172,7 @@ describe('<Salon /> — sur le bureau, trois colonnes', () => {
     useStore.setState({ playerId: 'p0' });
     const utilisateur = userEvent.setup();
     render(<Salon room={useStore.getState().room!} />);
+    await ouvre('Les règles');
 
     await utilisateur.click(screen.getByRole('checkbox', { name: /Le fil du village/ }));
 
@@ -201,8 +209,9 @@ describe('<Salon /> — sur le bureau, trois colonnes', () => {
     useStore.setState({ playerId: 'p0' });
     const utilisateur = userEvent.setup();
     const vue = render(<Salon room={useStore.getState().room!} />);
+    await ouvre('L’univers');
 
-    const univers = screen.getAllByRole('radio', { name: /·/ }).filter((r) => r.closest('[aria-label="Univers de la table"]'));
+    const univers = screen.getAllByRole('radio', { name: /,/ }).filter((r) => r.closest('[aria-label="Univers de la table"]'));
     expect(univers.length).toBeGreaterThanOrEqual(2);
     await utilisateur.click(univers[1]!);
     await waitFor(() => {
@@ -214,6 +223,7 @@ describe('<Salon /> — sur le bureau, trois colonnes', () => {
 
     useStore.setState({ playerId: 'p3' });
     render(<Salon room={useStore.getState().room!} />);
+    await ouvre('L’univers');
     for (const radio of screen
       .getAllByRole('radio')
       .filter((r) => r.closest('[aria-label="Univers de la table"]'))) {
@@ -238,12 +248,13 @@ describe('<Salon /> — sur le bureau, trois colonnes', () => {
     expect(screen.queryByTitle(/^Rôle d’origine :/)).toBeNull();
   });
 
-  it('sous une autre peau, la carte dit quel rôle de référence elle remplace', () => {
+  it('sous une autre peau, la carte dit quel rôle de référence elle remplace', async () => {
     useStore
       .getState()
       .applySync(sync(6, { ...DEFAULT_OPTIONS, auto: false, skin: 'shiganshina' }));
     useStore.setState({ playerId: 'p0' });
     render(<Salon room={useStore.getState().room!} />);
+    await ouvre('La donne');
     expect(screen.getByTitle('Rôle d’origine : la Voyante')).toBeInTheDocument();
   });
 
@@ -272,12 +283,13 @@ describe('<Salon /> — sur le bureau, trois colonnes', () => {
     expect(screen.getByText(/Trop de loups pour cette table/)).toBeInTheDocument();
   });
 
-  it('sans Sorcière dans la composition, son interrupteur est grisé et expliqué', () => {
+  it('sans Sorcière dans la composition, son interrupteur est grisé et expliqué', async () => {
     useStore
       .getState()
       .applySync(sync(7, { ...DEFAULT_OPTIONS, auto: false, loups: 2, roles: ['voyante'] }));
     useStore.setState({ playerId: 'p0' });
     render(<Salon room={useStore.getState().room!} />);
+    await ouvre('Les règles');
 
     expect(screen.getByRole('checkbox', { name: /peut se sauver/ })).toBeDisabled();
     expect(screen.getByRole('checkbox', { name: /Élection avant la première nuit/ })).toBeEnabled();
@@ -288,6 +300,7 @@ describe('<Salon /> — sur le bureau, trois colonnes', () => {
     useStore.setState({ playerId: 'p0' });
     const utilisateur = userEvent.setup();
     render(<Salon room={useStore.getState().room!} />);
+    await ouvre('La donne');
 
     const groupe = screen.getByRole('group', { name: 'Rôles optionnels' });
     for (const nom of ['Ancien', 'Corbeau', 'Bouc émissaire', 'Petite Fille', 'Loup Blanc']) {
@@ -301,10 +314,11 @@ describe('<Salon /> — sur le bureau, trois colonnes', () => {
     });
   });
 
-  it('l’invité voit les rôles optionnels mais ne peut pas les cocher', () => {
+  it('l’invité voit les rôles optionnels mais ne peut pas les cocher', async () => {
     useStore.getState().applySync(sync(10, { ...DEFAULT_OPTIONS, auto: false, roles: ['voyante', 'bouc'] }));
     useStore.setState({ playerId: 'p3' });
     render(<Salon room={useStore.getState().room!} />);
+    await ouvre('La donne');
 
     const groupe = screen.getByRole('group', { name: 'Rôles optionnels' });
     const boutons = within(groupe).getAllByRole('button');
@@ -313,10 +327,11 @@ describe('<Salon /> — sur le bureau, trois colonnes', () => {
     expect(within(groupe).getByRole('button', { name: /Bouc émissaire/ })).toHaveAttribute('aria-pressed', 'true');
   });
 
-  it('sous le seuil conseillé, la case avertit sans interdire', () => {
+  it('sous le seuil conseillé, la case avertit sans interdire', async () => {
     useStore.getState().applySync(sync(8, { ...DEFAULT_OPTIONS, auto: false }));
     useStore.setState({ playerId: 'p0' });
     render(<Salon room={useStore.getState().room!} />);
+    await ouvre('La donne');
 
     expect(screen.getByTestId('seuil-loupBlanc')).toHaveTextContent(/Conseillé dès 12 joueurs — la table en compte 8/);
     expect(within(screen.getByTestId('roles-optionnels')).getByRole('button', { name: /Loup Blanc/ })).toBeEnabled();
@@ -361,6 +376,7 @@ describe('<Salon /> — sur le bureau, trois colonnes', () => {
     useStore.setState({ playerId: 'p0' });
     const utilisateur = userEvent.setup();
     render(<Salon room={useStore.getState().room!} />);
+    await ouvre('La donne');
 
     await utilisateur.click(screen.getByRole('button', { name: 'Au hasard, rôles optionnels compris' }));
     await waitFor(() => {
@@ -371,12 +387,13 @@ describe('<Salon /> — sur le bureau, trois colonnes', () => {
     });
   });
 
-  it('la rancune de l’Ancien est grisée et expliquée sans Ancien, active avec', () => {
+  it('la rancune de l’Ancien est grisée et expliquée sans Ancien, active avec', async () => {
     useStore
       .getState()
       .applySync(sync(10, { ...DEFAULT_OPTIONS, auto: false, roles: ['voyante', 'sorciere'] }));
     useStore.setState({ playerId: 'p0' });
     const { unmount } = render(<Salon room={useStore.getState().room!} />);
+    await ouvre('Les règles');
     expect(screen.getByRole('checkbox', { name: /Rancune de l’Ancien/ })).toBeDisabled();
     expect(screen.getByText(/l’Ancien n’est pas dans la composition/)).toBeInTheDocument();
     unmount();
@@ -385,16 +402,18 @@ describe('<Salon /> — sur le bureau, trois colonnes', () => {
       .getState()
       .applySync(sync(10, { ...DEFAULT_OPTIONS, auto: false, roles: ['voyante', 'ancien'] }));
     render(<Salon room={useStore.getState().room!} />);
+    await ouvre('Les règles');
     const avec = screen.getByRole('checkbox', { name: /Rancune de l’Ancien/ });
     expect(avec).toBeEnabled();
     expect(avec).toBeChecked();
     expect(screen.getByText(/tous les pouvoirs du village s’éteignent/)).toBeInTheDocument();
   });
 
-  it('rien à l’écran n’est un identifiant brut du moteur', () => {
+  it('rien à l’écran n’est un identifiant brut du moteur', async () => {
     useStore.getState().applySync(sync(6, { ...DEFAULT_OPTIONS, auto: false }));
     useStore.setState({ playerId: 'p0' });
     const { container } = render(<Salon room={useStore.getState().room!} />);
+    await ouvre('La donne');
     expect(container.textContent).not.toMatch(/(sorciere|voyante|salvateur|chasseur|cupidon|villageois)/);
   });
 });

@@ -534,6 +534,11 @@
       font-size: 40px;
       line-height: 48px;
     }
+    /* Au salon, tout sert à décider : rien sous 16 px. */
+    [data-testid='salon'] main .t-statut {
+      font-size: 16px;
+      line-height: 22px;
+    }
   }
 }
 

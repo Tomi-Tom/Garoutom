@@ -76,7 +76,12 @@ function prepare(large: boolean): Channel {
   return canal;
 }
 
-describe('<Salon /> — sur le bureau, trois colonnes', () => {
+/** Ouvre un chapitre depuis sa ligne de résumé (« La donne · 2 loups… · Changer »). */
+async function ouvre(titre: 'L’univers' | 'La donne' | 'Les règles'): Promise<void> {
+  await userEvent.click(screen.getByRole('button', { name: new RegExp(`^${titre}.*(Changer|Voir)$`) }));
+}
+
+describe('<Salon /> — sur le bureau, la table d’abord', () => {
   let canal: Channel;
 
   beforeEach(() => {
@@ -92,6 +97,7 @@ describe('<Salon /> — sur le bureau, trois colonnes', () => {
     useStore.setState({ playerId: 'p0' });
     const utilisateur = userEvent.setup();
     render(<Salon room={useStore.getState().room!} />);
+    await ouvre('Les règles');
 
     const laCase = screen.getByRole('checkbox', { name: /Mort d’abandon/ });
     expect(laCase).toBeEnabled();
@@ -106,10 +112,11 @@ describe('<Salon /> — sur le bureau, trois colonnes', () => {
     });
   });
 
-  it('l’invité voit la case d’abandon, sans pouvoir la toucher', () => {
+  it('l’invité voit la case d’abandon, sans pouvoir la toucher', async () => {
     useStore.getState().applySync(sync(6, { ...DEFAULT_OPTIONS, abandon: false }));
     useStore.setState({ playerId: 'p3' });
     render(<Salon room={useStore.getState().room!} />);
+    await ouvre('Les règles');
     const laCase = screen.getByRole('checkbox', { name: /Mort d’abandon/ });
     expect(laCase).toBeDisabled();
     expect(laCase).not.toBeChecked();
@@ -216,13 +223,26 @@ describe('<Salon /> — sur le bureau, trois colonnes', () => {
     expect(autre.container.querySelector('[data-cercle]')).toBeNull();
   });
 
-  it('les trois colonnes sont là d’un coup, et « Lancer la partie » est au bas de la colonne centrale', () => {
+  it('le code, le compte, le bouton et le résumé restent à vue ; un chapitre ouvert prend la place de la table', async () => {
     useStore.getState().applySync(sync(6));
     useStore.setState({ playerId: 'p0' });
-    render(<Salon room={useStore.getState().room!} />);
-    const donne = screen.getByTestId('donne-salon');
-    expect(within(donne).getByRole('button', { name: 'Lancer la partie' })).toBeEnabled();
+    const { container } = render(<Salon room={useStore.getState().room!} />);
+    const colonne = screen.getByRole('complementary', { name: 'Pour lancer' });
+    expect(within(colonne).getByText('TEST')).toBeInTheDocument();
+    expect(within(colonne).getByRole('button', { name: 'Lancer la partie' })).toBeEnabled();
+    expect(within(colonne).getByText('2 loups · la Voyante · la Sorcière')).toBeInTheDocument();
+    expect(within(colonne).getByText(/nuit 40\s*s, jour 4\s*min/)).toBeInTheDocument();
+    // Le détail est replié : la table seule.
+    expect(screen.queryByTestId('donne-salon')).toBeNull();
+    expect(screen.queryByTestId('regles-salon')).toBeNull();
+
+    await ouvre('Les règles');
     expect(screen.getByTestId('regles-salon')).toBeInTheDocument();
+    expect(container.querySelector('[data-jeton]')).toBeNull();
+    expect(within(colonne).getByRole('button', { name: 'Lancer la partie' })).toBeEnabled();
+    await userEvent.click(screen.getByRole('button', { name: 'Retour à la table' }));
+    expect(screen.queryByTestId('regles-salon')).toBeNull();
+    expect(container.querySelectorAll('[data-jeton]')).toHaveLength(6);
     // Pas de cartouches d'étapes sur le bureau.
     expect(screen.queryByRole('navigation', { name: 'Étapes du salon' })).toBeNull();
   });
@@ -232,6 +252,7 @@ describe('<Salon /> — sur le bureau, trois colonnes', () => {
     useStore.setState({ playerId: 'p0' });
     const utilisateur = userEvent.setup();
     render(<Salon room={useStore.getState().room!} />);
+    await ouvre('Les règles');
 
     await utilisateur.click(screen.getByRole('button', { name: /Temps de la nuit : plus 5 secondes/ }));
     await waitFor(() => {
@@ -246,6 +267,7 @@ describe('<Salon /> — sur le bureau, trois colonnes', () => {
     useStore.setState({ playerId: 'p0' });
     const utilisateur = userEvent.setup();
     const { container } = render(<Salon room={useStore.getState().room!} />);
+    await ouvre('La donne');
 
     const speciaux = screen.getByRole('group', { name: 'Rôles spéciaux' });
     expect(within(speciaux).getAllByRole('button')).toHaveLength(6);
@@ -260,10 +282,11 @@ describe('<Salon /> — sur le bureau, trois colonnes', () => {
     });
   });
 
-  it('la donne se lit en vignettes de rôle, sans en parler aux lecteurs d’écran (la phrase suffit)', () => {
+  it('la donne se lit en vignettes de rôle, sans en parler aux lecteurs d’écran (la phrase suffit)', async () => {
     useStore.getState().applySync(sync(6));
     useStore.setState({ playerId: 'p0' });
     const { container } = render(<Salon room={useStore.getState().room!} />);
+    await ouvre('La donne');
     const vignettes = container.querySelector('[data-vignettes]');
     expect(vignettes).toHaveAttribute('aria-hidden', 'true');
     // Loups, Voyante, Sorcière : trois vignettes à six joueurs.
@@ -353,13 +376,16 @@ describe('<Salon /> — sur le téléphone, trois étapes pour l’hôte', () =>
     expect(screen.getByText(/Trop de loups pour cette table/)).toBeInTheDocument();
   });
 
-  it('les autres joueurs lisent les trois chapitres d’une traite, avec un bouton éteint « En attente de l’hôte »', () => {
+  it('les autres joueurs voient la table et le résumé, ouvrent un chapitre, avec un bouton éteint « En attente de l’hôte »', async () => {
     useStore.getState().applySync(sync(6));
     useStore.setState({ playerId: 'p3' });
     render(<Salon room={useStore.getState().room!} />);
 
     expect(screen.queryByRole('navigation', { name: 'Étapes du salon' })).toBeNull();
+    await ouvre('La donne');
     expect(screen.getByTestId('donne-salon')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Retour à la table' }));
+    await ouvre('Les règles');
     expect(screen.getByTestId('regles-salon')).toBeInTheDocument();
     const attente = screen.getByRole('button', { name: 'En attente de l’hôte' });
     expect(attente).toBeDisabled();
@@ -367,7 +393,7 @@ describe('<Salon /> — sur le téléphone, trois étapes pour l’hôte', () =>
     expect(screen.queryByRole('button', { name: /lancer la partie/i })).toBeNull();
   });
 
-  it('l’univers se choisit dans les règles sur le téléphone, dans la donne sur le bureau', async () => {
+  it('l’univers se choisit dans les règles sur le téléphone, dans son chapitre sur le bureau', async () => {
     useStore.getState().applySync(sync(6));
     useStore.setState({ playerId: 'p0' });
     const utilisateur = userEvent.setup();
@@ -380,8 +406,9 @@ describe('<Salon /> — sur le téléphone, trois étapes pour l’hôte', () =>
 
     fixeLargeur(true);
     render(<Salon room={useStore.getState().room!} />);
+    await ouvre('L’univers');
     expect(
-      within(screen.getByTestId('donne-salon')).getByRole('radiogroup', { name: 'Univers de la table' }),
+      within(screen.getByTestId('univers-salon')).getByRole('radiogroup', { name: 'Univers de la table' }),
     ).toBeInTheDocument();
   });
 });

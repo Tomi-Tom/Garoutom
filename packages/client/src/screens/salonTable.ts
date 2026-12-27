@@ -47,6 +47,13 @@ export const CARTES_MIN: readonly Scene[] = [
 /** La carte ne s'étale pas au-delà : c'est une carte, pas un plateau. */
 export const CARTE_MAX: Scene = { largeur: 240, hauteur: 176 };
 
+interface Gabarit {
+  medaillon: number;
+  hauteurMin: number;
+}
+/** Sur un grand écran, la table respire : médaillons plus grands, cercle plus haut. */
+export const GRANDE_TABLE: Gabarit = { medaillon: 80, hauteurMin: 520 };
+
 /** Lignes d'un nom, hauteur d'une ligne, et la ligne de mention (« vous · hôte »). */
 const LIGNE_NOM = 20;
 const LIGNE_MENTION = 16;
@@ -107,11 +114,16 @@ export interface TableEnRond {
  * sous six) dans une colonne de `largeur` px — ou `null` s'il ne tient pas :
  * la table prend alors la grille.
  */
-export function poserTable(places: number, largeur: number, lignes: 1 | 2): TableEnRond | null {
+export function poserTable(
+  places: number,
+  largeur: number,
+  lignes: 1 | 2,
+  { medaillon, hauteurMin }: Gabarit = { medaillon: CERCLE_MEDAILLON, hauteurMin: CERCLE_HAUTEUR_MIN },
+): TableEnRond | null {
   if (places > CERCLE_MAX_JOUEURS || largeur <= 0) return null;
   const n = Math.max(places, MIN_PLAYERS);
-  const jeton = { largeur: CERCLE_ETIQUETTE, hauteur: hauteurJeton(CERCLE_MEDAILLON, lignes), medaillon: CERCLE_MEDAILLON };
-  for (let hauteur = CERCLE_HAUTEUR_MIN; hauteur <= CERCLE_HAUTEUR_MAX; hauteur += 10) {
+  const jeton = { largeur: CERCLE_ETIQUETTE, hauteur: hauteurJeton(medaillon, lignes), medaillon };
+  for (let hauteur = hauteurMin; hauteur <= CERCLE_HAUTEUR_MAX; hauteur += 10) {
     const ronde = disposerEnCercle(n, largeur, hauteur, CARTES_MIN, jeton);
     if (ronde === null || ronde.scene === null) continue;
     const carte = {
@@ -132,7 +144,7 @@ export function poserTable(places: number, largeur: number, lignes: 1 | 2): Tabl
         y: hauteur / 2 - carte.hauteur / 2,
         ...carte,
       },
-      medaillon: CERCLE_MEDAILLON,
+      medaillon,
       lignes,
     };
   }

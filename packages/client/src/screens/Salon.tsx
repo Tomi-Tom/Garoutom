@@ -10,12 +10,15 @@
  * arriver à une table sans savoir à quoi on joue est le meilleur moyen de se
  * croire volé au premier mort.
  *
- * Trois chapitres, « La table · La donne · Les règles » (SPEC § 7.7) :
- * - sur le téléphone, l'hôte les parcourt en trois étapes (des cartouches
- *   cliquables en tête, « Suivant : … » collé au pouce, « Lancer la partie »
- *   au bout) ; les autres joueurs lisent les trois d'une traite ;
- * - sur le bureau, ce sont trois colonnes, et « Lancer la partie » tombe au
- *   bas de la colonne centrale.
+ * D'abord ce qui décide : qui est là, le code, combien il en manque, le
+ * bouton. Le détail (univers, donne, règles) se tient derrière une ligne de
+ * résumé, à ouvrir quand on en a besoin :
+ * - sur le téléphone, l'hôte parcourt trois étapes (des cartouches cliquables
+ *   en tête, « Suivant : … » collé au pouce, « Lancer la partie » au bout) ;
+ *   les autres joueurs voient la table et les lignes de résumé ;
+ * - sur le bureau, la table à gauche ; à droite le code, le compte, le bouton
+ *   et les lignes de résumé. Un chapitre ouvert prend la place de la table,
+ *   la colonne de droite ne bouge pas.
  */
 
 import { BoutonSon, LienArcade } from '@tombp/arcade';
@@ -62,10 +65,12 @@ import { accord, capitale, de, guillemets } from '../lib/francais.js';
 import { useVoix } from '../lib/partie.js';
 import { useReglages } from '../lib/reglages.js';
 import { useStore } from '../lib/store.js';
+import { useRetour } from '../lib/useRetour.js';
 import { peauDuSkin, SKINS, type Voix } from '../skins/registre.js';
 import {
   CERCLE_ETIQUETTE,
   CERCLE_NOM_PX,
+  GRANDE_TABLE,
   grilleSieges,
   lignesDuNom,
   poserTable,
@@ -120,6 +125,8 @@ const ETAPES: readonly { cle: Etape; titre: string }[] = [
   { cle: 'donne', titre: 'La donne' },
   { cle: 'regles', titre: 'Les règles' },
 ];
+/** Les chapitres qui se tiennent derrière une ligne de résumé. */
+type Volet = 'univers' | 'donne' | 'regles';
 const SUIVANT: Record<Exclude<Etape, 'regles'>, Etape> = { table: 'donne', donne: 'regles' };
 
 function pluriel(nombre: number, mot: string): string {
@@ -237,19 +244,25 @@ export function Salon({ room }: { room: RoomView }) {
   /* --- Les étapes de l'hôte (téléphone) --- */
   const [etape, setEtape] = useState<Etape>('table');
   const parEtapes = hote && !large;
-  const visible = (chapitre: Etape): boolean => !parEtapes || etape === chapitre;
   const defilement = useRef<HTMLElement>(null);
+
+  /* --- Le chapitre ouvert (bureau, et téléphone des invités) --- */
+  const [volet, setVolet] = useState<Volet | null>(null);
+  const voletVu = parEtapes ? null : volet;
+  useRetour(voletVu !== null, () => setVolet(null));
   useEffect(() => {
-    // Une étape nouvelle s'ouvre en haut de page.
+    // Une étape ou un chapitre nouveau s'ouvre en haut de page.
     defilement.current?.scrollTo?.({ top: 0 });
-  }, [etape]);
+  }, [etape, voletVu]);
 
   /* --- Pourquoi le lancement ne part pas (dit en toutes lettres, jamais « impossible ») --- */
   const raisonLongue = peutLancer
     ? null
     : assezDeMonde
       ? `La composition ne tient pas pour ${String(nombre)} joueurs : ${erreurComposition ?? ''}. Changez-la dans la donne.`
-      : `Il faut ${String(MIN_PLAYERS)} joueurs pour lancer — ${String(nombre)} à la table, il en manque ${String(manque)}. Partagez le code ou le lien d’invitation.`;
+      : large
+        ? `Il faut ${String(MIN_PLAYERS)} joueurs pour lancer. Partagez le code ou le lien.`
+        : `Il faut ${String(MIN_PLAYERS)} joueurs pour lancer — ${String(nombre)} à la table, il en manque ${String(manque)}. Partagez le code ou le lien.`;
   const raisonCourte = peutLancer
     ? undefined
     : assezDeMonde
@@ -258,7 +271,7 @@ export function Salon({ room }: { room: RoomView }) {
   const raisonLancement = raisonLongue === null ? null : (
     <p
       id="raison-lancement"
-      className="t-statut m-0 text-center"
+      className={large ? 't-corps m-0' : 't-statut m-0 text-center'}
       style={{ color: assezDeMonde ? 'var(--encre)' : 'var(--encre-2)' }}
     >
       {raisonLongue}
@@ -281,7 +294,9 @@ export function Salon({ room }: { room: RoomView }) {
     ? 'Tout est prêt — l’hôte peut lancer la partie.'
     : assezDeMonde
       ? 'La composition de l’hôte ne tient pas encore : il doit la corriger avant de lancer.'
-      : `En attente de joueurs : ${String(nombre)} à la table, ${String(MIN_PLAYERS)} au moins — il en manque ${String(manque)}.`;
+      : large
+        ? `La partie se lance à ${String(MIN_PLAYERS)} joueurs. Partagez le code ou le lien.`
+        : `Il manque ${pluriel(manque, 'joueur')} : partagez le code.`;
 
   const panneauTable = (
     <PanneauTable
@@ -310,19 +325,6 @@ export function Salon({ room }: { room: RoomView }) {
       nombre={nombre}
       editable={hote}
       voix={voix}
-      avecUnivers={large || !hote}
-      bas={
-        large ? (
-          hote ? (
-            <div className="mt-2 flex flex-col gap-2">
-              {boutonLancer}
-              {raisonLancement}
-            </div>
-          ) : (
-            <p className="t-statut m-0 text-center">{attente}</p>
-          )
-        ) : null
-      }
     />
   );
 
@@ -331,10 +333,31 @@ export function Salon({ room }: { room: RoomView }) {
       options={room.options}
       editable={hote}
       voix={voix}
-      avecUnivers={!(large || !hote)}
+      avecUnivers={parEtapes}
       recap={parEtapes && etape === 'regles' ? <Recap options={room.options} nombre={nombre} voix={voix} aviser={raisonLancement} /> : null}
     />
   );
+
+  const lignes = (
+    <LignesResume options={room.options} nombre={nombre} voix={voix} editable={hote} volet={voletVu} onOuvrir={setVolet} />
+  );
+  const chapitre =
+    voletVu === null ? null : (
+      <div className="flex flex-col gap-4" data-testid="volet-salon">
+        <Bouton variante="secondaire" style={{ minHeight: 44, alignSelf: 'flex-start' }} onClick={() => setVolet(null)}>
+          Retour à la table
+        </Bouton>
+        {voletVu === 'univers' ? (
+          <section className="flex flex-col gap-4" aria-label="L’univers" data-testid="univers-salon">
+            <ChoixSkin options={room.options} editable={hote} />
+          </section>
+        ) : voletVu === 'donne' ? (
+          panneauDonne
+        ) : (
+          panneauRegles
+        )}
+      </div>
+    );
 
   /* --- La barre au pouce --- */
   let barre: ReactNode = null;
@@ -416,25 +439,62 @@ export function Salon({ room }: { room: RoomView }) {
 
       <main ref={defilement} className="min-h-0 flex-1 overflow-y-auto">
         {large ? (
-          // La table prend la plus grande part de la place libre : à 1 400 px
-          // et plus, ~530 px, de quoi asseoir douze noms entiers en rond.
-          <div className="mx-auto grid w-full max-w-[1400px] grid-cols-[minmax(400px,3fr)_392px_minmax(0,2fr)] items-start gap-8 p-8">
-            <div className="flex flex-col gap-4">{panneauTable}</div>
-            <div className="flex flex-col gap-4">{panneauDonne}</div>
-            <div className="flex flex-col gap-4">{panneauRegles}</div>
+          <div className="mx-auto grid w-full max-w-[1280px] grid-cols-[minmax(0,1fr)_minmax(360px,420px)] items-start gap-10 p-8 xl:gap-16">
+            <div className="min-w-0">{chapitre ?? panneauTable}</div>
+            <aside className="sticky top-8 flex flex-col gap-5" aria-label="Pour lancer">
+              <div className="flex flex-col gap-3">
+                {/* La fonction d'un code est de se recopier : gros, chasse fixe —
+                    quatre lettres qui ne se lisent pas en chiffre. */}
+                <div className="flex items-end justify-between gap-3">
+                  <p className="t-code font-mono m-0" style={{ fontSize: 56, lineHeight: '60px' }}>
+                    {room.code}
+                  </p>
+                  <span className="t-corps pb-1">le code de la table</span>
+                </div>
+                <div className="grid grid-cols-2 gap-2">
+                  <Bouton variante="secondaire" style={{ minHeight: 48 }} onClick={() => void copierCode()}>
+                    Copier le code
+                  </Bouton>
+                  <Bouton variante="secondaire" style={{ minHeight: 48 }} aria-label="Copier le lien d’invitation" onClick={() => void copierLien()}>
+                    Copier le lien
+                  </Bouton>
+                </div>
+              </div>
+              <div className="flex flex-col gap-3 border-t pt-5" style={{ borderColor: 'var(--filet-doux)' }}>
+                <p className="m-0 text-[24px] leading-8 font-semibold" data-testid="compte-salon">
+                  {manque > 0
+                    ? `Il manque ${pluriel(manque, 'joueur')}`
+                    : `${pluriel(nombre, 'joueur')}, la table est prête`}
+                </p>
+                {hote ? (
+                  <>
+                    {boutonLancer}
+                    {raisonLancement}
+                  </>
+                ) : (
+                  <p className="t-corps m-0">{attente}</p>
+                )}
+              </div>
+              {lignes}
+            </aside>
           </div>
         ) : (
           <div className="mx-auto flex w-full max-w-[34rem] flex-col gap-6 px-4 py-4">
-            {visible('table') && panneauTable}
-            {visible('donne') && (
-              <div className={parEtapes ? '' : 'border-t pt-6'} style={{ borderColor: 'var(--filet-doux)' }}>
-                {panneauDonne}
-              </div>
-            )}
-            {visible('regles') && (
-              <div className={parEtapes ? '' : 'border-t pt-6'} style={{ borderColor: 'var(--filet-doux)' }}>
-                {panneauRegles}
-              </div>
+            {parEtapes ? (
+              etape === 'table' ? (
+                panneauTable
+              ) : etape === 'donne' ? (
+                panneauDonne
+              ) : (
+                panneauRegles
+              )
+            ) : (
+              (chapitre ?? (
+                <>
+                  {panneauTable}
+                  {lignes}
+                </>
+              ))
             )}
           </div>
         )}
@@ -660,9 +720,12 @@ function PanneauTable({
   const mesure = useRef<HTMLDivElement>(null);
   const largeurTable = useLargeur(mesure, large ? LARGEUR_TABLE_BUREAU : LARGEUR_TABLE_TELEPHONE);
   const lignes = assis.some((joueur) => lignesDuNom(joueur.name, CERCLE_ETIQUETTE, CERCLE_NOM_PX) === 2) ? 2 : 1;
-  const table = large ? poserTable(nombre, largeurTable, lignes) : null;
+  const largeurRonde = Math.min(largeurTable, LARGEUR_TABLE_MAX);
+  const table = large
+    ? ((largeurRonde >= 560 && nombre <= 8 ? poserTable(nombre, largeurRonde, lignes, GRANDE_TABLE) : null) ?? poserTable(nombre, largeurRonde, lignes))
+    : null;
   const cercle = table !== null;
-  const phraseLibres = `${pluriel(libres, 'place')} libre${libres > 1 ? 's' : ''} — la table accepte jusqu'à ${String(MAX_PLAYERS)} joueurs.`;
+  const phraseLibres = `${pluriel(libres, 'place')} libre${libres > 1 ? 's' : ''} sur ${String(MAX_PLAYERS)}`;
 
   const sieges = (
     <Sieges
@@ -679,7 +742,7 @@ function PanneauTable({
         cercle ? (
           <>
             <p className="t-legende m-0 text-center">{guillemets(legende)}</p>
-            {libres > 0 && <p className="t-statut m-0 text-center">{phraseLibres}</p>}
+            {libres > 0 && <p className="t-corps m-0 text-center">{phraseLibres}</p>}
           </>
         ) : null
       }
@@ -704,48 +767,46 @@ function PanneauTable({
             </Bouton>
           )}
         </div>
+      ) : large ? (
+        <TitreChapitre titre="La table" large niveau={1} />
       ) : (
         <>
-      <div className="flex flex-col gap-1">
-        <TitreChapitre titre="La table" large={large} niveau={1} />
-        {/* La fonction d'un code est de se recopier : gros, chasse fixe — quatre
-            lettres qui ne se lisent pas en chiffre. */}
-        <p className="t-code font-mono m-0" style={{ fontSize: large ? 40 : 32, lineHeight: large ? '48px' : '40px' }}>
-          {room.code}
-        </p>
-      </div>
+          <div className="flex flex-col gap-1">
+            <TitreChapitre titre="La table" large={false} niveau={1} />
+            <p className="t-code font-mono m-0" style={{ fontSize: 32, lineHeight: '40px' }}>
+              {room.code}
+            </p>
+          </div>
+          <p className="t-legende m-0">{guillemets(legende)}</p>
+          <div className="flex flex-wrap gap-2">
+            <Bouton variante="secondaire" style={{ minHeight: 44 }} onClick={onCopierCode}>
+              Copier le code
+            </Bouton>
+            <Bouton variante="secondaire" style={{ minHeight: 44 }} onClick={onCopierLien}>
+              Copier le lien d’invitation
+            </Bouton>
+          </div>
         </>
-      )}
-      {!cercle && onInviter === null && <p className="t-legende m-0">{guillemets(legende)}</p>}
-
-      {onInviter === null && (
-        <div className="flex flex-wrap gap-2">
-          <Bouton variante="secondaire" style={{ minHeight: 44 }} onClick={onCopierCode}>
-            Copier le code
-          </Bouton>
-          <Bouton variante="secondaire" style={{ minHeight: 44 }} onClick={onCopierLien}>
-            Copier le lien d’invitation
-          </Bouton>
-        </div>
       )}
 
       <div className="flex flex-col gap-2">
-        <Rubrique
-          titre="Autour de la table"
-          aside={
-            assezDeMonde
-              ? `${pluriel(nombre, 'joueur')} · prêts à lancer`
-              : `${pluriel(nombre, 'joueur')} · il en manque ${String(manque)} pour lancer`
-          }
-        />
+        {/* Qui est là, combien il en manque : une ligne, en tête, jamais sous la barre. */}
+        <p className="m-0 text-base leading-6">
+          <span className="font-semibold">{pluriel(nombre, 'joueur')}</span>
+          {large ? ' autour de la table' : ` sur ${String(MAX_PLAYERS)}`}
+          {!large && (assezDeMonde ? ' · prêts à lancer' : ` · il en manque ${String(manque)}`)}
+        </p>
         <div ref={mesure} className="w-full min-w-0">
           {sieges}
         </div>
-        {!cercle && libres > 0 &&<p className="t-statut m-0 text-center">{phraseLibres}</p>}
-        <p className="t-statut m-0 max-sm:sr-only">
-          Les sièges suivent l'ordre d'arrivée, et ils fixent l'ordre du tour de parole. Une place
-          perdue en cours de route tient le temps du délai de grâce, puis se libère.
-        </p>
+        {large && !cercle && libres > 0 && <p className="t-corps m-0 text-center">{phraseLibres}</p>}
+        {large ? (
+          <p className="t-corps m-0 text-center" style={{ color: 'var(--encre-2)' }}>
+            Les sièges suivent l’ordre d’arrivée : c’est aussi l’ordre de parole.
+          </p>
+        ) : (
+          <p className="sr-only">Les sièges suivent l’ordre d’arrivée : c’est aussi l’ordre de parole.</p>
+        )}
       </div>
 
       {avertissement}
@@ -753,8 +814,10 @@ function PanneauTable({
   );
 }
 
-/** Les largeurs de la table tant qu'on ne l'a pas mesurée (et sous jsdom) : la colonne du bureau à 1 440, le téléphone à 390. */
-const LARGEUR_TABLE_BUREAU = 528;
+/** Les largeurs de la table tant qu'on ne l'a pas mesurée (et sous jsdom) : la grande place du bureau à 1 440, le téléphone à 390. */
+const LARGEUR_TABLE_BUREAU = 640;
+/** Au-delà, les voisins de table s'éloignent trop pour se lire d'un regard. */
+const LARGEUR_TABLE_MAX = 660;
 const LARGEUR_TABLE_TELEPHONE = 358;
 
 /** La largeur réelle d'un élément, suivie au redimensionnement ; `defaut` tant qu'on n'a pas mesuré. */
@@ -865,7 +928,9 @@ function Sieges({
     );
   }
 
-  const d = grilleSieges(nombre, largeur);
+  const serree = grilleSieges(nombre, largeur);
+  // Sur le bureau, la place ne manque pas : on se lit de plus loin.
+  const d = largeur >= 560 ? { ...serree, m: 72, nom: 16, ecart: 16 } : serree;
   // Sous six, les places qui manquent encore se montrent : la table se dresse.
   const vides = Math.max(0, MIN_PLAYERS - nombre);
   return (
@@ -1059,27 +1124,95 @@ function PanneauDonne({
   nombre,
   editable,
   voix,
-  avecUnivers,
-  bas,
 }: {
   options: GameOptions;
   nombre: number;
   editable: boolean;
   voix: Voix;
-  avecUnivers: boolean;
-  bas: ReactNode;
 }) {
   const large = useEstLarge();
   return (
     <section className="flex flex-col gap-4" aria-label="La donne" data-testid="donne-salon">
       <div className="flex flex-col gap-1">
         <TitreChapitre titre="La donne" large={large} />
-        <span className="t-statut">publique pour toute la table — seules les cartes sont secrètes</span>
+        <span className="t-statut">Toute la table voit les rôles en jeu ; qui les a reste secret.</span>
       </div>
-      {avecUnivers && <ChoixSkin options={options} editable={editable} />}
       <Composition options={options} nombre={nombre} editable={editable} voix={voix} />
-      {bas}
     </section>
+  );
+}
+
+/** « 40 s », « 4 min », « 1 min 30 ». */
+function dureeCourte(secondes: number): string {
+  if (secondes < 60) return `${String(secondes)}\u00a0s`;
+  const reste = secondes % 60;
+  return `${String(Math.floor(secondes / 60))}\u00a0min${reste > 0 ? `\u00a0${String(reste).padStart(2, '0')}` : ''}`;
+}
+
+/**
+ * Ce que la table va jouer, en trois lignes : l'univers, la donne, les règles.
+ * Chacune dit l'essentiel, et ouvre son chapitre.
+ */
+function LignesResume({
+  options,
+  nombre,
+  voix,
+  editable,
+  volet,
+  onOuvrir,
+}: {
+  options: GameOptions;
+  nombre: number;
+  voix: Voix;
+  editable: boolean;
+  volet: Volet | null;
+  onOuvrir: (volet: Volet | null) => void;
+}) {
+  const { loups, roles } = compositionEffective(options, nombre);
+  const charge = capitale(peauDuSkin(options.skin).charge);
+  const capitaine = !options.capitaine
+    ? 'Sans élection'
+    : `${charge} élu ${options.capitaineAvantNuit1 ? 'avant la nuit' : 'au matin'}`;
+  const lignes: { cle: Volet; titre: string; valeur: string }[] = [
+    { cle: 'univers', titre: 'L’univers', valeur: peauDuSkin(options.skin).univers },
+    { cle: 'donne', titre: 'La donne', valeur: phraseComposition(voix, loups, roles) },
+    {
+      cle: 'regles',
+      titre: 'Les règles',
+      valeur: `${capitaine} · nuit ${dureeCourte(options.tempsNuit)}, jour ${dureeCourte(options.tempsJour)}`,
+    },
+  ];
+  return (
+    <ul className="m-0 list-none border-b p-0" aria-label="Ce qui sera joué" style={{ borderColor: 'var(--filet-doux)' }}>
+      {lignes.map(({ cle, titre, valeur }) => {
+        const ouvert = volet === cle;
+        return (
+          <li key={cle} className="border-t" style={{ borderColor: 'var(--filet-doux)' }}>
+            <button
+              type="button"
+              aria-expanded={ouvert}
+              onClick={() => onOuvrir(ouvert ? null : cle)}
+              className="flex min-h-16 w-full cursor-pointer items-center gap-3 border-0 px-2 py-2.5 text-left"
+              style={{
+                background: ouvert ? 'var(--surface)' : 'transparent',
+                boxShadow: ouvert ? 'inset 4px 0 0 var(--encre)' : undefined,
+                color: 'var(--encre)',
+              }}
+            >
+              <span className="min-w-0 flex-1 pl-1">
+                <span className="t-rubrique block" style={{ color: 'var(--encre-2)' }}>
+                  {titre}
+                </span>
+                <span className="block text-base leading-6 font-semibold">{valeur}</span>
+              </span>
+              <span className="flex-none text-base underline underline-offset-4">
+                {ouvert ? 'Fermer' : editable ? 'Changer' : 'Voir'}
+              </span>
+            </button>
+          </li>
+        );
+      })}
+    </ul>
   );
 }
 
@@ -1218,7 +1351,7 @@ function Composition({
       <Interrupteur
         id="auto"
         label="Composition automatique"
-        hint={`Les ${voix.motLoups()} et les rôles suivent la référence du moteur, au nombre de joueurs du lancement.`}
+        hint={`Les ${voix.motLoups()} et les rôles s’ajustent tout seuls au nombre de joueurs.`}
         checked={options.auto}
         editable={editable}
         onToggle={(auto) => void reglerOptions({ auto })}
@@ -1226,14 +1359,14 @@ function Composition({
       />
 
       {options.auto ? (
-        <p className="m-0 text-sm leading-5">
+        <p className="m-0 text-base leading-6">
           Pour {String(nombre)} joueur{nombre > 1 ? 's' : ''} aujourd'hui :{' '}
           <span className="font-semibold">{phraseComposition(voix, reference.loups, reference.roles)}</span>
           <span className="t-statut block">recalculée au nombre réel au lancement.</span>
         </p>
       ) : (
         <div className="flex flex-col gap-3">
-          <p className="m-0 text-sm leading-5">
+          <p className="m-0 text-base leading-6">
             Composition réglée :{' '}
             <span className="font-semibold" data-testid="composition-reglee">
               {phraseComposition(voix, options.loups, options.roles)}
@@ -1271,7 +1404,7 @@ function Composition({
                 >
                   {nomSuggestion !== undefined && <span className="t-rubrique">{nomSuggestion.nom}</span>}
                   {nomSuggestion !== undefined && <span className="t-statut">{nomSuggestion.note}</span>}
-                  <span className="text-[14px] leading-[18px]">{phraseComposition(voix, suggestion.loups, suggestion.roles)}</span>
+                  <span className="text-[14px] leading-[18px] lg:text-base lg:leading-5">{phraseComposition(voix, suggestion.loups, suggestion.roles)}</span>
                 </button>
               );
             })}
@@ -1333,7 +1466,7 @@ function Composition({
                 onCommit={(loups) => void reglerOptions({ loups })}
               />
             </div>
-            <div className="grid grid-cols-3 gap-1.5" role="group" aria-label="Rôles spéciaux">
+            <div className="grid grid-cols-3 gap-1.5 lg:grid-cols-4" role="group" aria-label="Rôles spéciaux">
               {SPECIAL_ROLES.map((role) => (
                 <CarteAcocher
                   key={role}
@@ -1397,7 +1530,7 @@ function CarteAcocher({
       }}
     >
       <SymboleRole role={role} taille={24} decoratif />
-      <span className="block text-[14px] leading-[18px] font-semibold" style={{ hyphens: 'auto', WebkitHyphens: 'auto', overflowWrap: 'anywhere' }}>
+      <span className="block text-[14px] leading-[18px] lg:text-base lg:leading-5 font-semibold" style={{ hyphens: 'auto', WebkitHyphens: 'auto', overflowWrap: 'anywhere' }}>
         {capitale(voix.nomRole(role))}
       </span>
       {optionnel ? <span className="t-statut" style={{ color: retenu ? 'var(--action-texte)' : undefined }}>optionnel</span> : null}
@@ -1419,7 +1552,7 @@ function CarteVillage({ nombre, options, voix }: { nombre: number; options: Game
       data-carte-village=""
     >
       <SymboleRole role="villageois" taille={24} decoratif />
-      <span className="block text-[14px] leading-[18px] font-semibold" style={{ hyphens: 'auto', WebkitHyphens: 'auto', overflowWrap: 'anywhere' }}>
+      <span className="block text-[14px] leading-[18px] lg:text-base lg:leading-5 font-semibold" style={{ hyphens: 'auto', WebkitHyphens: 'auto', overflowWrap: 'anywhere' }}>
         {voix.nomRole('villageois')}
       </span>
       <span className="t-statut">× {simples}, le reste</span>
@@ -1454,7 +1587,7 @@ function RolesOptionnels({
         Rôles optionnels
         <span className="t-statut pl-2 font-normal">pour aller plus loin — jamais dans la composition automatique</span>
       </p>
-      <div className="grid grid-cols-3 gap-1.5" role="group" aria-label="Rôles optionnels">
+      <div className="grid grid-cols-3 gap-1.5 lg:grid-cols-4" role="group" aria-label="Rôles optionnels">
         {TOUS_OPTIONNELS.map((role) => (
           <CarteAcocher
             key={role}
@@ -1545,7 +1678,7 @@ function Minuteries({ options, editable }: { options: GameOptions; editable: boo
   return (
     <fieldset className="m-0 flex min-w-0 flex-col gap-2 border-0 p-0">
       <legend className="p-0">
-        <Rubrique titre="Les minuteries" aside="la nuit compte ses étapes, le jour son débat et son vote" />
+        <Rubrique titre="Les minuteries" />
       </legend>
       <div className="grid grid-cols-2 gap-3 max-[22rem]:grid-cols-1">
         <BrancheMinuteur
@@ -1830,9 +1963,9 @@ function Interrupteurs({
   return (
     <fieldset className="m-0 flex min-w-0 flex-col border-0 p-0">
       <legend className="p-0 pb-1">
-        <Rubrique titre="La maison" aside="les règles qui changent vraiment la partie, dites en toutes lettres" />
+        <Rubrique titre="La maison" />
       </legend>
-      <div className="flex flex-col">
+      <div className="flex flex-col lg:grid lg:grid-cols-2 lg:gap-x-10">
         {REGLAGES.map((reglage, rang) => (
           <Interrupteur
             key={reglage.cle}
@@ -1841,11 +1974,11 @@ function Interrupteurs({
             label={reglage.label(voix, charge)}
             hint={
               reglage.cle === 'capitaineAvantNuit1' && !options.capitaine
-                ? `${reglage.hint(voix, charge)} Nécessite l’élection ${de(charge)}.`
+                ? `Nécessite l’élection ${de(charge)}.`
                 : reglage.cle === 'sorciereSeSauve' && !sorciereEnJeu
-                  ? `${reglage.hint(voix, charge)} Sans effet : aucune ${voix.nomRole('sorciere')} dans la composition.`
+                  ? `Sans effet : aucune ${voix.nomRole('sorciere')} dans la composition.`
                   : reglage.cle === 'ancienRancunier' && !ancienEnJeu
-                    ? `${reglage.hint(voix, charge)} Sans effet : ${voix.nomRole('ancien')} n’est pas dans la composition — cochez-le parmi les rôles optionnels.`
+                    ? `Sans effet : ${voix.nomRole('ancien')} n’est pas dans la composition — cochez-le parmi les rôles optionnels.`
                     : reglage.hint(voix, charge)
             }
             checked={options[reglage.cle]}
@@ -1903,7 +2036,7 @@ function ChoixSkin({ options, editable }: { options: GameOptions; editable: bool
       <legend className="p-0 pb-1">
         <Rubrique titre="L’univers" aside="change les noms et l’ambiance, jamais les règles" />
       </legend>
-      <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Univers de la table">
+      <div className="grid gap-2 sm:grid-cols-2" role="radiogroup" aria-label="Univers de la table">
         {SKINS.map((skin) => {
           const actif = options.skin === skin.id || (!SKINS.some((autre) => autre.id === options.skin) && skin === SKINS[0]);
           const apercu = [skin.roles.loup.nom, skin.roles.voyante.nom, skin.roles.sorciere.nom, skin.roles.chasseur.nom];
@@ -1918,7 +2051,7 @@ function ChoixSkin({ options, editable }: { options: GameOptions; editable: bool
                 if (!editable || actif) return;
                 void reglerOptions({ skin: skin.id });
               }}
-              className="relative flex min-h-12 min-w-[9rem] flex-1 items-center gap-2 px-2 py-1.5 text-left"
+              className="relative flex min-h-16 min-w-0 items-center gap-3 px-3 py-2 text-left"
               style={{
                 cursor: editable ? 'pointer' : 'default',
                 background: actif ? 'var(--surface)' : 'transparent',
@@ -1931,8 +2064,8 @@ function ChoixSkin({ options, editable }: { options: GameOptions; editable: bool
               )}
               <MiniUnivers skin={skin.id} />
               <span className="block min-w-0">
-                <span className="block text-[14px] leading-4 font-semibold">{skin.univers}</span>
-                <span className="t-statut block">{apercu.join(' · ')}…</span>
+                <span className="block text-base leading-5 font-semibold">{skin.univers}</span>
+                <span className="t-statut block">{apercu.join(', ')}</span>
               </span>
             </button>
           );

@@ -48,7 +48,7 @@ export function Interrupteur({
       <CaseGravee cochee={checked} eteinte={!editable} />
       <span className="flex min-w-0 flex-1 flex-col">
         <span
-          className="text-[15px] leading-5 font-semibold"
+          className="text-base leading-5 font-semibold"
           style={{ color: editable ? 'var(--encre)' : 'var(--encre-2)' }}
         >
           {label}
