@@ -5,6 +5,7 @@
  */
 
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { StrictMode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { atelier } from '../lib/atelier.js';
@@ -68,11 +69,11 @@ function repondre(table: TableLocale, role: RoleAppele): void {
 }
 
 /** Ce que la table entend, du signal jusqu'à l'écran suivant ; les heures partent du signal. */
-function ecouter(table: TableLocale, role: RoleAppele, vivant: boolean) {
+function ecouter(table: TableLocale, role: RoleAppele, vivant: boolean, deuxFois = false) {
   oreille.sons.length = 0;
   const depart = Date.now();
   useLocal.setState({ ouverte: true, table, secret: false, interrompue: false });
-  render(<EcranLocal />);
+  render(<EcranLocal />, { wrapper: deuxFois ? StrictMode : undefined });
   if (vivant) repondre(table, role);
   for (let i = 0; i < 400; i += 1) {
     const etape = useLocal.getState().table?.etape;
@@ -117,4 +118,10 @@ describe.each(VITESSES)('avec %s', (_, durees) => {
       suite.forEach((son, i) => expect(son.a + son.duree).toBeLessThanOrEqual(suite[i + 1]?.a ?? fin));
     }
   });
+});
+
+it('un écran préparé deux fois par le navigateur ne sonne pas deux fois', () => {
+  oreille.durees = { ouvre: 2_400, referme: 1_300 };
+  const { suite } = ecouter(jusquA('voyante'), 'voyante', true, true);
+  expect(suite.map((son) => son.nom)).toEqual(['signal', 'voyante-ouvre', 'signal', 'berceuse', 'voyante-referme']);
 });

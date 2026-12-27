@@ -271,7 +271,7 @@ export function Endormir({ etape, enPause }: { etape: De<'endormir'>; enPause: b
           onClick={() => {
             setCouche(true);
             atelier.berceuse();
-            programmer(TOMBEE_MS, () => dire(options.skin, phrase));
+            programmer('phrase', TOMBEE_MS, () => dire(options.skin, phrase));
           }}
         >
           {couche ? 'La nuit commence…' : 'Tout le monde est prêt'}
@@ -294,9 +294,9 @@ export function Rendormir({ etape, enPause }: { etape: De<'rendormir'>; enPause:
   const [silence] = useState(() => Math.max(0, finAuPlusTot - Date.now()));
   useEffect(() => {
     if (enPause) return;
-    programmer(silence, () => {
+    programmer('berceuse', silence, () => {
       atelier.berceuse();
-      programmer(REFERME_MS, () => dire(options.skin, phraseDAppel(role, 'referme')));
+      programmer('phrase', REFERME_MS, () => dire(options.skin, phraseDAppel(role, 'referme')));
     });
   }, [enPause, silence, role, options.skin]);
   useAttente(silence + tempsDeRefermer(dureePhrase(options.skin, phraseDAppel(role, 'referme'))), role, enPause, avancer);
@@ -339,9 +339,9 @@ export function Appel({ etape, enPause }: { etape: De<'appel'>; enPause: boolean
   useEffect(() => {
     if (enPause) return;
     finAuPlusTot = Date.now() + rythme.minMs;
-    signaler(role, options.skin);
-    programmer(PHRASE_MS, () => dire(options.skin, phraseDAppel(role, 'ouvre')));
-    programmer(rythme.rappelMs, () => signaler(role, options.skin));
+    programmer('signal', 0, () => signaler(role, options.skin));
+    programmer('phrase', PHRASE_MS, () => dire(options.skin, phraseDAppel(role, 'ouvre')));
+    programmer('rappel', rythme.rappelMs, () => signaler(role, options.skin));
   }, [enPause, role, options.skin, rythme]);
 
   // Le temps d'un rôle vivant repart quand il ouvre ; celui d'un absent court tout droit.

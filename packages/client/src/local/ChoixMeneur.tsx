@@ -6,12 +6,11 @@
 import { lireVolume } from '@tombp/arcade';
 
 import { Bouton } from '../components/caprices/index.js';
-import { useSkinId, useVoix } from '../lib/partie.js';
+import { useSkinId } from '../lib/partie.js';
 import { aUnExtrait, ecouter, estEnregistree, useMeneur, VOIX } from './meneur.js';
 
 export function ChoixMeneur() {
   const skin = useSkinId();
-  const univers = useVoix().nomUnivers();
   const choix = useMeneur((etat) => etat.voix);
   const { choisir } = useMeneur.getState();
   return (
@@ -26,7 +25,7 @@ export function ChoixMeneur() {
               <input type="radio" name="local-meneur" checked={choix === voix.id} onChange={() => choisir(voix.id)} />
               <span>
                 <span>{voix.nom}</span>
-                {!enregistree && <span className="local-absente">Pas encore enregistrée pour « {univers} »</span>}
+                {!enregistree && <span className="local-absente">Pas encore enregistrée pour cet univers</span>}
               </span>
             </label>
             {aUnExtrait(voix.id, skin) && (

@@ -48,7 +48,7 @@ export function useDire(
     if (enPause || (!redire && dite.current === id)) return;
     dite.current = id;
     toutTaire();
-    if (id !== null) programmer(retardMs, () => dire(skin, id));
+    if (id !== null) programmer('phrase', retardMs, () => dire(skin, id));
   }, [id, enPause, retardMs, redire, skin]);
 }
 

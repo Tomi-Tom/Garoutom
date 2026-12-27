@@ -521,6 +521,7 @@
   flex: 1;
   min-width: 0;
   min-height: 56px;
+  padding-block: 8px;
   display: flex;
   align-items: center;
   gap: 12px;

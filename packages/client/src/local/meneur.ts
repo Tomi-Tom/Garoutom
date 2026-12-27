@@ -209,10 +209,13 @@ export function dureePhrase(skin: string, id: IdPhrase): number {
 /** Une phrase qui n'est pas prête dans ce délai ne se dit plus : son moment est passé. */
 const RETARD_MAX_MS = 600;
 
+/** Ce que la table attend d'entendre : un seul de chaque à la fois. */
+type SonPrevu = 'signal' | 'phrase' | 'rappel' | 'berceuse';
+
 let enCours: AudioBufferSourceNode | null = null;
 /** Le numéro de la dernière phrase demandée : une plus ancienne, encore en chargement, s'efface. */
 let demande = 0;
-const minuteurs = new Set<ReturnType<typeof setTimeout>>();
+const minuteurs = new Map<SonPrevu, ReturnType<typeof setTimeout>>();
 
 function couper(): void {
   demande += 1;
@@ -266,19 +269,23 @@ function jouer(cle: string, retardMax: number): void {
 /**
  * Un son prévu dans `ms`. Il ne dépend plus de l'écran qui l'a demandé : la
  * nuit, un joueur qui finit vite ne doit pas faire taire la suite de l'appel —
- * toute la table l'entendrait.
+ * toute la table l'entendrait. Prévu deux fois, il ne sonne qu'une : le
+ * dernier prévu remplace celui du même nom.
  */
-export function programmer(ms: number, son: () => void): void {
-  const minuteur = setTimeout(() => {
-    minuteurs.delete(minuteur);
-    son();
-  }, ms);
-  minuteurs.add(minuteur);
+export function programmer(nom: SonPrevu, ms: number, son: () => void): void {
+  clearTimeout(minuteurs.get(nom));
+  minuteurs.set(
+    nom,
+    setTimeout(() => {
+      minuteurs.delete(nom);
+      son();
+    }, ms),
+  );
 }
 
 /** La pause, le menu, la sortie : plus rien de prévu, plus rien de dit. */
 export function toutTaire(): void {
-  for (const minuteur of minuteurs) clearTimeout(minuteur);
+  for (const minuteur of minuteurs.values()) clearTimeout(minuteur);
   minuteurs.clear();
   couper();
 }
