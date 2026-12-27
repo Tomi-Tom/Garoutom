@@ -299,7 +299,8 @@ export function Salon({ room }: { room: RoomView }) {
       onCopierCode={() => void copierCode()}
       onCopierLien={() => void copierLien()}
       onInviter={telephone ? () => void inviter() : null}
-      avertissement={hote && !large && manque > 0 ? raisonLancement : null}
+      inviterEnTete={!hote || assezDeMonde}
+      avertissement={hote && !large && !telephone && manque > 0 ? raisonLancement : null}
     />
   );
 
@@ -404,7 +405,7 @@ export function Salon({ room }: { room: RoomView }) {
             // titre à 360 : les règles, les réglages et « Quitter » passent
             // dans le menu (§ 5.7), le son reste à portée de pouce.
             <>
-              <MenuSalon code={room.code} />
+              <MenuSalon code={room.code} onCopierLien={() => void copierLien()} />
               <BoutonSon />
             </>
           )
@@ -487,7 +488,7 @@ function FenetresAllumees({ arrivees, joueurs }: { arrivees: readonly string[]; 
  * (`MenuTable`), sans le registre : au salon, rien n'est encore arrivé.
  * « Quitter » garde le comportement du bouton du bureau : il quitte.
  */
-function MenuSalon({ code }: { code: string }) {
+function MenuSalon({ code, onCopierLien }: { code: string; onCopierLien: () => void }) {
   const [ouvert, setOuvert] = useState(false);
   return (
     <>
@@ -514,6 +515,9 @@ function MenuSalon({ code }: { code: string }) {
                 <BoutonReglages />
                 <span className="t-statut">Réglages</span>
               </div>
+              <Bouton variante="secondaire" onClick={onCopierLien}>
+                Copier le lien d’invitation
+              </Bouton>
               <Bouton variante="secondaire" icone="quitter" onClick={() => void quitterTable()}>
                 Quitter la table
               </Bouton>
@@ -626,6 +630,7 @@ function PanneauTable({
   onCopierCode,
   onCopierLien,
   onInviter,
+  inviterEnTete,
   avertissement,
 }: {
   room: RoomView;
@@ -643,6 +648,8 @@ function PanneauTable({
   onCopierLien: () => void;
   /** Au téléphone : un seul geste, le partage du système. */
   onInviter: (() => void) | null;
+  /** Faux quand « Inviter » est déjà le grand bouton du bas. */
+  inviterEnTete: boolean;
   avertissement: ReactNode;
 }) {
   const legende = voix.legendeEcran('salon');
@@ -681,6 +688,24 @@ function PanneauTable({
 
   return (
     <section className="flex flex-col gap-4" aria-label="La table">
+      {onInviter !== null ? (
+        // Au téléphone, une ligne : le code, le copier, inviter.
+        <div className="flex items-center gap-2">
+          <h1 className="sr-only">La table</h1>
+          <p className="t-code font-mono m-0 mr-auto" style={{ fontSize: 32, lineHeight: '44px' }}>
+            {room.code}
+          </p>
+          <Bouton variante="secondaire" style={{ minHeight: 44, paddingInline: 8, flexShrink: 0 }} aria-label="Copier le code" onClick={onCopierCode}>
+            Copier
+          </Bouton>
+          {inviterEnTete && (
+            <Bouton variante="secondaire" style={{ minHeight: 44, paddingInline: 8, flexShrink: 0 }} onClick={onInviter}>
+              Inviter
+            </Bouton>
+          )}
+        </div>
+      ) : (
+        <>
       <div className="flex flex-col gap-1">
         <TitreChapitre titre="La table" large={large} niveau={1} />
         {/* La fonction d'un code est de se recopier : gros, chasse fixe — quatre
@@ -689,22 +714,20 @@ function PanneauTable({
           {room.code}
         </p>
       </div>
+        </>
+      )}
       {!cercle && onInviter === null && <p className="t-legende m-0">{guillemets(legende)}</p>}
 
-      <div className={onInviter === null ? 'flex flex-wrap gap-2' : 'grid grid-cols-2 gap-2'}>
-        <Bouton variante="secondaire" style={{ minHeight: 44 }} onClick={onCopierCode}>
-          Copier le code
-        </Bouton>
-        {onInviter === null ? (
+      {onInviter === null && (
+        <div className="flex flex-wrap gap-2">
+          <Bouton variante="secondaire" style={{ minHeight: 44 }} onClick={onCopierCode}>
+            Copier le code
+          </Bouton>
           <Bouton variante="secondaire" style={{ minHeight: 44 }} onClick={onCopierLien}>
             Copier le lien d’invitation
           </Bouton>
-        ) : (
-          <Bouton variante="secondaire" style={{ minHeight: 44 }} onClick={onInviter}>
-            Inviter
-          </Bouton>
-        )}
-      </div>
+        </div>
+      )}
 
       <div className="flex flex-col gap-2">
         <Rubrique

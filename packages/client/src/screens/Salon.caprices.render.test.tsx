@@ -468,3 +468,49 @@ describe('<Salon /> — la frise tient dans le téléphone, la table dit les nom
     }
   });
 });
+
+describe('<Salon /> — au téléphone, on invite d’un seul geste', () => {
+  beforeEach(() => {
+    prepare(false);
+    // Un doigt, un écran étroit ; ni bureau, ni couché.
+    const etroit = window.matchMedia;
+    window.matchMedia = ((requete: string) => ({
+      ...etroit(requete),
+      matches: requete.includes('coarse') && !requete.includes('landscape'),
+    })) as typeof window.matchMedia;
+  });
+
+  afterEach(() => {
+    window.matchMedia = matchMediaDOrigine;
+    Reflect.deleteProperty(navigator, 'share');
+  });
+
+  it('sous six joueurs, le grand bouton invite et dit combien il en manque', async () => {
+    const partager = vi.fn(() => Promise.resolve());
+    Object.defineProperty(navigator, 'share', { value: partager, configurable: true });
+    useStore.getState().applySync(sync(5));
+    useStore.setState({ playerId: 'p0' });
+    const utilisateur = userEvent.setup();
+    render(<Salon room={useStore.getState().room!} />);
+
+    expect(screen.queryByRole('button', { name: 'Suivant : la donne' })).toBeNull();
+    const inviter = screen.getByRole('button', { name: 'Inviter' });
+    expect(inviter).toHaveClass('bouton-primaire');
+    expect(screen.getByText('Il manque 1 joueur')).toBeInTheDocument();
+    await utilisateur.click(inviter);
+    expect(partager).toHaveBeenCalledWith(expect.objectContaining({ url: expect.stringContaining('?table=TEST') as string }));
+  });
+
+  it('au complet, on passe à la donne ; « Inviter » reste à côté du code, le lien dans le menu', async () => {
+    useStore.getState().applySync(sync(6));
+    useStore.setState({ playerId: 'p0' });
+    const utilisateur = userEvent.setup();
+    render(<Salon room={useStore.getState().room!} />);
+
+    expect(screen.getByRole('button', { name: 'Suivant : la donne' })).toBeEnabled();
+    expect(screen.getByRole('button', { name: 'Inviter' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Copier le code' })).toBeInTheDocument();
+    await utilisateur.click(screen.getByRole('button', { name: 'Menu du salon' }));
+    expect(screen.getByRole('button', { name: 'Copier le lien d’invitation' })).toBeInTheDocument();
+  });
+});
