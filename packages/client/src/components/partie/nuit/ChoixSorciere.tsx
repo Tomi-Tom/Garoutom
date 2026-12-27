@@ -139,7 +139,9 @@ function Sorciere({
         ) : (
           <Bouton
             key={action}
-            variante="primaire"
+            // Le poison tue, sans retour : le second cadre et la fiole le disent.
+            variante={poison === null ? 'primaire' : 'danger'}
+            icone={poison === null ? undefined : 'mort'}
             arme={{ libelle: libelleArme(action, false), onConfirmer: () => envoyer(sauver, poison) }}
           >
             {action}

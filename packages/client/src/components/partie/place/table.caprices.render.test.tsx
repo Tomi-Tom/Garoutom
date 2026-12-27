@@ -310,7 +310,7 @@ describe('la table Caprices', () => {
     render(<Partie room={room} />);
     expect(screen.getByTestId('consigne')).toHaveTextContent('« Tout voir, enfin, et trop tard. »');
     expect(screen.getByTestId('resume')).toHaveTextContent('Les morts ne votent pas.');
-    expect(screen.getByRole('button', { name: 'Gardez le pouce : ma carte' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Maintenir pour voir ma carte' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /L’au-delà/ })).toBeInTheDocument();
   });
 

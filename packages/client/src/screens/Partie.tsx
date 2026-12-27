@@ -138,7 +138,7 @@ function RevelationDuSpectateur() {
   return (
     <Gabarit
       {...zones}
-      consigne={<LegendeDuGraveur texte={voix.legendeEcran('revelation')} />}
+      consigne={<LegendeDuGraveur texte={voix.legendeEcran('revelation')} etat="Les joueurs découvrent leur carte." />}
       place={<Place label="La place du village" disposition={grand ? 'cercle' : 'grille'} />}
       resume={null}
       pli={null}

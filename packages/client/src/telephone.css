@@ -27,11 +27,6 @@
   }
 
   /* ── La lettre : rien d'utile sous 14 px ── */
-  .t-statut {
-    font-size: 14px;
-    line-height: 18px;
-    font-variation-settings: 'opsz' 14;
-  }
   .t-rubrique {
     font-size: 15px;
     line-height: 18px;
@@ -53,11 +48,120 @@
     font-size: 14px;
   }
 
+  /* « Sauver Anna et empoisonner Bruno » : deux noms, trois lignes serrées. */
+  .barre-pouce .bouton[data-long] {
+    padding-inline: 6px;
+  }
+  .barre-pouce .bouton[data-long] .bouton-libelle {
+    font-size: 14px;
+    line-height: 15px;
+  }
+
+  /* Le résumé tient sur deux lignes : un nom ne s'y coupe pas. */
+  .gabarit-zone[data-zone='resume'] .resume-texte {
+    display: block;
+    overflow: visible;
+    font-size: 15px;
+    line-height: 17px;
+    white-space: normal;
+  }
+  .gabarit-zone[data-zone='resume'] .resume-texte > span:has(> svg) {
+    display: inline-flex;
+    vertical-align: -2px;
+  }
+  .gabarit-zone[data-zone='pli'] {
+    white-space: nowrap;
+  }
+
+  /* Une raison sous le bouton se lit en entier : la barre grandit. */
+  .barre-pouce[data-raison] {
+    height: auto;
+    padding: 10px var(--gouttiere, 16px) calc(8px + env(safe-area-inset-bottom, 0px));
+  }
+  .barre-pouce-raison {
+    margin-top: 4px;
+    white-space: normal;
+    text-align: center;
+  }
+
+  /* Armé, le bouton dit toute la phrase : serrée, jamais débordante. */
+  .barre-pouce .bouton[data-arme] .bouton-libelle {
+    font-size: 15px;
+    line-height: 16px;
+  }
+  @media (max-width: 359px) {
+    .barre-pouce .bouton[data-arme] .bouton-libelle {
+      font-size: 14px;
+      line-height: 14px;
+    }
+  }
+
+  /* ── L'accueil : un écran, une main ── */
+  .accueil-tel {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto auto auto;
+    gap: 10px;
+    height: 100%;
+    box-sizing: border-box;
+    padding: calc(8px + env(safe-area-inset-top, 0px)) 16px calc(12px + env(safe-area-inset-bottom, 0px));
+    background: var(--fond);
+    color: var(--encre);
+    overflow: hidden;
+  }
+  .accueil-tel-tete {
+    display: flex;
+    justify-content: space-between;
+  }
+  .accueil-tel-image {
+    min-height: 0;
+    overflow: hidden;
+    border-bottom: 1.5px solid var(--filet);
+  }
+  .accueil-tel-titre h1 {
+    font-size: clamp(32px, 11vw, 46px);
+    line-height: 1;
+  }
+  .accueil-tel-titre p {
+    margin-top: 4px;
+  }
+  .accueil-tel-action {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .accueil-tel-action .bouton {
+    width: 100%;
+    min-height: 56px;
+    font-size: 19px;
+  }
+  .accueil-tel-suite {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .accueil-tel-suite .bouton {
+    min-height: 48px;
+  }
+  .accueil-tel-lien {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    text-decoration: underline;
+  }
+  /* Clavier ouvert : on écrit et on valide, le reste attend. */
+  html[data-clavier] .accueil-tel {
+    grid-template-rows: auto;
+    align-content: end;
+  }
+  html[data-clavier] .accueil-tel > :not(.accueil-tel-action) {
+    display: none;
+  }
+
   /* ── Le gabarit, debout ── */
   .gabarit {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);
-    grid-template-rows: 52px 22px 40px 58px minmax(0, 1fr) 44px 72px;
+    grid-template-rows: 52px 28px 54px var(--consigne-h, 78px) minmax(0, 1fr) 44px 72px;
     --entete-h: 52px;
     --gouttiere: 12px;
   }
@@ -115,15 +219,14 @@
     grid-row: 7;
   }
 
-  /* Le crieur sur une ligne : la suite est dans le registre, d'un toucher.
+  /* Le crieur : la suite est dans le registre, d'un toucher.
      Sa cible déborde sur la consigne, qui ne se touche pas. */
   .gabarit [data-testid='narrateur'] button {
     position: relative;
   }
-  .gabarit [data-testid='crieur'],
-  .gabarit [data-testid='crieur-legende'] {
-    -webkit-line-clamp: 1;
-    font-size: 16px;
+  /* L'heure est déjà dans la frise, juste au-dessus : la nouvelle a ses deux lignes. */
+  .gabarit [data-testid='crieur-rubrique'] {
+    display: none;
   }
   .gabarit > .gabarit-zone[data-zone='crieur'] {
     overflow: visible;
@@ -134,22 +237,6 @@
     position: absolute;
     inset: 0 0 -6px;
   }
-  .gabarit [data-testid='consigne'],
-  .gabarit [data-testid='consigne-nuit'] {
-    -webkit-line-clamp: 2;
-    display: -webkit-box;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-    font-size: 17px;
-    line-height: 22px;
-  }
-  /* Une longue consigne (la Sorcière) : trois lignes plutôt qu'une phrase coupée. */
-  .gabarit [data-testid='consigne-nuit'].t-corps {
-    -webkit-line-clamp: 3;
-    font-size: 15px;
-    line-height: 19px;
-  }
-
   /* ── Le pli : on le touche, ou on le tire ── */
   .gabarit .pli {
     width: auto;
@@ -165,7 +252,7 @@
 
   /* ── Le fil ── */
   .gabarit[data-fil='tiers'] {
-    grid-template-rows: 52px 22px 40px 0 minmax(0, 1fr) minmax(190px, 44%) 72px;
+    grid-template-rows: 52px 28px 54px 0 minmax(0, 1fr) minmax(190px, 44%) 72px;
   }
   .gabarit[data-fil='tiers'] > .gabarit-zone[data-zone='colonne'] {
     grid-row: 6;
@@ -311,7 +398,7 @@
     visibility: hidden;
   }
   [data-testid='revelation'] .gabarit {
-    grid-template-rows: 52px 22px 40px 70px minmax(0, 1fr) 44px 72px;
+    grid-template-rows: 52px 28px 54px var(--consigne-h, 78px) minmax(0, 1fr) 44px 72px;
   }
   [data-testid='revelation'] [data-zone='consigne'] .t-corps {
     font-size: 16px;
@@ -325,12 +412,44 @@
   }
 }
 
+/* Un très petit écran : la plus longue consigne y prend cinq lignes. */
+@media (pointer: coarse) and (max-width: 359px) and (orientation: portrait) {
+  .gabarit {
+    --consigne-h: 92px;
+  }
+}
+
+/* L'accueil couché : l'image et le titre à gauche, les commandes à droite. */
+@media (pointer: coarse) and (max-height: 500px) and (orientation: landscape) {
+  html:not([data-clavier]) .accueil-tel {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr) auto auto;
+    column-gap: 24px;
+  }
+  html:not([data-clavier]) .accueil-tel-tete {
+    grid-column: 1 / -1;
+  }
+  html:not([data-clavier]) .accueil-tel-image {
+    grid-area: 2 / 1 / 3 / 2;
+  }
+  html:not([data-clavier]) .accueil-tel-titre {
+    grid-area: 3 / 1 / 5 / 2;
+  }
+  html:not([data-clavier]) .accueil-tel-action {
+    grid-area: 2 / 2 / 4 / 3;
+    align-self: end;
+  }
+  html:not([data-clavier]) .accueil-tel-suite {
+    grid-area: 4 / 2 / 5 / 3;
+  }
+}
+
 /* ── Couché : la place à gauche, l'action à droite, sous le pouce ── */
 @media (pointer: coarse) and (max-height: 500px) and (orientation: landscape) {
   .gabarit,
   [data-testid='revelation'] .gabarit {
     grid-template-columns: minmax(0, 1fr) 136px 210px;
-    grid-template-rows: 48px 24px 40px minmax(0, 1fr) 44px 72px;
+    grid-template-rows: 48px 28px 54px minmax(0, 1fr) 44px 72px;
     padding-left: env(safe-area-inset-left, 0px);
     padding-right: env(safe-area-inset-right, 0px);
     --entete-h: 48px;
@@ -361,11 +480,6 @@
   .gabarit > .gabarit-zone[data-zone='barre'] {
     grid-column: 2 / -1;
     grid-row: 6;
-  }
-  .gabarit [data-testid='consigne'],
-  .gabarit [data-testid='consigne-nuit'] {
-    -webkit-line-clamp: 5;
-    max-height: none;
   }
   .gabarit[data-fil='tiers'],
   .gabarit[data-fil='plein'] {

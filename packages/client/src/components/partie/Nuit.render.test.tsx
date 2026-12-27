@@ -148,7 +148,7 @@ describe('<Nuit />', () => {
     expect(within(zone(container, 'place')).getByTestId('place')).toBeInTheDocument();
     expect(within(zone(container, 'place')).queryAllByRole('button')).toEqual([]);
     // Le dormeur a lui aussi un geste au pouce (N5), deux boutons comme tous, et un pli.
-    expect(boutonsDeLaBarre(container)).toEqual(['Gardez le pouce : ma carte', 'Fermer les yeux']);
+    expect(boutonsDeLaBarre(container)).toEqual(['Maintenir pour voir ma carte', 'Fermer les yeux']);
     expect(within(zone(container, 'pli')).getByRole('button')).toHaveTextContent('Le registre');
     // Aucun pseudo, aucun compte de qui joue.
     expect(container.textContent).not.toMatch(/Joueur|joué|attend|\d+\s*(\/|sur)\s*\d+/);
@@ -174,7 +174,7 @@ describe('<Nuit />', () => {
     const { container } = render(<Nuit />);
     expect(screen.queryByTestId('ma-carte')).toBeNull();
 
-    const appui = screen.getByRole('button', { name: 'Gardez le pouce : ma carte' });
+    const appui = screen.getByRole('button', { name: 'Maintenir pour voir ma carte' });
     act(() => {
       fireEvent.keyDown(appui, { key: 'Enter' });
     });
@@ -199,8 +199,8 @@ describe('<Nuit />', () => {
     installe(banc, null);
     const { container } = render(<Nuit />);
     expect(screen.getByTestId('village-dort')).toBeInTheDocument();
-    expect(boutonsDeLaBarre(container)).toEqual(['Gardez le pouce : ma carte', 'Fermer les yeux']);
-    const appui = screen.getByRole('button', { name: 'Gardez le pouce : ma carte' });
+    expect(boutonsDeLaBarre(container)).toEqual(['Maintenir pour voir ma carte', 'Fermer les yeux']);
+    const appui = screen.getByRole('button', { name: 'Maintenir pour voir ma carte' });
     expect(appui).toBeEnabled();
     act(() => {
       fireEvent.keyDown(appui, { key: 'Enter' });
@@ -266,7 +266,7 @@ describe('<Nuit />', () => {
     expect(container.innerHTML).not.toMatch(/--sang|-sang\b|teinte="sang"/);
     for (const craie of container.querySelectorAll('.text-meute')) {
       expect(zone(container, 'place').contains(craie)).toBe(true);
-      expect(craie.className).toContain('text-[12px]');
+      expect(craie.className).toContain('text-[14px]');
     }
 
     // Le fil de la meute est derrière le pli « La meute ».
@@ -277,11 +277,11 @@ describe('<Nuit />', () => {
     expect(screen.getByTestId('fil')).toHaveAttribute('data-etendue', 'tiers');
 
     // Deux boutons, comme chez tous : « ma carte », et le principal — sans jeton, le silence.
-    expect(boutonsDeLaBarre(container)).toEqual(['Gardez le pouce : ma carte', 'Ne viser personne']);
+    expect(boutonsDeLaBarre(container)).toEqual(['Maintenir pour voir ma carte', 'Ne viser personne']);
     // Toucher un jeton ne vote pas : le principal change, s'arme, puis confirme.
     await utilisateur.click(screen.getByRole('button', { name: `siège ${String(proie)}` }));
     expect(jouerMock).not.toHaveBeenCalled();
-    expect(boutonsDeLaBarre(container)).toEqual(['Gardez le pouce : ma carte', `Dévorer ${nom(proie)}`]);
+    expect(boutonsDeLaBarre(container)).toEqual(['Maintenir pour voir ma carte', `Dévorer ${nom(proie)}`]);
     await armerPuisConfirmer(utilisateur, `Dévorer ${nom(proie)}`);
     expect(jouerMock).toHaveBeenLastCalledWith({ type: 'devorer', target: proie });
 
@@ -319,12 +319,12 @@ describe('<Nuit />', () => {
     expect(within(zone(container, 'resume')).getByText('Vie : 1')).toBeInTheDocument();
     expect(within(zone(container, 'resume')).getByText('Mort : 1')).toBeInTheDocument();
     // Rien de touché : le principal ne verse rien.
-    expect(boutonsDeLaBarre(container)).toEqual(['Gardez le pouce : ma carte', 'Ne rien faire']);
+    expect(boutonsDeLaBarre(container)).toEqual(['Maintenir pour voir ma carte', 'Ne rien faire']);
 
     // Toucher la victime : « Sauver ».
     await utilisateur.click(screen.getByRole('button', { name: `siège ${String(victime)}` }));
     expect(screen.getByTestId(`annotation-${String(victime)}`)).toHaveTextContent('sauvé·e');
-    expect(boutonsDeLaBarre(container)).toEqual(['Gardez le pouce : ma carte', `Sauver ${nom(victime)}`]);
+    expect(boutonsDeLaBarre(container)).toEqual(['Maintenir pour voir ma carte', `Sauver ${nom(victime)}`]);
     await utilisateur.click(screen.getByRole('button', { name: `Sauver ${nom(victime)}` }));
     expect(screen.getByRole('button', { name: `Confirmer — sans retour : sauver ${nom(victime)}` })).toBeInTheDocument();
     await utilisateur.click(screen.getByRole('button', { name: /^Confirmer/ }));
@@ -399,7 +399,7 @@ describe('<Nuit />', () => {
 
     expect(screen.getByTestId('consigne-nuit')).toHaveTextContent('Vous pouvez changer tant que l’étape court.');
     expect(within(zone(container, 'place')).queryAllByRole('button')).toEqual([]);
-    expect(boutonsDeLaBarre(container)).toEqual(['Gardez le pouce : ma carte', 'Changer']);
+    expect(boutonsDeLaBarre(container)).toEqual(['Maintenir pour voir ma carte', 'Changer']);
     await utilisateur.click(screen.getByRole('button', { name: 'Changer' }));
     expect(within(zone(container, 'place')).getAllByRole('button').length).toBeGreaterThan(0);
   });
@@ -441,7 +441,7 @@ describe('<Nuit />', () => {
     expect(screen.getByTestId('village-dort')).toBeInTheDocument();
     expect(dort.container.textContent).not.toMatch(/Loup-garou/);
     // La barre est celle de tous ; le carnet vit dans la ligne de résumé.
-    expect(boutonsDeLaBarre(dort.container)).toEqual(['Gardez le pouce : ma carte', 'Fermer les yeux']);
+    expect(boutonsDeLaBarre(dort.container)).toEqual(['Maintenir pour voir ma carte', 'Fermer les yeux']);
     const lire = within(zone(dort.container, 'resume')).getByRole('button', { name: 'Carnet' });
     act(() => {
       fireEvent.keyDown(lire, { key: 'Enter' });
@@ -474,7 +474,7 @@ describe('<Nuit />', () => {
     // Elle ne peut pas se sonder elle-même, ni passer son tour.
     expect(screen.queryByRole('button', { name: `siège ${String(voyante)}` })).toBeNull();
     expect(screen.queryByRole('button', { name: /personne/ })).toBeNull();
-    expect(boutonsDeLaBarre(container)).toEqual(['Gardez le pouce : ma carte', 'Choisissez un vivant']);
+    expect(boutonsDeLaBarre(container)).toEqual(['Maintenir pour voir ma carte', 'Choisissez un vivant']);
     await utilisateur.click(screen.getByRole('button', { name: 'Choisissez un vivant' }));
     expect(jouerMock).not.toHaveBeenCalled();
     expect(useStore.getState().notices.at(-1)?.message).toMatch(/Touchez un vivant/);

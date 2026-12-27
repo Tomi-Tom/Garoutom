@@ -284,7 +284,7 @@ describe('<Partie />', () => {
     expect(screen.queryByRole('button', { name: 'Tirer en l’air' })).toBeNull();
     expect(screen.getByTestId('consigne')).toHaveTextContent('« Il tire mieux mort que vivant. »');
     expect(screen.getByTestId('crieur')).toHaveTextContent(/La partie attend son dernier geste/);
-    expect(screen.getByRole('button', { name: 'Gardez le pouce : ma carte' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Maintenir pour voir ma carte' })).toBeInTheDocument();
   });
 
   it('le spectateur voit la place, jamais un prompt ni une carte', () => {
@@ -297,9 +297,10 @@ describe('<Partie />', () => {
     // L'emplacement de « Carte » reste, vide : la silhouette de la frise ne bouge pas.
     expect(screen.queryByRole('button', { name: 'Ma carte' })).toBeNull();
     expect(document.querySelector('[data-ma-carte="vide"]')).not.toBeNull();
-    expect(screen.getByTestId('consigne')).toHaveAttribute('data-legende');
+    expect(screen.getByTestId('consigne').querySelector('[data-legende]')).not.toBeNull();
+    expect(screen.getByTestId('etat-du-moment')).toHaveTextContent(/^Le village /);
     expect(screen.queryByRole('button', { name: 'S’abstenir' })).toBeNull();
-    expect(screen.queryByRole('button', { name: /Gardez le pouce/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: /Maintenir/ })).toBeNull();
   });
 
   it('les phases des autres ateliers sont routées vers leurs écrans', () => {

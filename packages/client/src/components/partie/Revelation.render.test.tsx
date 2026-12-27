@@ -47,7 +47,7 @@ const jouerMock = vi.mocked(jouer);
 
 /** L'appui long de la barre au pouce. */
 function appui(): HTMLElement {
-  return screen.getByRole('button', { name: /Gardez le pouce|Relâch|Revoir/ });
+  return screen.getByRole('button', { name: /Maintenir|Relâch|Revoir/ });
 }
 
 /** Entrée : une lecture s'ouvre (8 s au plus) ; Entrée encore : elle se referme. */
@@ -90,7 +90,7 @@ describe('<Revelation />', () => {
     expect(cartes[0]).toHaveAttribute('data-retournee', 'false');
     expect(cartes[0]).toHaveAttribute('data-role', 'inconnu');
     expect(cartes[0]).toHaveAttribute('data-tirage', 'cuivre');
-    expect(appui()).toHaveAccessibleName('Gardez le pouce : retourner la carte');
+    expect(appui()).toHaveAccessibleName('Maintenir pour voir ma carte');
     expect(within(zone('place')).getByText('« Nul ne se connaît. »')).toBeInTheDocument();
     // Le rôle n'existe pas dans la page avant le geste (P2-19).
     expect(container.textContent ?? '').not.toContain('la Voyante');
@@ -165,7 +165,7 @@ describe('<Revelation />', () => {
     expect(screen.getByText('Les autres retournent leur carte.')).toHaveAttribute('role', 'status');
     expect(screen.queryByRole('button', { name: 'Je sais qui je suis' })).toBeNull();
     // La carte reste à soi : on peut la relire.
-    expect(appui()).toHaveAccessibleName('Gardez le pouce : ma carte');
+    expect(appui()).toHaveAccessibleName('Maintenir pour voir ma carte');
     expect(container.textContent).not.toMatch(/\d+\s*(\/|sur)\s*\d+|prêts/);
   });
 
@@ -219,7 +219,7 @@ describe('<Revelation />', () => {
     render(<Revelation />);
 
     expect(screen.queryByTestId('carte')).toBeNull();
-    expect(screen.queryByRole('button', { name: /Gardez le pouce/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: /Maintenir/ })).toBeNull();
     expect(within(zone('consigne')).getByText('« Nul ne se connaît. »')).toBeInTheDocument();
     expect(screen.getByText('Les joueurs retournent leur carte.')).toBeInTheDocument();
     expect(screen.getByText('Vous suivez la table en spectateur.')).toBeInTheDocument();

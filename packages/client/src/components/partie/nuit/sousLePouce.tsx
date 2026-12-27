@@ -47,7 +47,7 @@ function ResumeLecture() {
 }
 
 /**
- * « Gardez le pouce : ma carte » — le déclencheur `barre` de `<MaCarte/>`
+ * « Maintenir pour voir ma carte » — le déclencheur `barre` de `<MaCarte/>`
  * (lot des cartes, signature figée) : la carte du siège dans le tirage de
  * l'heure, ce que lui seul sait, et la place qui imprime son savoir privé.
  * Un spectateur n'a pas de carte, mais la barre garde chez lui sa forme : le
@@ -57,7 +57,7 @@ export function appuiMaCarte(game: GameView): ReactNode {
   if (game.you !== null) return <MaCarte declencheur="barre" />;
   return (
     <span className="flex min-w-0 flex-1">
-      <AppuiLong libelle="Gardez le pouce : ma carte" libelleCourt="Ma carte" onDebut={() => {}} onFin={() => {}} className="w-full" />
+      <AppuiLong libelle="Maintenir pour voir ma carte" libelleCourt="Ma carte" onDebut={() => {}} onFin={() => {}} className="w-full" />
     </span>
   );
 }
@@ -76,7 +76,7 @@ export interface Carnet {
 }
 
 /**
- * « Gardez le pouce : lire le carnet » — la Voyante relit ce qu'elle a vu.
+ * « Maintenir pour lire le carnet » — la Voyante relit ce qu'elle a vu.
  * Le pouce posé, la place imprime sur chaque jeton sondé le cartouche de son
  * rôle (craie pour la meute, sous le pouce seulement) ; la liste entière se
  * dit aux lecteurs d'écran ; le résumé décompte. Relâché, plus rien.

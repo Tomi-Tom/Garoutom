@@ -4,7 +4,7 @@
  * pour tous ; un toucher la passe (`PlanchePassagere`).
  *
  * Dans la cuvette : « Aube II » (le titre du skin, le jour en chiffres
- * romains), la vignette et la légende du graveur, puis les lignes du crieur
+ * arabes, comme la frise), la vignette et la légende du graveur, puis les lignes du crieur
  * — exactement les phrases du narrateur (`raconter`), jamais d'autres :
  *
  * | l'aube annonce            | vignette          | légende                         |
@@ -25,35 +25,6 @@ import { Vignette, type NomVignette } from '../../habit/Vignette.js';
 import { dire, raconter } from '../Narrateur.js';
 import { CadrePlanche, type Planche } from './PlanchePassagere.js';
 
-/** Un nombre en chiffres romains : 1 → I, 4 → IV, 12 → XII. Au-delà de 3 999, en chiffres arabes. */
-export function chiffreRomain(n: number): string {
-  if (!Number.isInteger(n) || n <= 0 || n >= 4_000) return String(n);
-  const valeurs: [number, string][] = [
-    [1000, 'M'],
-    [900, 'CM'],
-    [500, 'D'],
-    [400, 'CD'],
-    [100, 'C'],
-    [90, 'XC'],
-    [50, 'L'],
-    [40, 'XL'],
-    [10, 'X'],
-    [9, 'IX'],
-    [5, 'V'],
-    [4, 'IV'],
-    [1, 'I'],
-  ];
-  let reste = n;
-  let resultat = '';
-  for (const [valeur, chiffre] of valeurs) {
-    while (reste >= valeur) {
-      resultat += chiffre;
-      reste -= valeur;
-    }
-  }
-  return resultat;
-}
-
 type PlancheAube = Extract<Planche, { genre: 'aube' }>;
 
 export function Aube({ planche, debut, onPasser }: { planche: PlancheAube; debut: number; onPasser: () => void }) {
@@ -67,7 +38,7 @@ export function Aube({ planche, debut, onPasser }: { planche: PlancheAube; debut
   const legende = corbeau
     ? voix.legendeRecit('corbeau')
     : voix.legendeEcran(morts ? 'aubeMorts' : 'aubePaisible');
-  const titre = dire(peau.recit.aube ?? 'Aube {n}', { n: chiffreRomain(Math.max(1, planche.jour)) });
+  const titre = dire(peau.recit.aube ?? 'Aube {n}', { n: String(Math.max(1, planche.jour)) });
   const lignes = planche.recus.flatMap((recu) =>
     raconter(recu, voix, peau, nom)
       .filter((ligne) => ligne.heure !== true)

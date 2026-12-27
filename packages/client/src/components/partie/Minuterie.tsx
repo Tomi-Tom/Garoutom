@@ -39,15 +39,26 @@ export const CRANS = 24;
 /** Le cadre : même balise, mêmes classes, même hauteur, qu'il y ait un compte à rebours ou non. */
 const CADRE = 'flex h-6 min-w-0 items-center gap-2';
 
+/** « 6 en vie » : public, le même chez tous les sièges, avec ou sans compte à rebours. */
+function EnVie() {
+  const game = useGame();
+  if (game === null) return null;
+  return (
+    <span data-testid="en-vie" className="shrink-0 text-[16px] leading-5 font-semibold text-[var(--encre)]">
+      {String(game.players.filter((joueur) => joueur.alive).length)} en vie
+    </span>
+  );
+}
+
 /** La règle graduée : `pleins` crans pleins sur 24, en hachure croisée à l'urgence. */
 function Regle({ pleins, urgence, cuivre = false }: { pleins: number; urgence: boolean; cuivre?: boolean }) {
   return (
     <svg
       aria-hidden="true"
-      width={189}
-      height={10}
+      height={12}
       viewBox="0 0 189 10"
-      className="block shrink-0"
+      preserveAspectRatio="none"
+      className="block min-w-0 flex-1 lg:w-[189px] lg:flex-none"
       data-crans-pleins={pleins}
     >
       {Array.from({ length: CRANS }, (_, i) =>
@@ -90,7 +101,7 @@ export function Minuterie({ className = '' }: { className?: string }) {
   const cuivre = tirageDe(useGame()?.phase ?? null, tirage) === 'cuivre';
 
   const mentionPause = pause ? (
-    <span data-testid="pause" className="truncate text-[12px] leading-4 text-[var(--encre-2)]">
+    <span data-testid="pause" className="truncate text-[14px] leading-[18px] text-[var(--encre-2)]">
       La partie attend son village
     </span>
   ) : null;
@@ -101,7 +112,8 @@ export function Minuterie({ className = '' }: { className?: string }) {
       <div aria-hidden={pause ? undefined : true} data-testid="minuterie-cadre" className={`${CADRE} ${className}`}>
         <Sablier retourne={false} />
         {mentionPause ?? <Regle pleins={0} urgence={false} />}
-        <span className="ml-auto w-11 shrink-0 text-right text-[16px] leading-5 text-[var(--encre-2)]">—</span>
+        <span className="ml-auto w-11 shrink-0 text-right text-[18px] leading-6 text-[var(--encre-2)]">—</span>
+        <EnVie />
       </div>
     );
   }
@@ -129,15 +141,16 @@ export function Minuterie({ className = '' }: { className?: string }) {
         aria-hidden="true"
         className="ml-auto w-11 shrink-0 text-right tabular-nums"
         style={{
-          fontSize: discrete ? 14 : reveillee ? 20 : 16,
-          lineHeight: discrete ? '20px' : reveillee ? '24px' : '20px',
-          fontWeight: urgence ? 600 : 400,
+          fontSize: discrete ? 16 : reveillee ? 20 : 18,
+          lineHeight: '24px',
+          fontWeight: urgence ? 800 : 600,
           color: discrete ? 'var(--encre-2)' : 'var(--encre)',
           fontVariantNumeric: 'tabular-nums lining-nums',
         }}
       >
         {temps}
       </span>
+      <EnVie />
     </div>
   );
 }

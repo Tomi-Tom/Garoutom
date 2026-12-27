@@ -23,6 +23,8 @@ export interface FrontispiceProps {
   motif?: 'recueil' | 'yeux';
   className?: string;
   libelle?: string;
+  /** Remplir la boîte qu'on lui donne (l'accueil du téléphone) : la planche se recadre, le dormeur reste. */
+  remplir?: boolean;
 }
 
 /** Une légende en deux lignes, coupée à l'espace le plus proche du milieu, sans ses guillemets. */
@@ -38,7 +40,7 @@ export function deuxLignes(texte: string): [string, string] | [string] {
 /** La boîte du bandeau du recueil, connue avant que sa planche n'arrive (la place est gardée). */
 const BOITE_RECUEIL = '0 0 358 160';
 
-export function Frontispice({ format, motif = 'recueil', className, libelle }: FrontispiceProps) {
+export function Frontispice({ format, motif = 'recueil', className, libelle, remplir = false }: FrontispiceProps) {
   const voix = useVoix();
   const cle = format === 'portrait' ? 'portrait' : motif;
   // Le recueil n'orne que la nuit racontée : sa planche est chargée à la
@@ -58,7 +60,12 @@ export function Frontispice({ format, motif = 'recueil', className, libelle }: F
       viewBox={viewBox}
       className={className}
       data-frontispice={cle}
-      style={{ display: 'block', maxWidth: '100%', height: 'auto' }}
+      preserveAspectRatio={remplir ? 'xMinYMax slice' : undefined}
+      style={
+        remplir
+          ? { display: 'block', width: '100%', height: '100%' }
+          : { display: 'block', maxWidth: '100%', height: 'auto' }
+      }
     >
       {trace}
       {inscription !== undefined && inscription !== '' && (

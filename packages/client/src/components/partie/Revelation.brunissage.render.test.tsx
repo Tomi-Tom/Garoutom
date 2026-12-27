@@ -92,7 +92,7 @@ describe('<Revelation /> — le brunissage sous le pouce', () => {
       expect(carte).toHaveAttribute('data-pleine-largeur', 'true');
     }
 
-    fireEvent.keyDown(screen.getByRole('button', { name: /Gardez le pouce/ }), { key: 'Enter' });
+    fireEvent.keyDown(screen.getByRole('button', { name: /Maintenir/ }), { key: 'Enter' });
     const premier = Number(masque().dataset.rayon);
     expect(premier).toBe(8);
     expect(masque().style.getPropertyValue('--r')).toBe('8px');

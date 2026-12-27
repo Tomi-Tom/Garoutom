@@ -91,7 +91,7 @@ export function Cartouche({
 }) {
   const ref = useRef<HTMLSpanElement>(null);
   const poids = forme === 'mordu' || forme === 'seul' ? 600 : 400;
-  const estimee = Math.ceil(largeurTexte(texteDe(children), taille === 30 ? 14 : 12, poids) + rembourrage(forme, taille));
+  const estimee = Math.ceil(largeurTexte(texteDe(children), 14, poids) + rembourrage(forme, taille));
   const [largeur, setLargeur] = useState(estimee);
 
   // Le tracé suit la largeur réelle du mot (police chargée, grand texte…).

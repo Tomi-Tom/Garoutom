@@ -49,6 +49,10 @@ export interface Encres {
   palier1: string;
   /** L'encre délavée : texte secondaire du jour, narrateur, au-delà. */
   delave: string;
+  /** L'encre seconde : ce qui se lit après l'essentiel, le jour — 7:1 au moins sur tout papier. */
+  encreSeconde: string;
+  /** La craie seconde : la même chose la nuit — 7:1 au moins sur la plaque et ses surfaces. */
+  craieSeconde: string;
   /** La teinte de planche : intérieur de la cuvette, creux du jour. */
   teinte: string;
   /** Le papier vergé : fond du jour, texte de nuit. */
@@ -79,6 +83,8 @@ export const VARIABLES_ENCRES: Readonly<Record<keyof Encres, string>> = {
   palier2: '--cp-palier-2',
   palier1: '--cp-palier-1',
   delave: '--cp-delave',
+  encreSeconde: '--cp-encre-seconde',
+  craieSeconde: '--cp-craie-seconde',
   teinte: '--cp-teinte',
   verge: '--cp-verge',
   bruni: '--cp-bruni',
@@ -98,6 +104,8 @@ const THIERCELIEUX: Encres = {
   palier2: '#7A7064',
   palier1: '#A89D8C',
   delave: '#5E554A',
+  encreSeconde: '#453E35',
+  craieSeconde: '#C0B6A4',
   teinte: '#E1D7C1',
   verge: '#E8DFCB',
   bruni: '#F5EFE2',
@@ -121,6 +129,8 @@ const SHIGANSHINA: Encres = {
   ...THIERCELIEUX,
   bistre900: '#141614',
   bistre800: '#262926',
+  encreSeconde: '#433E37',
+  craieSeconde: '#C2BAAB',
   teinte: '#DCD7CA',
   verge: '#E4E0D4',
   bruni: '#F1EFE8',
@@ -140,6 +150,8 @@ const GILETS_JAUNES: Encres = {
   palier2: '#67707C',
   palier1: '#A6B0BD',
   delave: '#5A5245',
+  encreSeconde: '#3F3B35',
+  craieSeconde: '#ADB5BE',
   teinte: '#D8D3BE',
   verge: '#E6DDC4',
   bruni: '#F1EBDB',
@@ -169,6 +181,8 @@ const FARWEST: Encres = {
   palier2: '#62729C',
   palier1: '#9AA6CE',
   delave: '#67553B',
+  encreSeconde: '#403935',
+  craieSeconde: '#B5B8C6',
   teinte: '#E0CFA9',
   verge: '#E9DAB7',
   bruni: '#F2E8CD',
@@ -195,6 +209,8 @@ const PIRATES: Encres = {
   palier2: '#5C7A6B',
   palier1: '#93B5B0',
   delave: '#57503C',
+  encreSeconde: '#3C3A2F',
+  craieSeconde: '#B1C2B4',
   teinte: '#DACFB0',
   verge: '#E2D8BA',
   bruni: '#EFE7CE',
@@ -221,6 +237,8 @@ const OPENSPACE: Encres = {
   palier2: '#5E7190',
   palier1: '#8FA3C0',
   delave: '#565B55',
+  encreSeconde: '#3F4444',
+  craieSeconde: '#A5B5CA',
   teinte: '#DCDEDA',
   verge: '#ECEDEA',
   bruni: '#F7F8F5',
@@ -284,17 +302,17 @@ export function semantiques(encres: Encres, tirage: Tirage): Semantiques {
       surface: e.bruni,
       creux: e.teinte,
       encre: e.bistre900,
-      encre2: e.delave,
-      encreNarrateur: e.delave,
+      encre2: e.encreSeconde,
+      encreNarrateur: e.encreSeconde,
       filet: e.bistre900,
       filetDoux: e.palier2,
       surEncre: e.bruni,
       campVillage: e.bistre900,
       campMeute: e.sanguine,
       campSerment: e.garanceEncre,
-      canalAudela: e.delave,
+      canalAudela: e.encreSeconde,
       etatMortTrait: e.palier2,
-      etatMortTexte: e.delave,
+      etatMortTexte: e.encreSeconde,
       etatFocus: e.bistre900,
       actionFond: e.bistre900,
       actionTexte: e.bruni,
@@ -307,17 +325,17 @@ export function semantiques(encres: Encres, tirage: Tirage): Semantiques {
     surface: e.bistre800,
     creux: e.creuxNuit,
     encre: e.verge,
-    encre2: e.palier1,
-    encreNarrateur: e.palier1,
+    encre2: e.craieSeconde,
+    encreNarrateur: e.craieSeconde,
     filet: e.palier2,
     filetDoux: e.palier3,
     surEncre: e.bistre900,
     campVillage: e.verge,
     campMeute: e.craie,
     campSerment: e.garanceCraie,
-    canalAudela: e.palier1,
+    canalAudela: e.craieSeconde,
     etatMortTrait: e.palier2,
-    etatMortTexte: e.palier1,
+    etatMortTexte: e.craieSeconde,
     etatFocus: e.verge,
     actionFond: e.palier3,
     actionTexte: e.verge,
@@ -330,8 +348,8 @@ export interface PaireContraste {
   tirage: Tirage;
   texte: keyof Encres;
   fond: keyof Encres;
-  /** 4,5 pour du texte (AA), 3 pour un trait porteur d'information. */
-  minimum: 4.5 | 3;
+  /** 7 pour ce qui sert à jouer, 4,5 pour le reste du texte (AA), 3 pour un trait porteur d'information. */
+  minimum: 7 | 4.5 | 3;
   emploi: string;
 }
 
@@ -343,6 +361,7 @@ export interface PaireContraste {
 export const PAIRES_CONTRASTE: readonly PaireContraste[] = [
   ...(['verge', 'bruni', 'teinte'] as const).flatMap((fond) => [
     { tirage: 'papier', texte: 'bistre900', fond, minimum: 4.5, emploi: 'tout texte' } as const,
+    { tirage: 'papier', texte: 'encreSeconde', fond, minimum: 7, emploi: 'texte secondaire' } as const,
     { tirage: 'papier', texte: 'delave', fond, minimum: 4.5, emploi: 'texte secondaire ≥ 12 px' } as const,
     { tirage: 'papier', texte: 'sanguine', fond, minimum: 4.5, emploi: 'texte meute ≥ 14 px (600)' } as const,
     { tirage: 'papier', texte: 'garanceEncre', fond, minimum: 4.5, emploi: 'texte serment ≥ 14 px' } as const,
@@ -355,6 +374,7 @@ export const PAIRES_CONTRASTE: readonly PaireContraste[] = [
     (fond) => ({ tirage: 'cuivre', texte: 'verge', fond, minimum: 4.5, emploi: 'tout texte' }) as const,
   ),
   ...(['bistre900', 'bistre800'] as const).flatMap((fond) => [
+    { tirage: 'cuivre', texte: 'craieSeconde', fond, minimum: 7, emploi: 'texte secondaire' } as const,
     { tirage: 'cuivre', texte: 'palier1', fond, minimum: 4.5, emploi: 'texte secondaire' } as const,
     { tirage: 'cuivre', texte: 'craie', fond, minimum: 4.5, emploi: 'texte meute ≥ 14 px (600)' } as const,
     { tirage: 'cuivre', texte: 'garanceCraie', fond, minimum: 4.5, emploi: 'texte serment' } as const,

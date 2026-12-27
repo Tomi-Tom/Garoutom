@@ -18,6 +18,34 @@
  * Les polices sont importées par `main.tsx` (sous-ensembles latins).
  */
 
+/* Les chiffres d'IM Fell sont à l'ancienne : son 1 se lit « ı », son 0 « o ».
+   Partout où elle écrit, les chiffres viennent de Source Serif, alignés. La
+   dernière déclaration l'emporte sur ces dix signes, le reste est à elle. */
+@font-face {
+  font-family: 'IM Fell French Canon';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('@fontsource-variable/source-serif-4/files/source-serif-4-latin-opsz-normal.woff2') format('woff2');
+  unicode-range: U+30-39;
+}
+@font-face {
+  font-family: 'IM Fell French Canon';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url('@fontsource-variable/source-serif-4/files/source-serif-4-latin-opsz-italic.woff2') format('woff2');
+  unicode-range: U+30-39;
+}
+@font-face {
+  font-family: 'IM Fell French Canon SC';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('@fontsource-variable/source-serif-4/files/source-serif-4-latin-opsz-normal.woff2') format('woff2');
+  unicode-range: U+30-39;
+}
+
 /* Les utilitaires suivent le tirage : `inline` écrit `var(--encre)` dans
    chaque utilitaire, au lieu d'une variable de thème figée à la racine — un
    `data-tirage` posé plus bas repeint donc aussi `text-encre`, `bg-surface`… */
@@ -78,6 +106,8 @@
   --cp-palier-2: #7A7064;
   --cp-palier-1: #A89D8C;
   --cp-delave: #5E554A;
+  --cp-encre-seconde: #453E35;
+  --cp-craie-seconde: #C0B6A4;
   --cp-teinte: #E1D7C1;
   --cp-verge: #E8DFCB;
   --cp-bruni: #F5EFE2;
@@ -108,6 +138,8 @@
 :root:has([data-skin='shiganshina']) {
   --cp-bistre-900: #141614;
   --cp-bistre-800: #262926;
+  --cp-encre-seconde: #433E37;
+  --cp-craie-seconde: #C2BAAB;
   --cp-teinte: #DCD7CA;
   --cp-verge: #E4E0D4;
   --cp-bruni: #F1EFE8;
@@ -125,6 +157,8 @@
   --cp-palier-2: #67707C;
   --cp-palier-1: #A6B0BD;
   --cp-delave: #5A5245;
+  --cp-encre-seconde: #3F3B35;
+  --cp-craie-seconde: #ADB5BE;
   --cp-teinte: #D8D3BE;
   --cp-verge: #E6DDC4;
   --cp-bruni: #F1EBDB;
@@ -147,6 +181,8 @@
   --cp-palier-2: #62729C;
   --cp-palier-1: #9AA6CE;
   --cp-delave: #67553B;
+  --cp-encre-seconde: #403935;
+  --cp-craie-seconde: #B5B8C6;
   --cp-teinte: #E0CFA9;
   --cp-verge: #E9DAB7;
   --cp-bruni: #F2E8CD;
@@ -169,6 +205,8 @@
   --cp-palier-2: #5C7A6B;
   --cp-palier-1: #93B5B0;
   --cp-delave: #57503C;
+  --cp-encre-seconde: #3C3A2F;
+  --cp-craie-seconde: #B1C2B4;
   --cp-teinte: #DACFB0;
   --cp-verge: #E2D8BA;
   --cp-bruni: #EFE7CE;
@@ -192,6 +230,8 @@
   --cp-palier-2: #5E7190;
   --cp-palier-1: #8FA3C0;
   --cp-delave: #565B55;
+  --cp-encre-seconde: #3F4444;
+  --cp-craie-seconde: #A5B5CA;
   --cp-teinte: #DCDEDA;
   --cp-verge: #ECEDEA;
   --cp-bruni: #F7F8F5;
@@ -219,17 +259,17 @@
   --surface: var(--cp-bruni);
   --creux: var(--cp-teinte);
   --encre: var(--cp-bistre-900);
-  --encre-2: var(--cp-delave);
-  --encre-narrateur: var(--cp-delave);
+  --encre-2: var(--cp-encre-seconde);
+  --encre-narrateur: var(--cp-encre-seconde);
   --filet: var(--cp-bistre-900);
   --filet-doux: var(--cp-palier-2);
   --sur-encre: var(--cp-bruni);
   --camp-village: var(--cp-bistre-900);
   --camp-meute: var(--cp-sanguine);
   --camp-serment: var(--cp-garance-encre);
-  --canal-audela: var(--cp-delave);
+  --canal-audela: var(--cp-encre-seconde);
   --etat-mort-trait: var(--cp-palier-2);
-  --etat-mort-texte: var(--cp-delave);
+  --etat-mort-texte: var(--cp-encre-seconde);
   --etat-focus: var(--cp-bistre-900);
   --action-fond: var(--cp-bistre-900);
   --action-texte: var(--cp-bruni);
@@ -253,17 +293,17 @@
   --surface: var(--cp-bistre-800);
   --creux: var(--cp-creux-nuit);
   --encre: var(--cp-verge);
-  --encre-2: var(--cp-palier-1);
-  --encre-narrateur: var(--cp-palier-1);
+  --encre-2: var(--cp-craie-seconde);
+  --encre-narrateur: var(--cp-craie-seconde);
   --filet: var(--cp-palier-2);
   --filet-doux: var(--cp-palier-3);
   --sur-encre: var(--cp-bistre-900);
   --camp-village: var(--cp-verge);
   --camp-meute: var(--cp-craie);
   --camp-serment: var(--cp-garance-craie);
-  --canal-audela: var(--cp-palier-1);
+  --canal-audela: var(--cp-craie-seconde);
   --etat-mort-trait: var(--cp-palier-2);
-  --etat-mort-texte: var(--cp-palier-1);
+  --etat-mort-texte: var(--cp-craie-seconde);
   --etat-focus: var(--cp-verge);
   --action-fond: var(--cp-palier-3);
   --action-texte: var(--cp-verge);
@@ -308,6 +348,7 @@
   /* Le pupitre desktop (§ 7.1) : 360 au départ, élargi pour qu'aucun
      libellé d'action ne s'abrège (`LARGEUR_PUPITRE`, Place.tsx). */
   --pupitre-l: 440px;
+  --colonne-l: 340px;
 
   /* Le meuble commun de la collection, rempli aux encres du recueil. */
   --arcade-encre: var(--encre);
@@ -351,26 +392,12 @@
     color: var(--encre);
     font-family: var(--font-corps);
     font-optical-sizing: auto;
+    font-variant-numeric: lining-nums;
   }
 
-  /* Le jour : papier vergé, pontuseaux, vergeures, grain et rousseurs ocre
-     (§ 4.5). La nuit : la plaque encrée, grain d'aquatinte IV (§ 4.1). */
-  html:not([data-tirage='cuivre']) body {
-    background-image:
-      url('/matieres/rousseurs.png'),
-      url('/matieres/papier.png'),
-      repeating-linear-gradient(90deg, rgb(23 19 15 / 0.05) 0 1px, transparent 1px 40px),
-      repeating-linear-gradient(0deg, rgb(23 19 15 / 0.035) 0 0.6px, transparent 0.6px 3px);
-    background-size:
-      512px 512px,
-      256px 256px,
-      auto,
-      auto;
-  }
-
-  html[data-tirage='cuivre'] body {
-    background: var(--cp-bistre-900) url('/matieres/grain-IV.png') 0 0 / 256px 256px repeat;
-  }
+  /* Un fond uni sous les mots, de jour comme de nuit : le grain, les
+     hachures et le vergé restent aux gravures (cartes, médaillons, frise,
+     frontispices). La lecture passe d'abord. */
 
   /* Le seul anneau autorisé (§ 3.8) ; jamais retiré. */
   :focus-visible {
@@ -413,10 +440,10 @@
   }
   .t-rubrique {
     font-family: var(--font-identite-sc);
-    font-size: 13px;
-    line-height: 16px;
+    font-size: 16px;
+    line-height: 20px;
     font-weight: 400;
-    letter-spacing: 0.06em;
+    letter-spacing: 0.03em;
   }
   .t-jeu {
     font-family: var(--font-corps);
@@ -445,10 +472,10 @@
   }
   .t-statut {
     font-family: var(--font-corps);
-    font-size: 12px;
-    line-height: 16px;
+    font-size: 14px;
+    line-height: 18px;
     font-weight: 400;
-    font-variation-settings: 'opsz' 12;
+    font-variation-settings: 'opsz' 14;
     color: var(--encre-2);
   }
   .t-chiffre {
@@ -485,17 +512,23 @@
       line-height: 28px;
     }
     .t-rubrique {
-      font-size: 14px;
-      line-height: 20px;
+      font-size: 17px;
+      line-height: 22px;
     }
     .t-jeu {
+      font-size: 20px;
       line-height: 28px;
     }
+    .t-corps {
+      font-size: 17px;
+    }
     .t-nom {
-      font-size: 16px;
+      font-size: 17px;
+      line-height: 22px;
     }
     .t-statut {
-      font-size: 13px;
+      font-size: 15px;
+      line-height: 20px;
     }
     .t-code {
       font-size: 40px;
@@ -578,7 +611,7 @@
   }
   [data-tirage='cuivre'] .cuvette,
   [data-tirage='cuivre'] .carte {
-    background: var(--cp-bistre-900) url('/matieres/grain-IV.png') 0 0 / 256px 256px repeat;
+    background: var(--cp-bistre-900);
     border: 1px solid var(--cp-palier-3);
   }
   [data-tirage='cuivre'] .cuvette::after,
@@ -604,6 +637,29 @@
     --y: 50%;
     -webkit-mask: radial-gradient(circle at var(--x) var(--y), transparent var(--r), #000 calc(var(--r) + 0.5px));
     mask: radial-gradient(circle at var(--x) var(--y), transparent var(--r), #000 calc(var(--r) + 0.5px));
+  }
+
+  /* Un texte qui s'ajuste à sa zone plutôt que de se couper (`TexteEntier`). */
+  .texte-entier {
+    font-size: var(--corps);
+    line-height: 1.22;
+    text-wrap: pretty;
+  }
+  .legende-du-moment {
+    font-family: var(--font-identite);
+    font-style: italic;
+    color: var(--encre-narrateur);
+  }
+
+  /* La colonne du bureau est étroite : la mention reste au pupitre. */
+  .gabarit-zone[data-zone='colonne'] .mention-pupitre {
+    display: none;
+  }
+
+  /* « Vous », sur la place : le nom en réserve sur l'encre. */
+  .jeton-moi {
+    background: var(--action-fond);
+    color: var(--action-texte);
   }
 
   /* Le voile d'un modal : un grain d'aquatinte, jamais un flou (§ 3.8). */
@@ -632,6 +688,12 @@
   }
   .champ::placeholder {
     color: var(--encre-2);
+  }
+  .champ[aria-invalid='true'] {
+    border-bottom-width: 4px;
+  }
+  .champ-raison {
+    font-weight: 600;
   }
   .champ:focus-visible {
     outline: none;
@@ -699,6 +761,12 @@
     color: var(--action-texte);
   }
 
+  /* Le danger — une action sans retour — porte un second cadre et son icône. */
+  .bouton-danger:not(:disabled, [aria-disabled='true'], [data-arme]) {
+    outline: 1.5px solid var(--encre);
+    outline-offset: 2px;
+  }
+
   /* Secondaire : un filet, pas d'aplat. */
   .bouton-secondaire,
   .btn-voisin {
@@ -748,8 +816,8 @@
     padding: 0 10px;
   }
   .bouton-outil:active:not(:disabled, [aria-disabled='true']) {
-    background-color: transparent;
-    background-image: repeating-linear-gradient(45deg, var(--encre) 0 0.6px, transparent 0.6px 6px);
+    background: var(--creux);
+    border-color: var(--encre);
   }
 
   @media (hover: hover) {
@@ -957,10 +1025,18 @@
   /* La nuit (N2, N5) : tous les boutons de la barre au palier III, le
      dormeur comme l'acteur — rien ne distingue celui qui agit. */
   [data-tirage='cuivre'] .barre-pouce .bouton:not(:disabled, [aria-disabled='true'], [data-arme]) {
-    background: var(--cp-palier-3);
-    border: 1.5px solid var(--cp-palier-1);
+    background: transparent;
+    border: 1.5px solid var(--cp-palier-2);
     color: var(--cp-verge);
-    font-weight: 600;
+    font-weight: 400;
+  }
+  /* L'action principale saute aux yeux : l'aplat et un cadre clair épais. Le
+     dormeur a la même (« Fermer les yeux ») : rien ne dit qui agit (N1, N5),
+     et l'aplat reste au palier III, sans éclairer le visage (N3). */
+  [data-tirage='cuivre'] .barre-pouce .bouton:is(.bouton-primaire, .bouton-danger):not(:disabled, [aria-disabled='true'], [data-arme]) {
+    background: var(--cp-palier-3);
+    border: 3px solid var(--cp-verge);
+    font-weight: 700;
   }
   [data-tirage='cuivre'] .barre-pouce .appui-anneau-piste {
     stroke: var(--cp-palier-2);
@@ -1018,9 +1094,9 @@
     vertical-align: middle;
   }
   .cartouche[data-taille='20'] {
-    height: 20px;
+    height: 22px;
     padding: 0 8px;
-    font-size: 12px;
+    font-size: 14px;
   }
   .cartouche-forme {
     position: absolute;
@@ -1039,7 +1115,6 @@
   }
   .cartouche[data-forme='mordu'] {
     --cartouche-trait: var(--camp-meute);
-    --cartouche-texte: var(--camp-meute);
     font-weight: 600;
     padding-right: 25px;
   }
@@ -1229,7 +1304,7 @@
   @media (width >= 64rem) {
     .gabarit {
       display: grid;
-      grid-template-columns: var(--gouttiere) minmax(0, 1fr) var(--gouttiere) 340px var(--gouttiere);
+      grid-template-columns: var(--gouttiere) minmax(0, 1fr) var(--gouttiere) var(--colonne-l) var(--gouttiere);
       grid-template-rows: 64px 56px minmax(0, 1fr) auto auto auto auto minmax(0, 1fr) var(--gouttiere);
     }
     .gabarit > .gabarit-zone {
@@ -1276,11 +1351,24 @@
     .gabarit[data-fil] > .gabarit-zone[data-zone='consigne'] {
       grid-row: 4;
       min-height: var(--zone-h);
-      padding: 12px 16px 0;
+      padding: 12px 20px 0;
     }
     .gabarit[data-fil] > .gabarit-zone[data-zone='resume'] {
       grid-row: 5;
       min-height: var(--zone-h);
+      padding: 0 20px;
+    }
+    .gabarit[data-fil] > .gabarit-zone[data-zone='barre'] .barre-pouce {
+      height: auto;
+      padding-inline: 20px;
+    }
+    /* Armé, le bouton dit toute la phrase : la rangée grandit avec elle. */
+    .gabarit[data-fil] > .gabarit-zone[data-zone='barre'] .barre-pouce-rang {
+      height: auto;
+      min-height: 56px;
+    }
+    .gabarit[data-fil] > .gabarit-zone[data-zone='barre'] .bouton[data-arme] {
+      padding: 6px;
     }
     .gabarit[data-fil] > .gabarit-zone[data-zone='pli'] {
       grid-row: 6;
@@ -1305,6 +1393,32 @@
     .gabarit[data-colonne] > .gabarit-zone[data-zone='pli'] {
       display: none;
     }
+  }
+}
+
+/* Tablette couchée, petit portable : la colonne et le pupitre se resserrent
+   (`useLargeurPupitre`), la place garde ses jetons tout autour. */
+@media (64rem <= width < 75rem) {
+  :root,
+  [data-skin],
+  [data-tirage] {
+    --pupitre-l: 360px;
+    --colonne-l: 280px;
+  }
+  /* L'heure reste lisible à gauche : la minuterie se range à droite de sa colonne. */
+  .gabarit > .gabarit-zone[data-zone='minuterie'] {
+    justify-self: end;
+  }
+}
+
+/* Beaucoup de monde sur un petit écran : la place en grille, et le pupitre
+   dessous — jamais par-dessus des joueurs. */
+@media (width >= 64rem) {
+  .gabarit[data-fil]:has(> [data-zone='place'] [data-disposition='grille']) {
+    grid-template-rows: 64px 56px minmax(0, 1fr) auto auto auto auto 0 var(--gouttiere);
+  }
+  .gabarit[data-fil]:has(> [data-zone='place'] [data-disposition='grille']) > .gabarit-zone[data-zone='place'] {
+    grid-row: 3;
   }
 }
 
@@ -1340,6 +1454,47 @@
   }
   .frise-son-etroit {
     display: flex;
+  }
+}
+
+/* Le cadre commun de l'arcade écrit ses mentions entre 10 et 13 px, délavées :
+   ici, rien sous 14, et l'encre pleine. */
+.arcade-lien,
+.arcade-dos-meta,
+.arcade-dos-specs dt,
+.arcade-dos-specs dd,
+.arcade-dos-pied {
+  font-size: 14px;
+  letter-spacing: 0.08em;
+}
+.arcade-dos-meta,
+.arcade-dos-sous,
+.arcade-dos-specs dt,
+.arcade-dos-pied {
+  color: var(--encre-2);
+  opacity: 1;
+}
+/* Le pseudo et le bouton d'abord, sous le titre ; le pitch du catalogue ensuite. */
+.arcade-dos-corps {
+  display: flex;
+  flex-direction: column;
+}
+.arcade-dos-commandes {
+  order: 1;
+  margin-top: 1.5rem;
+}
+.arcade-dos-pitch,
+.arcade-dos-specs {
+  order: 2;
+}
+.arcade-dos-pitch {
+  font-size: 17px;
+  line-height: 26px;
+}
+@media (width >= 64rem) {
+  .arcade-dos-corps {
+    align-self: start;
+    padding-top: 2rem;
   }
 }
 

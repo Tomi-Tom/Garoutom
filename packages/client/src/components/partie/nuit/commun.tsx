@@ -11,6 +11,8 @@
  */
 
 import type { RoleId } from '@garoutom/engine';
+import { estTelephone } from '../../useEstTelephone.js';
+import { EtatDuMoment, TexteEntier } from '../TexteEntier.js';
 import { useEffect, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 
@@ -94,7 +96,12 @@ export function usePeau(): Skin {
  * Blanc), le libellé le dit — « Confirmer — sans retour : … ».
  */
 export function libelleArme(action: string, changeable: boolean): string {
-  return `${changeable ? 'Confirmer : ' : 'Confirmer — sans retour : '}${minuscule(action)}`;
+  // Au téléphone le bouton n'a que deux ou trois lignes : la mise en garde seule.
+  // Deux noms ne s'y logent plus : les jetons et la ligne du dessus les disent.
+  const tel = estTelephone();
+  if (tel && action.length > 40) return changeable ? 'Confirmer' : 'Sans retour : confirmer';
+  const sansRetour = tel ? 'Sans retour : ' : 'Confirmer — sans retour : ';
+  return `${changeable ? 'Confirmer : ' : sansRetour}${minuscule(action)}`;
 }
 
 /**
@@ -107,32 +114,33 @@ export function Consigne({
   titre,
   texte,
   legende,
+  etat = '',
   statut = false,
 }: {
   titre: string;
   texte?: ReactNode;
   legende?: string;
+  /** Avec la légende : ce qui se passe, en toutes lettres. */
+  etat?: string;
   /** Le récapitulatif d'un choix : la consigne devient un statut (`role="status"`). */
   statut?: boolean;
 }) {
-  // Les consignes longues (la Sorcière, le Corbeau) passent en 16/18 pour
-  // tenir dans les trois lignes de la zone, comme sur les planches.
-  const longue = typeof texte === 'string' && texte.length > 110;
   return (
     <div className="flex h-full w-full flex-col justify-center">
       <h2 className="sr-only">{titre}</h2>
       {legende !== undefined ? (
-        <p data-testid="consigne-nuit" className="t-legende m-0 text-center">
-          {guillemets(legende)}
-        </p>
+        <TexteEntier data-testid="consigne-nuit" className="t-jeu m-0 text-center text-encre">
+          <EtatDuMoment etat={etat} legende={guillemets(legende)} />
+        </TexteEntier>
       ) : (
-        <p
+        <TexteEntier
           data-testid="consigne-nuit"
           role={statut ? 'status' : undefined}
-          className={`m-0 max-h-[72px] overflow-hidden text-encre ${longue ? 't-corps text-[16px] leading-[18px]' : 't-jeu'}`}
+          corps={20}
+          className="t-jeu m-0 text-encre"
         >
           {texte}
-        </p>
+        </TexteEntier>
       )}
     </div>
   );
@@ -158,9 +166,9 @@ export function Resume({
   return (
     <div
       data-testid={testId}
-      className="flex h-6 items-center justify-between gap-2 font-corps text-[14px] leading-6 whitespace-nowrap"
+      className="flex h-6 items-center justify-between gap-2 font-corps text-[16px] leading-6 whitespace-nowrap"
     >
-      <span className="flex min-w-0 items-center gap-1.5 overflow-hidden text-ellipsis text-encre-2">
+      <span className="resume-texte flex min-w-0 items-center gap-1.5 overflow-hidden text-ellipsis text-encre-2">
         {icone !== undefined && <span className="flex shrink-0 text-encre">{icone}</span>}
         {gras !== undefined && <b className="font-semibold text-encre">{gras}</b>}
         {suite}
@@ -179,7 +187,7 @@ export function Pastille({ children, ton = 'encre' }: { children: ReactNode; ton
   const couleur = ton === 'meute' ? 'text-meute' : ton === 'serment' ? 'text-serment' : 'text-encre';
   return (
     <span
-      className={`inline-flex h-[18px] max-w-full items-center gap-0.5 border border-filet bg-surface px-1 font-corps text-[12px] leading-4 font-semibold whitespace-nowrap ${couleur}`}
+      className={`inline-flex h-[20px] max-w-full items-center gap-0.5 border border-filet bg-surface px-1 font-corps text-[14px] leading-[18px] font-semibold whitespace-nowrap ${couleur}`}
     >
       {children}
     </span>

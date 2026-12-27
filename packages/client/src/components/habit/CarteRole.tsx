@@ -93,12 +93,12 @@ const FORMATS: Record<FormatCarte, Format> = {
   },
   moyenne: {
     W: 216, H: 302, cuvette: [8, 8, 200, 286], image: [16, 16, 184, 168], ovale: [108, 100, 66, 72],
-    symbole: [60, 50, 96], cartel: [176, 16, 24, 22], cartouche: [58, 173, 100, 22], fsCartouche: 12,
+    symbole: [60, 50, 96], cartel: [176, 16, 24, 22], cartouche: [58, 173, 100, 22], fsCartouche: 14,
     nom: { y: 202, h: 32, fs: 24, fsLong: 20, lh: 32 }, legende: { y: 236, lh: 20, fs: 16 },
   },
   petite: {
     W: 96, H: 134, cuvette: [6, 6, 84, 122], image: null, ovale: [48, 37, 29, 25],
-    symbole: [24, 13, 48], cartel: null, cartouche: [14, 101, 68, 20], fsCartouche: 12,
+    symbole: [24, 13, 48], cartel: null, cartouche: [14, 101, 68, 20], fsCartouche: 14,
     nom: { y: 66, h: 34, fs: 16, fsLong: 16, lh: 16 }, legende: null,
   },
 };

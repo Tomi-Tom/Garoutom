@@ -293,7 +293,7 @@ export function CadrePlanche({
       data-planche=""
       className={
         'fixed inset-x-0 top-[calc(80px_+_env(safe-area-inset-top,0px))] bottom-[calc(var(--barre-pouce-h,72px)_+_env(safe-area-inset-bottom,0px))] z-[60] flex border-y-[1.5px] border-[var(--encre)] bg-[var(--fond)] text-[var(--encre)] ' +
-        'lg:pointer-events-none lg:top-[120px] lg:right-[calc(340px_+_2*var(--gouttiere))] lg:bottom-[var(--gouttiere)] lg:left-[var(--gouttiere)] lg:items-center lg:justify-center lg:border-0 lg:bg-transparent'
+        'lg:pointer-events-none lg:top-[120px] lg:right-[calc(var(--colonne-l,340px)_+_2*var(--gouttiere))] lg:bottom-[var(--gouttiere)] lg:left-[var(--gouttiere)] lg:items-center lg:justify-center lg:border-0 lg:bg-transparent'
       }
       onClick={onPasser}
     >
@@ -307,7 +307,7 @@ export function CadrePlanche({
             evenement.stopPropagation();
             onPasser();
           }}
-          className="mt-auto flex min-h-11 shrink-0 cursor-pointer flex-col items-center justify-center gap-1.5 border-0 bg-transparent px-2 font-[inherit] text-[12px] leading-4 text-[var(--encre-2)]"
+          className="mt-auto flex min-h-11 shrink-0 cursor-pointer flex-col items-center justify-center gap-1.5 border-0 bg-transparent px-2 font-[inherit] text-[14px] leading-[18px] text-[var(--encre-2)]"
         >
           <Decompte debut={debut} />
           <span>Toucher pour passer</span>

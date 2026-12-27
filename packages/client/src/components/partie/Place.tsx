@@ -39,7 +39,7 @@ import { useReglages } from '../../lib/reglages.js';
 import { heureServeur, useStore } from '../../lib/store.js';
 import { peauDuSkin } from '../../skins/registre.js';
 import { disposerEnCercle, rangAutourDe, type Scene } from './place/cercle.js';
-import { DENSITES, densitePour, jetonDuCercle, mesuresPour, type Densite } from './place/densite.js';
+import { DENSITES, densitePour, jetonsDuCercle, mesuresPour, type Densite } from './place/densite.js';
 import { Jeton, type Presence } from './place/Jeton.js';
 import { useSousLePouce } from './place/savoir.js';
 import { useEstTelephone } from '../useEstTelephone.js';
@@ -76,6 +76,8 @@ export interface PlaceProps {
   interdits?: readonly number[];
   /** La scène que le cercle garde libre en son milieu (le pupitre). */
   pupitre?: Scene;
+  /** Le cercle ou rien : faute de place, les jetons s'effacent plutôt que de passer sous la carte. */
+  cercleOuRien?: boolean;
   className?: string;
 }
 
@@ -89,8 +91,14 @@ export const LARGEUR_PUPITRE = 440;
 /** La gouttière de la place au téléphone (`telephone.css` la pose aussi). */
 const GOUTTIERE_TELEPHONE = 12;
 
-/** Le pupitre desktop (§ 5.16) : 440 × 200, un peu d'air autour. */
-const PUPITRE: Scene = { largeur: LARGEUR_PUPITRE + 16, hauteur: 216 };
+/** Sous 1200 px (tablette couchée, petit portable), le pupitre et la colonne se resserrent. */
+const REQUETE_SERREE = '(width < 75rem)';
+const LARGEUR_PUPITRE_SERREE = 360;
+
+/** La largeur du pupitre à cet écran ; `styles.css` suit la même borne. */
+export function useLargeurPupitre(): number {
+  return useMedia(REQUETE_SERREE) ? LARGEUR_PUPITRE_SERREE : LARGEUR_PUPITRE;
+}
 
 /** L'heure du serveur, rafraîchie chaque seconde tant qu'un compte à rebours d'absence court. */
 function useHeureServeur(actif: boolean): number {
@@ -145,7 +153,8 @@ export function Place({
   marque = null,
   votants = null,
   interdits = [],
-  pupitre = PUPITRE,
+  pupitre: pupitreDemande,
+  cercleOuRien = false,
   className = '',
 }: PlaceProps) {
   const game = useGame();
@@ -167,6 +176,8 @@ export function Place({
     false;
   const maintenant = useHeureServeur(enGrace);
 
+  const largeurPupitre = useLargeurPupitre();
+
   if (game === null) return null;
 
   const moi = game.you?.seat ?? null;
@@ -174,13 +185,22 @@ export function Place({
   const total = game.players.length;
   const tirage = tirageDe(game.phase, reglageTirage);
   const jourDeVote = game.phase === 'jour' || game.phase === 'election';
-  const jetonRond = jetonDuCercle(total);
-  const ronde =
-    enRond && taille !== null ? disposerEnCercle(total, taille.l, taille.h, pupitre, jetonRond) : null;
+  // Le pupitre desktop (§ 5.16), un peu d'air autour.
+  const pupitre = pupitreDemande ?? { largeur: largeurPupitre + 16, hauteur: 248 };
+  // Le plus grand jeton qui laisse le pupitre libre : sur un écran plus petit,
+  // la place se resserre plutôt que de passer dessous.
+  let ronde: ReturnType<typeof disposerEnCercle> = null;
+  if (enRond && taille !== null) {
+    for (const jeton of jetonsDuCercle(total)) {
+      ronde = disposerEnCercle(total, taille.l, taille.h, pupitre, jeton);
+      if (ronde !== null) break;
+    }
+  }
   const choixDensite: Densite =
     densite ?? (compacte ? 'D4' : densitePour(total, { filOuvert, etroit }));
   // Au téléphone, la grille se règle sur la place réelle, pas sur le nombre de joueurs seul.
-  const auPouce = tel && !enRond && taille !== null;
+  // Au bureau aussi, quand le cercle ne tient pas : la grille passe au-dessus du pupitre.
+  const auPouce = taille !== null && ((tel && !enRond) || (enRond && ronde === null));
   const mesuresGrille = auPouce ? mesuresPour(total, taille.l - 2 * GOUTTIERE_TELEPHONE, taille.h) : DENSITES[choixDensite];
   const reconnexionSoi = rattachement === 'perdu' || rattachement === 'reprise';
 
@@ -203,7 +223,7 @@ export function Place({
         nom={noms(joueur.seat)}
         mesures={
           ronde !== null
-            ? { medaillon: ronde.medaillon, haut: 4, nom: { taille: 16, ligne: 20 }, statut: 16, roleEntier: true }
+            ? { medaillon: ronde.medaillon, haut: 4, nom: { taille: 18, ligne: 23 }, statut: 20, roleEntier: true }
             : mesuresGrille
         }
         tirage={tirage}
@@ -254,14 +274,15 @@ export function Place({
     );
   }
 
+  const efface = cercleOuRien && enRond && taille !== null;
   const grille = (
     <ul
       aria-label={nomListe}
       data-testid="place"
-      data-disposition="grille"
+      data-disposition={efface ? 'effacee' : 'grille'}
       data-densite={auPouce ? 'pouce' : choixDensite}
       data-teinte={teinte}
-      className={`m-0 grid w-full list-none content-center p-0 px-[var(--gouttiere)] ${choixDensite === 'D4' && !auPouce ? '-my-2' : ''}`}
+      className={`m-0 grid w-full list-none content-center p-0 px-[var(--gouttiere)] ${choixDensite === 'D4' && !auPouce ? '-my-2' : ''} ${efface ? 'sr-only' : ''}`}
       style={{
         gridTemplateColumns: `repeat(${String(mesuresGrille.colonnes)}, minmax(0, 1fr))`,
         columnGap: mesuresGrille.ecartX,

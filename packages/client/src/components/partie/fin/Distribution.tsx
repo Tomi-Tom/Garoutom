@@ -12,8 +12,8 @@
 
 import type { DeathCause, GameView } from '@garoutom/engine';
 
-import { minuscule } from '../../../lib/francais.js';
-import { useNoms, useSkinId } from '../../../lib/partie.js';
+import { capitale, minuscule } from '../../../lib/francais.js';
+import { useNoms, useSkinId, useVoix } from '../../../lib/partie.js';
 import { peauDuSkin, resoudre } from '../../../skins/registre.js';
 import { CarteRole } from '../../habit/CarteRole.js';
 import { decouperLog } from './recit.js';
@@ -46,6 +46,7 @@ function sortsDuLog(game: GameView, recit: { nuit: string; jour: string }): Map<
 
 export function Distribution({ game }: { game: GameView }) {
   const noms = useNoms();
+  const voix = useVoix();
   const peau = peauDuSkin(useSkinId());
   const sorts = sortsDuLog(game, peau.recit);
 
@@ -87,6 +88,10 @@ export function Distribution({ game }: { game: GameView }) {
                 </span>
               </span>
               <span className={`t-nom mt-2 max-w-full break-words ${moi ? 'font-bold' : ''}`}>{noms(joueur.seat)}</span>
+              {/* Le rôle, écrit en clair : sur la vignette gravée, un nom long devient minuscule. */}
+              <span data-testid="role-retourne" aria-hidden="true" className="max-w-[128px] text-[15px] leading-5 font-semibold">
+                {joueur.role === null ? '' : capitale(voix.nomRole(joueur.role))}
+              </span>
               <span className="t-statut max-w-[112px]">{moi ? `vous · ${sort}` : sort}</span>
               {marques.length > 0 && <span className="t-statut max-w-[112px]">{marques.join(' · ')}</span>}
             </li>

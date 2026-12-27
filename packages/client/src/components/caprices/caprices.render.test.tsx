@@ -102,7 +102,7 @@ function Secret({ dureeMs }: { dureeMs?: number }) {
     <>
       {visible && <p>Vous êtes la Voyante.</p>}
       <AppuiLong
-        libelle="Gardez le pouce : ma carte"
+        libelle="Maintenir pour voir ma carte"
         dureeMs={dureeMs}
         onDebut={() => setVisible(true)}
         onFin={() => setVisible(false)}
@@ -120,7 +120,7 @@ describe('<AppuiLong /> — visible seulement pouce posé', () => {
     Reflect.deleteProperty(document, 'visibilityState');
   });
 
-  const bouton = () => screen.getByRole('button', { name: 'Gardez le pouce : ma carte' });
+  const bouton = () => screen.getByRole('button', { name: 'Maintenir pour voir ma carte' });
 
   it("s'arme 600 ms, montre tant que le pouce est posé, recache au relâchement", () => {
     render(<Secret />);
@@ -139,7 +139,7 @@ describe('<AppuiLong /> — visible seulement pouce posé', () => {
   it("relâché pendant l'armement : rien n'a paru, rien ne se recache", () => {
     const onDebut = vi.fn();
     const onFin = vi.fn();
-    render(<AppuiLong libelle="Gardez le pouce : ma carte" onDebut={onDebut} onFin={onFin} />);
+    render(<AppuiLong libelle="Maintenir pour voir ma carte" onDebut={onDebut} onFin={onFin} />);
     fireEvent.pointerDown(bouton(), { button: 0 });
     act(() => vi.advanceTimersByTime(300));
     fireEvent.pointerUp(bouton());
@@ -401,6 +401,17 @@ describe('<Matieres />', () => {
     expect(container.querySelector('.voile-bascule')).toHaveAttribute('aria-hidden', 'true');
   });
 
+  it('n’emporte rien de la planche de démonstration : ni style, ni texte, ni appel au dehors', () => {
+    for (const mode of ['tuiles', 'direct'] as const) {
+      const { container, unmount } = render(<Matieres mode={mode} />);
+      const svg = container.querySelector('svg[data-testid="matieres"]');
+      expect(svg?.querySelector('style, text, svg'), mode).toBeNull();
+      expect(svg?.innerHTML, mode).not.toMatch(/https?:/);
+      expect([...(svg?.children ?? [])].map((noeud) => noeud.tagName), mode).toEqual(['defs']);
+      unmount();
+    }
+  });
+
   it('en tuiles (mobile, défaut) : mêmes identifiants, aucun bruit calculé ; en direct : les filtres d’origine', () => {
     const tuiles = render(<Matieres mode="tuiles" />).container.querySelector('svg[data-testid="matieres"]');
     expect(tuiles).toHaveAttribute('data-mode', 'tuiles');
@@ -484,18 +495,18 @@ describe('useTirage() — papier le jour, cuivre la nuit', () => {
 
 describe('<AppuiLong libelleCourt />', () => {
   it('porte les deux libellés, garde le long pour nom accessible, et le court ne se lit pas deux fois', () => {
-    render(<AppuiLong libelle="Gardez le pouce : ma carte" libelleCourt="Ma carte" onDebut={() => {}} onFin={() => {}} />);
-    const bouton = screen.getByRole('button', { name: 'Gardez le pouce : ma carte' });
+    render(<AppuiLong libelle="Maintenir pour voir ma carte" libelleCourt="Ma carte" onDebut={() => {}} onFin={() => {}} />);
+    const bouton = screen.getByRole('button', { name: 'Maintenir pour voir ma carte' });
     expect(bouton).toHaveAttribute('data-libelle-court');
-    expect(bouton.querySelector('.appui-libelle-long')).toHaveTextContent('Gardez le pouce : ma carte');
+    expect(bouton.querySelector('.appui-libelle-long')).toHaveTextContent('Maintenir pour voir ma carte');
     const court = bouton.querySelector('.appui-libelle-court');
     expect(court).toHaveTextContent('Ma carte');
     expect(court).toHaveAttribute('aria-hidden', 'true');
   });
 
   it('sans libellé court, rien ne change', () => {
-    render(<AppuiLong libelle="Gardez le pouce : ma carte" onDebut={() => {}} onFin={() => {}} />);
-    const bouton = screen.getByRole('button', { name: 'Gardez le pouce : ma carte' });
+    render(<AppuiLong libelle="Maintenir pour voir ma carte" onDebut={() => {}} onFin={() => {}} />);
+    const bouton = screen.getByRole('button', { name: 'Maintenir pour voir ma carte' });
     expect(bouton).not.toHaveAttribute('data-libelle-court');
     expect(bouton).not.toHaveAttribute('aria-label');
   });
@@ -511,7 +522,7 @@ describe('<AppuiLong /> — au téléphone, la carte se lève du pouce', () => {
     vi.unstubAllGlobals();
   });
 
-  const bouton = () => screen.getByRole('button', { name: 'Gardez le pouce : ma carte' });
+  const bouton = () => screen.getByRole('button', { name: 'Maintenir pour voir ma carte' });
   const pouce = (y: number) => ({ button: 0, pointerId: 1, pointerType: 'touch', clientY: y });
 
   it('monter le pouce montre la carte sans attendre ; le redescendre la recache', () => {

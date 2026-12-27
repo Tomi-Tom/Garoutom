@@ -47,7 +47,7 @@ describe('densités de la place', () => {
       const jeton = jetonDuCercle(n);
       const ronde = disposerEnCercle(n, 1004, 748, { largeur: 376, hauteur: 216 }, jeton);
       expect(ronde, `${String(n)} joueurs`).not.toBeNull();
-      expect(ronde?.medaillon).toBe(n <= 12 ? 72 : 56);
+      expect(ronde?.medaillon).toBe(n <= 8 ? 92 : n <= 12 ? 76 : 58);
     }
   });
 });

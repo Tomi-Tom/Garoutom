@@ -7,7 +7,7 @@
  * jeton sondé. La vision de la nuit en cours ne s'y inscrit qu'à la clôture
  * de l'étape principale (`closePrincipal`) : d'ici là, le récapitulatif dit
  * honnêtement qu'elle viendra — et le village qui dort la lui laisse relire
- * (« Gardez le pouce : lire le carnet »).
+ * (« Maintenir pour lire le carnet »).
  *
  * Elle ne peut pas passer son tour : pas de bouton « personne ».
  */

@@ -54,6 +54,7 @@ import { useGame, useNoms, useSkinId, useVoix } from '../../lib/partie.js';
 import { useStore, type EvenementRecu } from '../../lib/store.js';
 import { peauDuSkin, resoudre, type CleLegendeEcran, type Skin, type Voix } from '../../skins/registre.js';
 import { Icone } from '../habit/Icone.js';
+import { TexteEntier } from './TexteEntier.js';
 import { Registre } from './Registre.js';
 
 /** Le ton d'une ligne : la teinte de son liseré. */
@@ -412,7 +413,7 @@ function useEcriture(cle: number, mots: number, immediat: boolean): [number, () 
   return [courant, () => setEcrits({ cle, n: mots })];
 }
 
-export function Narrateur({ className = '', uneLigne = false }: { className?: string; uneLigne?: boolean }) {
+export function Narrateur({ className = '' }: { className?: string }) {
   const chronique = useStore((state) => state.chronique);
   const phase = useGame()?.phase;
   const nuit = phase === 'nuit';
@@ -490,9 +491,14 @@ export function Narrateur({ className = '', uneLigne = false }: { className?: st
   const total = mots.reduce((somme, liste) => somme + liste.length, 0);
   const [ecrits, toutEcrire] = useEcriture(lot?.cle ?? 0, total, calme || lot?.resume === true);
 
+  // Trop de nouvelles pour la zone : on en montre moins, entières, et on
+  // compte le reste — le registre, d'un toucher, les a toutes.
+  const [montrees, setMontrees] = useState<{ cle: number; n: number }>({ cle: 0, n: Infinity });
+  const visibles = Math.min(lignes.length, montrees.cle === (lot?.cle ?? 0) ? montrees.n : Infinity);
+  const restantes = lignes.length - visibles;
+
   let rang = 0;
   const vide = lignes.length === 0;
-  const lignesMax = uneLigne ? 'line-clamp-1' : 'line-clamp-2 max-[359px]:line-clamp-1';
 
   return (
     <section
@@ -505,34 +511,37 @@ export function Narrateur({ className = '', uneLigne = false }: { className?: st
         type="button"
         aria-label="Le crieur — ouvrir le registre"
         aria-haspopup="dialog"
+        data-boite-texte=""
         onClick={() => {
           toutEcrire();
           setRegistre(true);
         }}
-        className="box-border flex h-full w-full cursor-pointer items-center border-0 border-y border-solid border-[var(--filet-doux)] bg-transparent px-[var(--gouttiere)] py-[3px] text-left font-[inherit] text-[var(--encre)]"
+        className="box-border flex h-full w-full cursor-pointer items-center border-0 border-y border-solid border-[var(--filet-doux)] bg-transparent px-[var(--gouttiere)] py-0 text-left font-[inherit] text-[var(--encre)]"
       >
         {vide ? (
           // Rien à crier : la légende du graveur, manuscrite.
-          <span
+          <TexteEntier
             aria-hidden="true"
             data-testid="crieur-legende"
-            className={`t-legende w-full overflow-hidden text-center text-[var(--encre-narrateur)] ${lignesMax}`}
+            className="t-legende text-center text-[var(--encre-narrateur)]"
           >
             {guillemets(voix.legendeEcran(cleLegendeDuMoment(phase)))}
-          </span>
+          </TexteEntier>
         ) : (
-          <span
+          <TexteEntier
             aria-hidden="true"
             data-testid="crieur"
             data-resume={lot?.resume === true ? '' : undefined}
-            className={`w-full overflow-hidden text-[16px] leading-6 ${lignesMax}`}
+            onDeborde={() => {
+              if (visibles > 1) setMontrees({ cle: lot?.cle ?? 0, n: visibles - 1 });
+            }}
           >
             {rubrique !== '' && (
               <span data-testid="crieur-rubrique" className="t-rubrique mr-2 text-[var(--encre-2)]">
                 {rubrique}
               </span>
             )}
-            {lignes.map((ligne, i) => {
+            {lignes.slice(0, visibles).map((ligne, i) => {
               const mort = ligne.ton === 'sang';
               const liste = mots[i] ?? [];
               return (
@@ -550,11 +559,14 @@ export function Narrateur({ className = '', uneLigne = false }: { className?: st
                       </span>
                     );
                   })}
-                  {i < lignes.length - 1 ? ' ' : ''}
+                  {i < visibles - 1 ? ' ' : ''}
                 </span>
               );
             })}
-          </span>
+            {restantes > 0 && (
+              <b data-testid="crieur-reste" className="font-semibold">{` + ${String(restantes)} au registre`}</b>
+            )}
+          </TexteEntier>
         )}
       </button>
       {registre && <Registre onFermer={() => setRegistre(false)} />}

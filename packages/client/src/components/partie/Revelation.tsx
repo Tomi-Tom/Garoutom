@@ -3,7 +3,7 @@
  * chacun seul avec sa carte, au gabarit unique, en tirage cuivre.
  *
  * - **R0** — la carte est posée au dos (le dormeur du Caprice 43) ; la barre
- *   au pouce porte l'appui long « Gardez le pouce : retourner la carte ».
+ *   au pouce porte l'appui long « Maintenir pour voir ma carte ».
  * - **R1** — l'armement (600 ms) : l'anneau du bouton se remplit, un filet
  *   court sur le périmètre de la cuvette au même rythme.
  * - **R2** — le brunissage : un masque à bord franc s'ouvre depuis le centre
@@ -44,8 +44,8 @@ import { CarteRole } from '../habit/CarteRole.js';
 import { useEstLarge } from '../useEstLarge.js';
 import { useEstTelephone } from '../useEstTelephone.js';
 import { Perimetre, useLecture, type EtatLecture, type FormatLecture } from './MaCarte.js';
-import { LARGEUR_PUPITRE, Place } from './Place.js';
-import { jetonDuCercle } from './place/densite.js';
+import { Place, useLargeurPupitre } from './Place.js';
+import { jetonsDuCercle } from './place/densite.js';
 import { Registre } from './Registre.js';
 import { useZonesCommunes } from './zones.js';
 
@@ -195,6 +195,8 @@ const PUPITRE_AUTOUR = 12 + 12 + 24 + 72;
 /** L'air que le cercle garde autour du pupitre, et autour des jetons (cercle.ts : AIR + MARGE). */
 const AIR_PUPITRE = 16;
 const AIR_JETON = 12;
+/** En dessous, on préfère rapetisser les jetons plutôt que la carte. */
+const CARTE_CONFORTABLE = 190;
 
 /**
  * Desktop : la largeur de la carte pour que le pupitre (carte + résumé +
@@ -292,6 +294,7 @@ export function Revelation() {
   const peau = peauDuSkin(useSkinId());
   const large = useEstLarge();
   const tel = useEstTelephone();
+  const largeurPupitre = useLargeurPupitre();
   const zones = useZonesCommunes();
   const [lu, setLu] = useState(false);
   const lecture = useLecture({
@@ -358,11 +361,7 @@ export function Revelation() {
     ? `${court ? 'Relâcher' : 'Relâchez pour cacher'} · ${String(lecture.restant)} s`
     : court
       ? 'Revoir'
-      : pret || lu
-        ? 'Gardez le pouce : ma carte'
-        : tel
-          ? 'Levez la carte du pouce'
-          : 'Gardez le pouce : retourner la carte';
+      : 'Maintenir pour voir ma carte';
 
   const appui = (
     <span className="flex min-w-0 flex-1" {...lecture.ecouteurs}>
@@ -380,9 +379,15 @@ export function Revelation() {
     // La carte se règle sur la hauteur de la place : le pupitre tient entre
     // le jeton du haut et le nôtre, en bas — et le cercle garde ce pupitre
     // libre en son milieu.
-    const largeurDesktop = largeurCarteDesktop(hauteurPlace, jetonDuCercle(game.players.length).hauteur);
+    // Sur un écran bas, des jetons plus petits laissent une carte lisible.
+    const jetons = jetonsDuCercle(game.players.length);
+    const hauteurJeton =
+      jetons.find((jeton) => largeurCarteDesktop(hauteurPlace, jeton.hauteur) >= CARTE_CONFORTABLE)?.hauteur ??
+      jetons.at(-1)?.hauteur ??
+      0;
+    const largeurDesktop = largeurCarteDesktop(hauteurPlace, hauteurJeton);
     const pupitre = {
-      largeur: LARGEUR_PUPITRE + AIR_PUPITRE,
+      largeur: largeurPupitre + AIR_PUPITRE,
       hauteur: Math.ceil((largeurDesktop * CARTES.grande.H) / CARTES.grande.W) + PUPITRE_AUTOUR + AIR_PUPITRE,
     };
     return (
@@ -396,7 +401,7 @@ export function Revelation() {
           }
           place={
             <div ref={boitePlace} className="h-full w-full">
-              <Place label="La place du village" disposition="cercle" className="h-full" pupitre={pupitre} />
+              <Place label="La place du village" disposition="cercle" className="h-full" pupitre={pupitre} cercleOuRien />
             </div>
           }
           resume={<p className="t-statut m-0 w-full text-center">Bouton tenu à la souris, ou Espace tenu.</p>}

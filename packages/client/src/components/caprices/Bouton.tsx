@@ -106,6 +106,7 @@ export function Bouton({
       aria-describedby={decrit}
       className={classes.join(' ')}
       data-arme={estArme ? '' : undefined}
+      data-long={typeof children === 'string' && children.length > 32 ? '' : undefined}
       onClick={surClic}
       onKeyDown={(evenement) => {
         onKeyDown?.(evenement);

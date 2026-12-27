@@ -43,27 +43,34 @@ describe('<Home />', () => {
     expect(screen.getByRole('button', { name: 'Rejoindre' })).toBeInTheDocument();
   });
 
-  it('n\'ouvre ni ne rejoint rien sans pseudo, et rien sans code entier', async () => {
-    installeCanal(() => doublureCanal(Promise.resolve({ code: 'TEST', playerId: 'p0', token: 'j' })));
+  it('n’ouvre ni ne rejoint rien sans pseudo, et rien sans code entier', async () => {
+    const canal = doublureCanal(Promise.resolve({ code: 'TEST', playerId: 'p0', token: 'j' }));
+    installeCanal(() => canal);
     const utilisateur = userEvent.setup();
     render(<Home />);
+    await utilisateur.clear(screen.getByLabelText('Votre pseudo'));
 
-    expect(screen.getByRole('button', { name: 'Ouvrir une table' })).toBeDisabled();
-    expect(screen.getByRole('button', { name: 'Rejoindre' })).toBeDisabled();
-
-    await utilisateur.type(screen.getByLabelText('Votre pseudo'), 'Jeanne');
-    expect(screen.getByRole('button', { name: 'Ouvrir une table' })).toBeEnabled();
-    expect(screen.getByRole('button', { name: 'Rejoindre' })).toBeDisabled();
+    await utilisateur.click(screen.getByRole('button', { name: 'Ouvrir une table' }));
+    await utilisateur.click(screen.getByRole('button', { name: 'Rejoindre' }));
+    expect(canal.request).not.toHaveBeenCalled();
 
     // Le code ne retient que les lettres du serveur, en majuscules : un
     // chiffre glissé dans la frappe ne doit pas se retrouver dans le champ.
+    await utilisateur.type(screen.getByLabelText('Votre pseudo'), 'Jeanne');
     await utilisateur.type(screen.getByLabelText('Code de la table'), 'a1b2');
     expect(screen.getByLabelText('Code de la table')).toHaveValue('AB');
-    expect(screen.getByRole('button', { name: 'Rejoindre' })).toBeDisabled();
+    await utilisateur.click(screen.getByRole('button', { name: 'Rejoindre' }));
+    expect(canal.request).not.toHaveBeenCalled();
+    expect(screen.getByRole('alert')).toHaveTextContent('Il manque le code : quatre lettres.');
+    expect(screen.getByLabelText('Code de la table')).toHaveFocus();
 
     await utilisateur.type(screen.getByLabelText('Code de la table'), 'c3d4');
     expect(screen.getByLabelText('Code de la table')).toHaveValue('ABCD');
-    expect(screen.getByRole('button', { name: 'Rejoindre' })).toBeEnabled();
+    expect(screen.queryByRole('alert')).toBeNull();
+    await utilisateur.click(screen.getByRole('button', { name: 'Rejoindre' }));
+    await waitFor(() => {
+      expect(canal.request).toHaveBeenCalledWith('room:join', expect.objectContaining({ code: 'ABCD', name: 'Jeanne' }));
+    });
   });
 
   it('ouvre une table par le canal, mémorise la place et le pseudo', async () => {
@@ -72,6 +79,8 @@ describe('<Home />', () => {
     const utilisateur = userEvent.setup();
     render(<Home />);
 
+    // Le pseudo d'un test précédent survit en mémoire : on l'efface.
+    await utilisateur.clear(screen.getByLabelText('Votre pseudo'));
     await utilisateur.type(screen.getByLabelText('Votre pseudo'), 'Jeanne');
     await utilisateur.click(screen.getByRole('button', { name: 'Ouvrir une table' }));
 
@@ -168,17 +177,21 @@ describe('<Home />', () => {
     }
   });
 
-  it('un bouton éteint dit pourquoi : il faut un pseudo', async () => {
+  it('sans pseudo, le bouton reste plein ; touché, il dit ce qui manque et mène au champ', async () => {
     installeCanal(() => doublureCanal(Promise.resolve({ code: 'TEST', playerId: 'p0', token: 'j' })));
     const utilisateur = userEvent.setup();
     render(<Home />);
     // Le pseudo d'un test précédent survit en mémoire : on l'efface.
-    await utilisateur.clear(screen.getByLabelText('Votre pseudo'));
+    const champ = screen.getByLabelText('Votre pseudo');
+    await utilisateur.clear(champ);
     const ouvrir = screen.getByRole('button', { name: 'Ouvrir une table' });
-    expect(ouvrir).toBeDisabled();
-    expect(ouvrir).toHaveAccessibleDescription('Écrivez d’abord votre pseudo.');
-    await utilisateur.type(screen.getByLabelText('Votre pseudo'), 'Léa');
     expect(ouvrir).toBeEnabled();
-    expect(screen.queryByText('Écrivez d’abord votre pseudo.')).toBeNull();
+    expect(screen.queryByRole('alert')).toBeNull();
+    await utilisateur.click(ouvrir);
+    expect(screen.getByRole('alert')).toHaveTextContent('Écrivez d’abord votre pseudo.');
+    expect(champ).toHaveFocus();
+    expect(champ).toHaveAccessibleDescription('Écrivez d’abord votre pseudo.');
+    await utilisateur.type(champ, 'Léa');
+    expect(screen.queryByRole('alert')).toBeNull();
   });
 });

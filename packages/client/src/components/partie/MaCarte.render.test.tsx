@@ -121,13 +121,13 @@ describe('<MaCarte />', () => {
     installe(banc, sieges(banc, 'villageois')[3]!);
     render(<MaCarte declencheur="barre" />);
 
-    ouvrir('Gardez le pouce : ma carte');
+    ouvrir('Maintenir pour voir ma carte');
     expect(screen.getByRole('button', { name: 'Relâchez pour cacher · 8 s' })).toBeInTheDocument();
     act(() => vi.advanceTimersByTime(3_100));
     expect(screen.getByRole('button', { name: 'Relâchez pour cacher · 5 s' })).toBeInTheDocument();
     act(() => vi.advanceTimersByTime(5_000));
     expect(screen.queryByTestId('ma-carte')).toBeNull();
-    expect(screen.getByRole('button', { name: 'Gardez le pouce : ma carte' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Maintenir pour voir ma carte' })).toBeInTheDocument();
   });
 
   it('l’onglet qui passe derrière recache la carte', () => {
@@ -135,7 +135,7 @@ describe('<MaCarte />', () => {
     installe(banc, siegeDe(banc, 'voyante'));
     render(<MaCarte declencheur="barre" />);
 
-    ouvrir('Gardez le pouce : ma carte');
+    ouvrir('Maintenir pour voir ma carte');
     expect(screen.getByTestId('ma-carte')).toBeInTheDocument();
     Object.defineProperty(document, 'visibilityState', { configurable: true, value: 'hidden' });
     act(() => {
@@ -151,7 +151,7 @@ describe('<MaCarte />', () => {
     render(<MaCarte declencheur="barre" />);
     expect(document.body.textContent).not.toContain('Vos complices');
 
-    ouvrir('Gardez le pouce : ma carte');
+    ouvrir('Maintenir pour voir ma carte');
     expect(within(screen.getByTestId('ma-carte')).getByText(/Vos complices/).closest('p')).toHaveTextContent(
       `Joueur ${String(loupB)}`,
     );

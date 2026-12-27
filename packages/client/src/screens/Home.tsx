@@ -13,15 +13,25 @@
  * six — sans qu'un panneau n'ait à la répéter.
  *
  * Sur le bureau (≥ 1024), le frontispice passe en planche (640 × 720) à
- * gauche, et les commandes se rangent dans la colonne de droite.
+ * gauche, et les commandes se rangent dans la colonne de droite, sous le
+ * titre : le pitch du catalogue vient après.
+ *
+ * Au téléphone, tout tient en un écran : l'image prend ce qui reste, le
+ * pseudo et le bouton sont sous le pouce, le code se déplie d'un toucher et le
+ * dos de la boîte (pitch, crédits) s'ouvre en feuille.
+ *
+ * Un bouton n'y est jamais éteint faute de pseudo : on le touche, il dit ce
+ * qui manque et mène au champ.
  */
 
-import { DosDeBoite } from '@tombp/arcade';
-import { useId, useState, type ReactNode } from 'react';
+import { BoutonSon, DosDeBoite, fiche, LienArcade } from '@tombp/arcade';
+import { useEffect, useId, useRef, useState, type ReactNode, type Ref } from 'react';
 
 import { Bouton, Cuvette, Frise } from '../components/caprices/index.js';
 import { Frontispice } from '../components/habit/Frontispice.js';
+import { FeuilleBasse } from '../components/partie/fil/FeuilleBasse.js';
 import { useEstLarge } from '../components/useEstLarge.js';
+import { useEstTelephone } from '../components/useEstTelephone.js';
 import { CODE_LENGTH, codeDeLUrl, normaliseCode, ouvrirTable, rejoindreTable } from '../lib/actions.js';
 import { ARCADE_ID, loadName, MAX_NAME_LENGTH } from '../lib/identity.js';
 import { guillemets } from '../lib/francais.js';
@@ -35,39 +45,51 @@ export function Home() {
   const invite = code.length === CODE_LENGTH && codeDeLUrl() === code;
   const [occupe, setOccupe] = useState(false);
   const large = useEstLarge();
+  const telephone = useEstTelephone();
   const voix = useVoix();
   const idRaison = useId();
+  const champNom = useRef<HTMLInputElement>(null);
+  const champCode = useRef<HTMLInputElement>(null);
+  // Ce qui manquait au dernier toucher : dit en toutes lettres sous le champ.
+  const [manque, setManque] = useState<'pseudo' | 'code' | null>(null);
 
   const nomPropre = nom.trim();
-  const pret = nomPropre !== '' && !occupe;
-  const rejoignable = pret && code.length === CODE_LENGTH;
+  const manquant = (avecCode: boolean): 'pseudo' | 'code' | null =>
+    nomPropre === '' ? 'pseudo' : avecCode && code.length !== CODE_LENGTH ? 'code' : null;
+  /** Vrai si rien ne manque ; sinon le dit et mène au champ. */
+  const verifier = (avecCode: boolean): boolean => {
+    const quoi = manquant(avecCode);
+    setManque(quoi);
+    if (quoi === null) return true;
+    (quoi === 'pseudo' ? champNom : champCode).current?.focus();
+    return false;
+  };
 
   // Les actions signalent elles-mêmes leurs échecs au joueur : jamais
   // d'alerte, jamais de fenêtre modale — un avis, qui s'efface de lui-même.
   const ouvrir = async () => {
-    if (!pret) return;
+    if (occupe || !verifier(false)) return;
     setOccupe(true);
     await ouvrirTable(nomPropre);
     setOccupe(false);
   };
 
   const rejoindre = async () => {
-    if (!rejoignable) return;
+    if (occupe || !verifier(true)) return;
     setOccupe(true);
     await rejoindreTable(code, nomPropre);
     setOccupe(false);
   };
 
-  // Un bouton éteint dit pourquoi : la raison, reliée par `aria-describedby`.
-  const raison = nomPropre === '' ? 'Écrivez d’abord votre pseudo.' : '';
-  const decrit = raison === '' ? undefined : idRaison;
+  // Ce qui manque s'efface dès que c'est écrit.
+  const raisonNom = manque === 'pseudo' && nomPropre === '' ? 'Écrivez d’abord votre pseudo.' : '';
+  const raisonCode = manque === 'code' && code.length !== CODE_LENGTH ? 'Il manque le code : quatre lettres.' : '';
 
   const boutonOuvrir = (variante: 'primaire' | 'secondaire') => (
     <Bouton
       variante={variante}
       onClick={() => void ouvrir()}
-      disabled={!pret}
-      aria-describedby={pret ? undefined : decrit}
+      disabled={occupe}
     >
       Ouvrir une table
     </Bouton>
@@ -76,12 +98,51 @@ export function Home() {
     <Bouton
       variante={variante}
       onClick={() => void rejoindre()}
-      disabled={!rejoignable}
-      aria-describedby={rejoignable ? undefined : decrit}
+      disabled={occupe}
     >
       Rejoindre
     </Bouton>
   );
+  const champPseudo = (
+    <Champ
+      ref={champNom}
+      id="pseudo"
+      label="Votre pseudo"
+      value={nom}
+      onChange={setNom}
+      maxLength={MAX_NAME_LENGTH}
+      placeholder="Jean-Mi"
+      autoComplete="nickname"
+      onEntree={() => void (invite ? rejoindre() : ouvrir())}
+      raison={raisonNom}
+      idRaison={`${idRaison}-nom`}
+    />
+  );
+  const cases = (
+    <CodeEnCases
+      ref={champCode}
+      id="code"
+      label="Code de la table"
+      value={code}
+      onChange={(valeur) => setCode(normaliseCode(valeur))}
+      onEntree={() => void rejoindre()}
+      raison={raisonCode}
+      idRaison={`${idRaison}-code`}
+    />
+  );
+
+  if (telephone) {
+    return (
+      <AccueilTelephone
+        champ={champPseudo}
+        cases={cases}
+        ouvrir={boutonOuvrir}
+        rejoindre={boutonRejoindre}
+        codeInvite={invite ? code : null}
+        legende={guillemets(voix.legendeEcran('accueil'))}
+      />
+    );
+  }
 
   const legende = (
     <p className="t-legende m-0 text-center" data-legende="accueil">
@@ -104,39 +165,19 @@ export function Home() {
 
         <DosDeBoite id={ARCADE_ID} className="min-h-0! flex-1 lg:p-0!">
           <div className="flex w-full flex-col gap-4">
-            <Champ
-              id="pseudo"
-              label="Votre pseudo"
-              value={nom}
-              onChange={setNom}
-              maxLength={MAX_NAME_LENGTH}
-              placeholder="Jean-Mi"
-              autoComplete="nickname"
-              onEntree={() => void (invite ? rejoindre() : ouvrir())}
-            />
+            {champPseudo}
 
-            {large && boutonOuvrir('primaire')}
+            {large && boutonOuvrir(invite ? 'secondaire' : 'primaire')}
 
             <div className="flex flex-wrap items-end gap-4">
-              <CodeEnCases
-                id="code"
-                label="Code de la table"
-                value={code}
-                onChange={(valeur) => setCode(normaliseCode(valeur))}
-                onEntree={() => void rejoindre()}
-              />
-              {large && boutonRejoindre('secondaire')}
+              {cases}
+              {large && boutonRejoindre(invite ? 'primaire' : 'secondaire')}
             </div>
 
             <p className="t-statut m-0">
               Une partie se tient à six joueurs au moins. Le code d'une table compte quatre lettres —
               celles qui ne se recopient pas en chiffre.
             </p>
-            {raison !== '' && (
-              <p id={idRaison} className="t-statut m-0">
-                {raison}
-              </p>
-            )}
           </div>
         </DosDeBoite>
       </div>
@@ -170,6 +211,97 @@ export function Home() {
   );
 }
 
+/** L'accueil du téléphone : un écran, une main, rien à faire défiler. */
+function AccueilTelephone({
+  champ,
+  cases,
+  ouvrir,
+  rejoindre,
+  codeInvite,
+  legende,
+}: {
+  champ: ReactNode;
+  cases: ReactNode;
+  ouvrir: (variante: 'primaire' | 'secondaire') => ReactNode;
+  rejoindre: (variante: 'primaire' | 'secondaire') => ReactNode;
+  /** Le code du lien d'invitation, si l'on arrive par là. */
+  codeInvite: string | null;
+  legende: string;
+}) {
+  const boite = fiche(ARCADE_ID);
+  const [avecCode, setAvecCode] = useState(codeInvite !== null);
+  const [boiteOuverte, setBoiteOuverte] = useState(false);
+  // Le titre de l'onglet, que `DosDeBoite` pose ailleurs.
+  useEffect(() => {
+    document.title = `${boite.title} · ${boite.id}`;
+  }, [boite]);
+
+  return (
+    <div data-testid="accueil" className="accueil-tel">
+      <header className="accueil-tel-tete">
+        <LienArcade id={ARCADE_ID} />
+        <BoutonSon />
+      </header>
+      <div className="accueil-tel-image" aria-hidden="true">
+        <Frontispice format="portrait" remplir />
+      </div>
+      <div className="accueil-tel-titre">
+        <h1 className="m-0">{boite.title}</h1>
+        <p className="t-corps m-0">{codeInvite === null ? boite.subtitle : `On vous attend à la table ${codeInvite}.`}</p>
+      </div>
+      <div role="group" aria-label="Votre action" className="accueil-tel-action">
+        {champ}
+        {avecCode ? (
+          <>
+            {cases}
+            {rejoindre('primaire')}
+          </>
+        ) : (
+          ouvrir('primaire')
+        )}
+      </div>
+      <div className="accueil-tel-suite">
+        <Bouton variante="secondaire" onClick={() => setAvecCode(!avecCode)}>
+          {avecCode ? 'Ouvrir une table' : 'J’ai un code'}
+        </Bouton>
+        <Bouton variante="secondaire" onClick={() => setBoiteOuverte(true)}>
+          Le jeu
+        </Bouton>
+      </div>
+      {boiteOuverte && (
+        <FeuilleBasse titre="Au dos de la boîte" onFermer={() => setBoiteOuverte(false)}>
+          <p className="t-legende m-0" data-legende="accueil">
+            {legende}
+          </p>
+          <p className="t-corps mt-3 mb-0">{boite.blurb}</p>
+          <p className="t-corps mt-3 mb-0">
+            Une partie se tient à six joueurs au moins. Le code d’une table compte quatre lettres.
+          </p>
+          <p className="t-statut mt-3 mb-0">
+            {boite.id} · {boite.genre} · {boite.players} · {String(boite.year)}
+          </p>
+          <p className="t-statut m-0">
+            Fait par{' '}
+            <a className="accueil-tel-lien" href="https://www.tombp.fr" target="_blank" rel="noopener noreferrer">
+              Tomi-Tom
+            </a>
+          </p>
+        </FeuilleBasse>
+      )}
+    </div>
+  );
+}
+
+/** Ce qui manque, dit sous le champ : en toutes lettres, et annoncé. */
+function Raison({ id, texte }: { id: string; texte: string }) {
+  if (texte === '') return null;
+  return (
+    <p id={id} role="alert" className="champ-raison t-corps m-0">
+      {texte}
+    </p>
+  );
+}
+
 /** Un champ du recueil : l'étiquette au-dessus (`--t-rubrique`), un creux, un filet. */
 function Champ({
   id,
@@ -180,6 +312,9 @@ function Champ({
   maxLength,
   autoComplete,
   onEntree,
+  raison = '',
+  idRaison,
+  ref,
 }: {
   id: string;
   label: string;
@@ -190,6 +325,10 @@ function Champ({
   autoComplete?: string;
   /** La touche Entrée valide le formulaire sans aller chercher le bouton. */
   onEntree?: () => void;
+  /** Ce qui manque ici, s'il manque quelque chose. */
+  raison?: string;
+  idRaison: string;
+  ref?: Ref<HTMLInputElement>;
 }) {
   return (
     <div className="flex flex-col gap-1">
@@ -200,8 +339,11 @@ function Champ({
           `text-base` et pas moins : sous seize pixels, Safari iOS zoome sur le
           champ à la mise au point et n'en revient pas. */}
       <input
+        ref={ref}
         id={id}
         value={value}
+        aria-invalid={raison !== '' || undefined}
+        aria-describedby={raison === '' ? undefined : idRaison}
         onChange={(event) => onChange(event.target.value)}
         onKeyDown={(event) => {
           if (event.key === 'Enter' && onEntree) onEntree();
@@ -211,6 +353,7 @@ function Champ({
         autoComplete={autoComplete}
         className="champ text-base"
       />
+      <Raison id={idRaison} texte={raison} />
     </div>
   );
 }
@@ -229,12 +372,18 @@ function CodeEnCases({
   value,
   onChange,
   onEntree,
+  raison = '',
+  idRaison,
+  ref,
 }: {
   id: string;
   label: string;
   value: string;
   onChange: (valeur: string) => void;
   onEntree?: () => void;
+  raison?: string;
+  idRaison: string;
+  ref?: Ref<HTMLInputElement>;
 }) {
   const [focus, setFocus] = useState(false);
   const cases: ReactNode[] = [];
@@ -269,7 +418,9 @@ function CodeEnCases({
       >
         {cases}
         <input
+          ref={ref}
           id={id}
+          aria-invalid={raison !== '' || undefined}
           value={value}
           onChange={(event) => onChange(event.target.value)}
           onKeyDown={(event) => {
@@ -283,7 +434,7 @@ function CodeEnCases({
           autoCapitalize="characters"
           spellCheck={false}
           maxLength={CODE_LENGTH * 4}
-          aria-describedby={`${id}-aide`}
+          aria-describedby={raison === '' ? `${id}-aide` : idRaison}
           // Transparent, pas translucide : le texte et le curseur sont dessinés
           // par les cases. `text-base` pour que iOS ne zoome pas.
           className="absolute inset-0 size-full bg-transparent text-base"
@@ -293,6 +444,7 @@ function CodeEnCases({
       <span id={`${id}-aide`} className="sr-only">
         Quatre lettres.
       </span>
+      <Raison id={idRaison} texte={raison} />
     </div>
   );
 }

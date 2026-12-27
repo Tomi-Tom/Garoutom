@@ -613,9 +613,7 @@ export function MaCarte({ declencheur }: { declencheur: 'frise' | 'barre' | 'coi
             libelle={
               ouverte
                 ? `Relâchez pour cacher · ${String(lecture.restant)} s`
-                : tel
-                  ? 'Levez votre carte du pouce'
-                  : 'Gardez le pouce : ma carte'
+                : 'Maintenir pour voir ma carte'
             }
             libelleCourt={ouverte ? `Relâcher · ${String(lecture.restant)} s` : 'Ma carte'}
             onDebut={lecture.surDebut}

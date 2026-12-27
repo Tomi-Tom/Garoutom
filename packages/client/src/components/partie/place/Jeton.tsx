@@ -201,7 +201,9 @@ export function Jeton(props: JetonProps) {
                 : aVote
                   ? 'a voté'
                   : isCaptain && alive
-                    ? 'capitaine'
+                    ? mesures.motCourt === true
+                      ? 'voix ×2'
+                      : 'capitaine'
                     : estMoi
                       ? 'vous'
                       : delibere
@@ -213,7 +215,7 @@ export function Jeton(props: JetonProps) {
   const anneau = !alive
     ? { trait: 'var(--etat-mort-trait)', largeur: 1 }
     : choisi
-      ? { trait: 'var(--encre)', largeur: 3.5 }
+      ? { trait: 'var(--encre)', largeur: 5 }
       : nonChoisissable || interdit
         ? { trait: 'var(--filet-doux)', largeur: 1 }
         : { trait: 'var(--jeton-anneau, var(--encre))', largeur: 1.5 };
@@ -233,12 +235,6 @@ export function Jeton(props: JetonProps) {
 
   const medaillon = (
     <span aria-hidden="true" className="relative mx-auto block shrink-0" style={{ width: m, height: m }}>
-      {estMoi && (
-        <>
-          <span className="absolute border-[1.5px] border-[var(--encre)]" style={{ inset: -7 }} />
-          <span className="absolute border-[0.75px] border-[var(--encre)]" style={{ inset: -4 }} />
-        </>
-      )}
       <svg
         width={m}
         height={m}
@@ -284,9 +280,9 @@ export function Jeton(props: JetonProps) {
           </g>
         )}
         {choisi && (
-          // Les quatre repères de visée, hors de l'anneau (§ 5.1.4, état 2).
+          // Trois repères de visée, hors de l'anneau : le quatrième barrerait le nom.
           <path
-            d={`M${String(r)} ${String(-2.75)}V${String(-8.75)}M${String(r)} ${String(m + 2.75)}V${String(m + 8.75)}M${String(-2.75)} ${String(r)}H${String(-8.75)}M${String(m + 2.75)} ${String(r)}H${String(m + 8.75)}`}
+            d={`M${String(r)} ${String(-2.75)}V${String(-8.75)}M${String(-2.75)} ${String(r)}H${String(-8.75)}M${String(m + 2.75)} ${String(r)}H${String(m + 8.75)}`}
             stroke="var(--encre)"
             strokeWidth={2.4}
           />
@@ -297,7 +293,7 @@ export function Jeton(props: JetonProps) {
         // Le brassard « ×2 » : un trapèze d'encre au bas du disque.
         <span
           data-testid="brassard"
-          className="absolute flex items-center justify-center bg-[var(--encre)] text-[12px] leading-none font-bold text-[var(--sur-encre)] tabular-nums"
+          className="absolute flex items-center justify-center bg-[var(--encre)] text-[14px] leading-none font-bold text-[var(--sur-encre)] tabular-nums"
           style={{
             left: 0.1 * m,
             width: 0.8 * m,
@@ -327,7 +323,7 @@ export function Jeton(props: JetonProps) {
         <Signe dx={-0.4 * m} dy={-0.36 * m}>
           <span
             data-testid={`marque-${String(seat)}`}
-            className="flex items-center gap-px bg-[var(--encre)] px-[2px] text-[12px] leading-4 font-bold text-[var(--sur-encre)] tabular-nums"
+            className="flex items-center gap-px bg-[var(--encre)] px-[2px] text-[14px] leading-[18px] font-bold text-[var(--sur-encre)] tabular-nums"
             style={{ height: m <= 40 ? 16 : 18, minWidth: m <= 40 ? 22 : 26 }}
           >
             <Glyphe nom="marque" taille={10} />
@@ -356,12 +352,15 @@ export function Jeton(props: JetonProps) {
   const ligneNom = (
     <span
       aria-hidden="true"
-      className="mt-[3px] block w-full truncate text-center"
+      data-moi={estMoi ? '' : undefined}
+      // « Vous » : le nom sur un cartouche plein. « Votre choix » : l'anneau
+      // épais et ses repères. Deux signes qui ne se confondent pas.
+      className={`mt-[3px] block max-w-full truncate text-center ${estMoi ? 'jeton-moi px-1.5' : 'w-full'}`}
       style={{
         fontSize: mesures.nom.taille,
         lineHeight: `${String(mesures.nom.ligne)}px`,
         fontWeight: estMoi ? 700 : alive ? 600 : 400,
-        color: alive ? 'var(--encre)' : 'var(--etat-mort-texte)',
+        color: estMoi ? undefined : alive ? 'var(--encre)' : 'var(--etat-mort-texte)',
         textDecorationLine: !alive ? 'line-through' : choisi ? 'underline' : 'none',
         textDecorationThickness: choisi ? '1.5px' : '1px',
         textUnderlineOffset: 3,
@@ -381,11 +380,11 @@ export function Jeton(props: JetonProps) {
         <span
           aria-hidden="true"
           data-testid={absent ? `presence-${String(seat)}` : undefined}
-          className="jeton-statut block w-full truncate text-center text-[12px] tabular-nums"
+          className="jeton-statut block w-full truncate text-center text-[14px] tabular-nums"
           style={{
             lineHeight: `${String(mesures.statut)}px`,
-            color: choisi ? 'var(--encre)' : 'var(--encre-2)',
-            fontWeight: choisi ? 600 : 400,
+            color: choisi || estMoi || isCaptain ? 'var(--encre)' : 'var(--encre-2)',
+            fontWeight: choisi ? 700 : estMoi || isCaptain ? 600 : 400,
           }}
         >
           {statut}

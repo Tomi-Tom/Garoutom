@@ -70,8 +70,6 @@ export function useZonesCommunes(
   options: {
     droite?: ReactNode;
     gauche?: ReactNode;
-    /** Le crieur sur une seule ligne (fil ouvert au tiers : 40 px). */
-    crieurUneLigne?: boolean;
   } = {},
 ): ZonesCommunes {
   const game = useGame();
@@ -90,6 +88,6 @@ export function useZonesCommunes(
       />
     ),
     minuterie: <Minuterie />,
-    crieur: <Narrateur uneLigne={options.crieurUneLigne === true} />,
+    crieur: <Narrateur />,
   };
 }

@@ -173,7 +173,7 @@ describe('<Nuit /> — les rôles optionnels', () => {
 
     // Rien de touché : le principal propose d'épargner la meute.
     expect(within(zone(vue.container, 'barre')).getAllByRole('button').map((bouton) => bouton.getAttribute('aria-label') ?? bouton.textContent)).toEqual([
-      'Gardez le pouce : ma carte',
+      'Maintenir pour voir ma carte',
       'Épargner la meute',
     ]);
     // Son choix clôt l'étape : le libellé armé le dit, « sans retour ».
@@ -231,7 +231,7 @@ describe('<Nuit /> — les rôles optionnels', () => {
     // Elle regarde, elle n'agit pas : la place ne répond pas, la barre est celle du dormeur (N1).
     expect(within(zone(container, 'place')).queryAllByRole('button')).toEqual([]);
     expect(within(zone(container, 'barre')).getAllByRole('button').map((bouton) => bouton.getAttribute('aria-label') ?? bouton.textContent)).toEqual([
-      'Gardez le pouce : ma carte',
+      'Maintenir pour voir ma carte',
       'Fermer les yeux',
     ]);
 

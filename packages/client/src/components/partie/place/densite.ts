@@ -14,8 +14,8 @@
  * place, fil ouvert au tiers, que 315 px rembourrage compris : les rangées
  * de D4 se serrent à 3 px et la grille reprend le rembourrage de la zone).
  *
- * Desktop, le cercle autour du pupitre : m 72 (cellule 112 de large) jusqu'à
- * 12 joueurs, m 56 (96) au-delà.
+ * Desktop, le cercle autour du pupitre : m 92 (cellule 140 de large) jusqu'à
+ * 8 joueurs, m 76 (124) jusqu'à 12, m 58 (104) au-delà.
  */
 
 export type Densite = 'D1' | 'D2' | 'D3' | 'D4';
@@ -45,7 +45,7 @@ export const DENSITES: Readonly<Record<Densite, MesuresDensite>> = {
   D1: { colonnes: 3, hauteur: 124, medaillon: 72, ecartX: 8, ecartY: 8, haut: 9, nom: { taille: 15, ligne: 20 }, statut: 16, roleEntier: true },
   D2: { colonnes: 4, hauteur: 104, medaillon: 60, ecartX: 6, ecartY: 8, haut: 6, nom: { taille: 15, ligne: 18 }, statut: 14, roleEntier: true },
   D3: { colonnes: 5, hauteur: 88, medaillon: 48, ecartX: 4, ecartY: 4, haut: 5, nom: { taille: 14, ligne: 16 }, statut: 16, roleEntier: false },
-  D4: { colonnes: 5, hauteur: 76, medaillon: 40, ecartX: 4, ecartY: 3, haut: 2, nom: { taille: 13, ligne: 16 }, statut: 16, roleEntier: false },
+  D4: { colonnes: 5, hauteur: 76, medaillon: 40, ecartX: 4, ecartY: 3, haut: 2, nom: { taille: 14, ligne: 16 }, statut: 16, roleEntier: false },
 };
 
 /** La densité d'une place de `joueurs`, selon la table et l'écran. */
@@ -113,7 +113,19 @@ export function hauteurDeGrille(joueurs: number, densite: Densite): number {
 
 /** Le cercle desktop : la cellule et le médaillon selon la table. */
 export function jetonDuCercle(joueurs: number): { largeur: number; medaillon: number; hauteur: number } {
-  return joueurs <= 12 ? { largeur: 112, medaillon: 72, hauteur: 116 } : { largeur: 96, medaillon: 56, hauteur: 100 };
+  if (joueurs <= 8) return { largeur: 140, medaillon: 92, hauteur: 142 };
+  return joueurs <= 12 ? { largeur: 124, medaillon: 76, hauteur: 126 } : { largeur: 104, medaillon: 58, hauteur: 108 };
+}
+
+/** Les jetons à essayer, du plus grand au plus petit : le premier qui tient autour du pupitre l'emporte. */
+export function jetonsDuCercle(joueurs: number): { largeur: number; medaillon: number; hauteur: number }[] {
+  const voulu = jetonDuCercle(joueurs);
+  return [
+    voulu,
+    ...[jetonDuCercle(12), jetonDuCercle(18), { largeur: 92, medaillon: 52, hauteur: 100 }].filter(
+      (jeton) => jeton.largeur < voulu.largeur,
+    ),
+  ];
 }
 
 /** La zone utile de la place, mobile (SPEC § 7.1). */

@@ -33,9 +33,14 @@ import { useEffect, useState } from 'react';
 
 import textures from '../../../../../docs/design/caprices/textures.svg?raw';
 
-/** Le contenu du premier `<defs>` de textures.svg (la planche de démonstration est laissée). */
+/**
+ * Le contenu du premier `<defs>` de textures.svg (la planche de démonstration
+ * est laissée). Les commentaires s'ôtent d'abord : celui de l'en-tête cite
+ * « <defs> », et le découper là emportait toute la planche — dont sa feuille
+ * de style, qui appelait des polices chez Google.
+ */
 function extraireDefs(source: string): string {
-  const trouve = /<defs>([\s\S]*?)<\/defs>/.exec(source);
+  const trouve = /<defs>([\s\S]*?)<\/defs>/.exec(source.replace(/<!--[\s\S]*?-->/g, ''));
   if (trouve?.[1] === undefined) throw new Error('textures.svg : <defs> introuvable');
   return trouve[1];
 }

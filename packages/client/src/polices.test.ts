@@ -104,7 +104,7 @@ describe('IM Fell jamais dans un bouton, une consigne, un statut', () => {
             createElement(Bouton, { key: 's', variante: 'secondaire' }, 'S’abstenir'),
           ],
         }),
-        createElement(AppuiLong, { libelle: 'Gardez le pouce : ma carte', onDebut: () => {}, onFin: () => {} }),
+        createElement(AppuiLong, { libelle: 'Maintenir pour voir ma carte', onDebut: () => {}, onFin: () => {} }),
         createElement(Pli, { libelle: 'Le registre', icone: 'registre', onOuvrir: () => {} }),
         createElement(Cartouche, { forme: 'mordu', children: 'Loup-garou' }),
       ),

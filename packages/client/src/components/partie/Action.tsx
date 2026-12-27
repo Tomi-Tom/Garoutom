@@ -33,6 +33,8 @@ import { capitale, guillemets } from '../../lib/francais.js';
 import { useGame, useNoms, useSkinId, useVoix } from '../../lib/partie.js';
 import { peauDuSkin, type CleLegendeEcran } from '../../skins/registre.js';
 import { dire, listeDeNoms } from './Narrateur.js';
+import { libelleArme } from './nuit/commun.js';
+import { EtatDuMoment, TexteEntier } from './TexteEntier.js';
 import { MaCarte } from './MaCarte.js';
 import { useEstTelephone } from '../useEstTelephone.js';
 
@@ -108,18 +110,18 @@ export interface ZonesAction {
 /** La consigne du rôle (`--t-jeu`, trois lignes au plus). */
 function Consigne({ children }: { children: ReactNode }) {
   return (
-    <p data-testid="consigne" className="t-jeu m-0 line-clamp-3 w-full max-[359px]:line-clamp-2 lg:line-clamp-none">
+    <TexteEntier data-testid="consigne" corps={20} className="t-jeu m-0">
       {children}
-    </p>
+    </TexteEntier>
   );
 }
 
-/** La légende du graveur, à la place de la consigne chez qui n'a rien à faire. */
-export function LegendeDuGraveur({ texte }: { texte: string }) {
+/** Chez qui n'a rien à faire : ce qui se passe, en toutes lettres, puis la légende du graveur. */
+export function LegendeDuGraveur({ texte, etat }: { texte: string; etat: string }) {
   return (
-    <p data-testid="consigne" data-legende="" className="t-legende m-0 line-clamp-2 w-full text-center text-[var(--encre-narrateur)]">
-      {guillemets(texte)}
-    </p>
+    <TexteEntier data-testid="consigne" className="t-jeu m-0 text-center">
+      <EtatDuMoment etat={etat} legende={guillemets(texte)} />
+    </TexteEntier>
   );
 }
 
@@ -127,7 +129,7 @@ export function LegendeDuGraveur({ texte }: { texte: string }) {
 function Resume({ gauche, droite }: { gauche?: ReactNode; droite?: ReactNode }) {
   return (
     <div data-testid="resume" className="flex h-full items-center justify-between gap-3 text-[16px] leading-6 whitespace-nowrap">
-      <span className="min-w-0 truncate">{gauche}</span>
+      <span className="resume-texte min-w-0 truncate">{gauche}</span>
       {droite}
     </div>
   );
@@ -186,7 +188,16 @@ export function useActionDuJour({ choix, onChoix, selection = [], onSelection }:
   if (game === null) return null;
 
   const compte = <Compte game={game} />;
-  const legende = (cle: CleLegendeEcran) => <LegendeDuGraveur texte={voix.legendeEcran(cle)} />;
+  const enScene = game.phase === 'chasseur' || game.phase === 'succession' || game.phase === 'bouc';
+  // Ce qui se passe pour qui n'a rien à faire maintenant.
+  const attente = enScene
+    ? capitale(peau.narrateur.phases[game.phase as 'chasseur' | 'succession' | 'bouc'])
+    : game.phase === 'election'
+      ? 'Le village élit son capitaine.'
+      : 'Le village débat et vote.';
+  const legende = (cle: CleLegendeEcran, etat: string = attente) => (
+    <LegendeDuGraveur texte={voix.legendeEcran(cle)} etat={etat} />
+  );
   const cleDuMoment: CleLegendeEcran =
     game.phase === 'chasseur'
       ? 'chasseurAttente'
@@ -232,7 +243,7 @@ export function useActionDuJour({ choix, onChoix, selection = [], onSelection }:
     if (!moi.alive) {
       const jourDeVote = game.phase === 'jour' || game.phase === 'election';
       return {
-        consigne: legende('mort'),
+        consigne: legende('mort', enScene ? attente : 'Vous n’êtes plus en jeu : regardez, sans rien dire.'),
         resume: <Resume gauche={jourDeVote ? <span className="t-statut">Les morts ne votent pas.</span> : null} droite={compte} />,
         barre: <BarreMaCarte />,
       };
@@ -243,7 +254,11 @@ export function useActionDuJour({ choix, onChoix, selection = [], onSelection }:
       const nonDesigne = !gracie && game.votants !== null && !game.votants.includes(moi.seat);
       if (gracie || nonDesigne) {
         return {
-          consigne: gracie ? <LegendeDuGraveur texte={voix.legendeRole('idiot')} /> : legende('boucDernierMot'),
+          consigne: gracie ? (
+            <LegendeDuGraveur texte={voix.legendeRole('idiot')} etat="Vous ne votez plus : le village décide." />
+          ) : (
+            legende('boucDernierMot', 'Vous ne votez pas aujourd’hui : le village décide.')
+          ),
           resume: (
             <Resume
               gauche={
@@ -284,12 +299,12 @@ export function useActionDuJour({ choix, onChoix, selection = [], onSelection }:
           {tel ? 'Voix : ' : 'Votre voix : '}
           <b className="font-semibold">{nom(montre)}</b>
           {!tel && (
-            <span className="text-[12px] text-[var(--encre-2)]">{enAttente ? ' · à confirmer' : ' · modifiable'}</span>
+            <span className="mention-pupitre text-[14px] text-[var(--encre-2)]">{enAttente ? ' · à confirmer' : ' · modifiable'}</span>
           )}
         </>
       ) : abstenu ? (
         <>
-          Vous vous abstenez.{!tel && <span className="text-[12px] text-[var(--encre-2)]"> · modifiable</span>}
+          Vous vous abstenez.{!tel && <span className="mention-pupitre text-[14px] text-[var(--encre-2)]"> · modifiable</span>}
         </>
       ) : (
         <span className="t-statut">{tel ? 'Touchez un jeton.' : 'Touchez un jeton pour choisir.'}</span>
@@ -365,7 +380,7 @@ export function useActionDuJour({ choix, onChoix, selection = [], onSelection }:
           <Bouton
             variante="secondaire"
             disabled={envoi}
-            arme={{ libelle: 'Confirmer — sans retour : tirer en l’air', onConfirmer: () => void envoyer({ type: 'tirer', target: null }) }}
+            arme={{ libelle: libelleArme('tirer en l’air', false), onConfirmer: () => void envoyer({ type: 'tirer', target: null }) }}
           >
             Tirer en l’air
           </Bouton>
@@ -378,7 +393,7 @@ export function useActionDuJour({ choix, onChoix, selection = [], onSelection }:
               cible === null
                 ? undefined
                 : {
-                    libelle: `Confirmer — sans retour : tirer sur ${nom(cible)}`,
+                    libelle: libelleArme(`tirer sur ${nom(cible)}`, false),
                     onConfirmer: () => void envoyer({ type: 'tirer', target: cible }),
                   }
             }
@@ -421,7 +436,7 @@ export function useActionDuJour({ choix, onChoix, selection = [], onSelection }:
               cible === null
                 ? undefined
                 : {
-                    libelle: `Confirmer — sans retour : transmettre le brassard à ${nom(cible)}`,
+                    libelle: libelleArme(`transmettre le brassard à ${nom(cible)}`, false),
                     onConfirmer: () => void envoyer({ type: 'successeur', target: cible }),
                   }
             }
@@ -469,7 +484,7 @@ export function useActionDuJour({ choix, onChoix, selection = [], onSelection }:
               n === 0
                 ? undefined
                 : {
-                    libelle: `Confirmer — sans retour : désigner ${quoi}`,
+                    libelle: libelleArme(`désigner ${quoi}`, false),
                     onConfirmer: () => void envoyer({ type: 'designerVotants', seats: [...designes] }),
                   }
             }

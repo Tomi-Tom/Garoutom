@@ -54,6 +54,7 @@ import { Interrupteur } from '../components/Interrupteur.js';
 import { FeuilleBasse } from '../components/partie/fil/FeuilleBasse.js';
 import { BoutonReglages } from '../components/Reglages.js';
 import { BoutonRegles } from '../components/Regles.js';
+import { useEstTelephone } from '../components/useEstTelephone.js';
 import { useEstLarge } from '../components/useEstLarge.js';
 import { lancerPartie, quitterTable, reglerOptions } from '../lib/actions.js';
 import { ARCADE_ID } from '../lib/identity.js';
@@ -200,16 +201,36 @@ export function Salon({ room }: { room: RoomView }) {
 
   // Le lien d'invitation : l'adresse de la page, sans ce qui la suit, plus le
   // code. L'accueil lit `?table=` et remplit le code d'avance.
-  const copierLien = async () => {
+  const lienInvitation = (): string => {
     const lien = new URL(window.location.href);
     lien.search = '';
     lien.hash = '';
     lien.searchParams.set('table', room.code);
+    return lien.toString();
+  };
+  const copierLien = async () => {
     try {
-      await navigator.clipboard.writeText(lien.toString());
+      await navigator.clipboard.writeText(lienInvitation());
       pushNotice('Lien d’invitation copié — il ouvre l’accueil avec le code déjà rempli');
     } catch {
-      pushNotice(`Partagez ce lien : ${lien.toString()}`);
+      pushNotice(`Partagez ce lien : ${lienInvitation()}`);
+    }
+  };
+
+  // Au téléphone, « Inviter » ouvre le partage du système (messages, discussion
+  // de groupe) ; s'il n'existe pas, le lien est copié.
+  const telephone = useEstTelephone() && !large;
+  const inviter = async () => {
+    if (typeof navigator.share !== 'function') return copierLien();
+    try {
+      await navigator.share({
+        title: 'Garoutom',
+        text: `Rejoignez ma table de Garoutom : ${room.code}`,
+        url: lienInvitation(),
+      });
+    } catch (erreur) {
+      // Refermer la feuille de partage n'est pas un échec.
+      if (!(erreur instanceof Error && erreur.name === 'AbortError')) await copierLien();
     }
   };
 
@@ -277,6 +298,7 @@ export function Salon({ room }: { room: RoomView }) {
       voix={voix}
       onCopierCode={() => void copierCode()}
       onCopierLien={() => void copierLien()}
+      onInviter={telephone ? () => void inviter() : null}
       avertissement={hote && !large && manque > 0 ? raisonLancement : null}
     />
   );
@@ -327,9 +349,16 @@ export function Salon({ room }: { room: RoomView }) {
     } else if (etape === 'table') {
       barre = (
         <BarrePouce raison={manque > 0 ? raisonCourte : undefined}>
-          <Bouton variante="primaire" disabled={!assezDeMonde} onClick={() => setEtape(SUIVANT.table)}>
-            Suivant : la donne
-          </Bouton>
+          {telephone && !assezDeMonde ? (
+            // Il manque du monde : ce qu'on peut faire maintenant, c'est inviter.
+            <Bouton variante="primaire" onClick={() => void inviter()}>
+              Inviter
+            </Bouton>
+          ) : (
+            <Bouton variante="primaire" disabled={!assezDeMonde} onClick={() => setEtape(SUIVANT.table)}>
+              Suivant : la donne
+            </Bouton>
+          )}
         </BarrePouce>
       );
     } else if (etape === 'donne') {
@@ -596,6 +625,7 @@ function PanneauTable({
   voix,
   onCopierCode,
   onCopierLien,
+  onInviter,
   avertissement,
 }: {
   room: RoomView;
@@ -611,6 +641,8 @@ function PanneauTable({
   voix: Voix;
   onCopierCode: () => void;
   onCopierLien: () => void;
+  /** Au téléphone : un seul geste, le partage du système. */
+  onInviter: (() => void) | null;
   avertissement: ReactNode;
 }) {
   const legende = voix.legendeEcran('salon');
@@ -657,15 +689,21 @@ function PanneauTable({
           {room.code}
         </p>
       </div>
-      {!cercle && <p className="t-legende m-0">{guillemets(legende)}</p>}
+      {!cercle && onInviter === null && <p className="t-legende m-0">{guillemets(legende)}</p>}
 
-      <div className="flex flex-wrap gap-2">
+      <div className={onInviter === null ? 'flex flex-wrap gap-2' : 'grid grid-cols-2 gap-2'}>
         <Bouton variante="secondaire" style={{ minHeight: 44 }} onClick={onCopierCode}>
           Copier le code
         </Bouton>
-        <Bouton variante="secondaire" style={{ minHeight: 44 }} onClick={onCopierLien}>
-          Copier le lien d’invitation
-        </Bouton>
+        {onInviter === null ? (
+          <Bouton variante="secondaire" style={{ minHeight: 44 }} onClick={onCopierLien}>
+            Copier le lien d’invitation
+          </Bouton>
+        ) : (
+          <Bouton variante="secondaire" style={{ minHeight: 44 }} onClick={onInviter}>
+            Inviter
+          </Bouton>
+        )}
       </div>
 
       <div className="flex flex-col gap-2">
@@ -910,7 +948,6 @@ function Jeton({
   const S = m + 16;
   const disque = m - 8;
   const buste = 0.75 * m;
-  const cadre = m + 14;
 
   return (
     <li
@@ -920,25 +957,6 @@ function Jeton({
       data-moi={estMoi ? '' : undefined}
     >
       <span aria-hidden="true" className="relative block" style={{ width: S, height: S, margin: '-4px 0' }}>
-        {estMoi && (
-          <>
-            {/* Le cadre « moi » : deux filets, 1,5 puis 0,75, à 2 px d'écart. */}
-            <span
-              className="absolute block"
-              style={{ left: (S - cadre) / 2, top: (S - cadre) / 2, width: cadre, height: cadre, border: '1.5px solid var(--encre)' }}
-            />
-            <span
-              className="absolute block"
-              style={{
-                left: (S - cadre) / 2 + 2.75,
-                top: (S - cadre) / 2 + 2.75,
-                width: cadre - 5.5,
-                height: cadre - 5.5,
-                border: '0.75px solid var(--encre)',
-              }}
-            />
-          </>
-        )}
         <span
           className="absolute block rounded-full"
           style={{ left: 8, top: 8, width: m, height: m, border: '1.5px solid var(--encre)', background: 'var(--surface)' }}
@@ -980,7 +998,8 @@ function Jeton({
       <span
         // Le nom entier : à la ligne plutôt que tronqué (deux lignes au plus —
         // au-delà, ce qui ne tient pas s'efface en points de suspension).
-        className="line-clamp-2 w-full text-center"
+        // « Vous » : le nom sur un cartouche plein, comme sur la place.
+        className={`line-clamp-2 max-w-full text-center ${estMoi ? 'jeton-moi px-1.5' : 'w-full'}`}
         data-nom=""
         style={{
           overflowWrap: 'anywhere',
@@ -1229,7 +1248,7 @@ function Composition({
                 >
                   {nomSuggestion !== undefined && <span className="t-rubrique">{nomSuggestion.nom}</span>}
                   {nomSuggestion !== undefined && <span className="t-statut">{nomSuggestion.note}</span>}
-                  <span className="text-[13px] leading-4">{phraseComposition(voix, suggestion.loups, suggestion.roles)}</span>
+                  <span className="text-[14px] leading-[18px]">{phraseComposition(voix, suggestion.loups, suggestion.roles)}</span>
                 </button>
               );
             })}
@@ -1355,7 +1374,7 @@ function CarteAcocher({
       }}
     >
       <SymboleRole role={role} taille={24} decoratif />
-      <span className="block text-[13px] leading-4 font-semibold" style={{ hyphens: 'auto', WebkitHyphens: 'auto', overflowWrap: 'anywhere' }}>
+      <span className="block text-[14px] leading-[18px] font-semibold" style={{ hyphens: 'auto', WebkitHyphens: 'auto', overflowWrap: 'anywhere' }}>
         {capitale(voix.nomRole(role))}
       </span>
       {optionnel ? <span className="t-statut" style={{ color: retenu ? 'var(--action-texte)' : undefined }}>optionnel</span> : null}
@@ -1377,7 +1396,7 @@ function CarteVillage({ nombre, options, voix }: { nombre: number; options: Game
       data-carte-village=""
     >
       <SymboleRole role="villageois" taille={24} decoratif />
-      <span className="block text-[13px] leading-4 font-semibold" style={{ hyphens: 'auto', WebkitHyphens: 'auto', overflowWrap: 'anywhere' }}>
+      <span className="block text-[14px] leading-[18px] font-semibold" style={{ hyphens: 'auto', WebkitHyphens: 'auto', overflowWrap: 'anywhere' }}>
         {voix.nomRole('villageois')}
       </span>
       <span className="t-statut">× {simples}, le reste</span>

@@ -58,7 +58,7 @@ export function EcranJour() {
   }, [phase, jour]);
 
   const ouvert: FilOuvert = grand ? 'ferme' : fil;
-  const zones = useZonesCommunes({ crieurUneLigne: ouvert === 'tiers' });
+  const zones = useZonesCommunes();
   const action = useActionDuJour({ choix, onChoix: setChoix, selection, onSelection: setSelection });
   // Le résumé épinglé en tête du fil (plein écran, colonne) : un second exemplaire, à ses propres identifiants.
   const epingle = useActionDuJour({ choix, onChoix: setChoix, selection, onSelection: setSelection });

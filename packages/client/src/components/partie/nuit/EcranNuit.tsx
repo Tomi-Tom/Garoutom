@@ -16,7 +16,7 @@
  * sur grand écran, le fil vit dans la colonne droite, ouverte pour tous.
  *
  * La **barre au pouce** a, chez tous, exactement deux boutons de même
- * gabarit (arbitrage du chef) : à gauche l'appui long « Gardez le pouce : ma
+ * gabarit (arbitrage du chef) : à gauche l'appui long « Maintenir pour voir ma
  * carte » (`<MaCarte declencheur="barre"/>`), à droite l'action principale —
  * « Dévorer Fanny », « Ne viser personne », « Choisissez un vivant », ou chez
  * qui n'a rien à jouer « Fermer les yeux ». Qui agit et qui dort ne se

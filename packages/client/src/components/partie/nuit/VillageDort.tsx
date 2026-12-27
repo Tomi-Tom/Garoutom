@@ -31,6 +31,7 @@
 import type { GameView } from '@garoutom/engine';
 import type { ReactNode } from 'react';
 
+import { accord, capitale } from '../../../lib/francais.js';
 import { useGame, useNoms, useVoix } from '../../../lib/partie.js';
 import { Glyphe } from '../../habit/glyphes.js';
 import { Icone } from '../../habit/Icone.js';
@@ -116,6 +117,14 @@ function VillageQuiDort({ game }: { game: GameView }) {
       consigne={
         <Consigne
           titre={peau.narrateur.phases.nuit[etape]}
+          etat={`${mort ? 'Vous n’êtes plus en jeu.' : 'Vous dormez.'} ${
+            etape === 'principale'
+              ? `${capitale(peau.camps.loups)} ${accord(peau.camps.loups, 'choisit', 'choisissent')} sa proie.`.replace(
+                  'choisissent sa',
+                  'choisissent leur',
+                )
+              : 'La nuit se poursuit.'
+          }`}
           legende={voix.legendeEcran(mort ? 'mort' : 'nuitDormeur')}
         />
       }

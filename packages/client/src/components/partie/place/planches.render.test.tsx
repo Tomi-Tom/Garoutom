@@ -32,7 +32,6 @@ import {
 
 import { useStore, type EvenementRecu } from '../../../lib/store.js';
 import { Partie } from '../../../screens/Partie.js';
-import { chiffreRomain } from './Aube.js';
 import { DUREE_PLANCHE_MS, planchesArrivees, purger } from './PlanchePassagere.js';
 
 vi.mock('../../../lib/actions.js', async (importOriginal) => ({
@@ -287,13 +286,13 @@ describe('la planche du dépouillement', () => {
 /* ------------------------------------------------------------------ */
 
 describe('la planche d’aube', () => {
-  it('avec des morts : « Aube I », les yeux dans le noir, « Personne ne nous a vus. », la mort criée', () => {
+  it('avec des morts : « Aube 1 », les yeux dans le noir, « Personne ne nous a vus. », la mort criée', () => {
     const { banc } = monterLaNuit();
     const victime = banc.siege('villageois');
     arrive(banc, () => banc.devorer(victime).jusquAuJour());
 
-    const planche = screen.getByRole('dialog', { name: 'Aube I — Personne ne nous a vus.' });
-    expect(within(planche).getByTestId('aube-titre')).toHaveTextContent('Aube I');
+    const planche = screen.getByRole('dialog', { name: 'Aube 1 — Personne ne nous a vus.' });
+    expect(within(planche).getByTestId('aube-titre')).toHaveTextContent('Aube 1');
     expect(planche.querySelector('[data-vignette="yeux"]')).not.toBeNull();
     expect(within(planche).getByTestId('aube-legende')).toHaveTextContent('« Personne ne nous a vus. »');
     const ligne = planche.querySelector('[data-ligne][data-mort]');
@@ -307,7 +306,7 @@ describe('la planche d’aube', () => {
     arrive(banc, () => banc.jusquAuJour());
 
     const planche = screen.getByTestId('aube');
-    expect(planche).toHaveAccessibleName('Aube I — Tous sont là. Personne n’est rassuré.');
+    expect(planche).toHaveAccessibleName('Aube 1 — Tous sont là. Personne n’est rassuré.');
     expect(planche.querySelector('[data-vignette="dormeur"]')).not.toBeNull();
     expect(within(planche).getByTestId('aube-legende')).toHaveTextContent('« Tous sont là. Personne n’est rassuré. »');
     expect(planche).toHaveTextContent('Personne n’est mort cette nuit. Le village se réveille entier.');
@@ -337,7 +336,7 @@ describe('la planche d’aube', () => {
     const victime = banc.siege('villageois');
     arrive(banc, () => banc.devorer(victime).jusquAuJour());
     const planche = screen.getByTestId('aube');
-    expect(within(planche).getByTestId('aube-titre')).toHaveTextContent('Aube I');
+    expect(within(planche).getByTestId('aube-titre')).toHaveTextContent('Aube 1');
     expect(within(planche).getByTestId('aube-legende')).toHaveTextContent('« On ne les a pas entendus venir. »');
     expect(planche).not.toHaveTextContent('La meute');
   });
@@ -347,7 +346,7 @@ describe('la planche d’aube', () => {
     const victime = banc.siege('villageois');
     arrive(banc, () => banc.devorer(victime).jusquAuJour());
     const planche = screen.getByTestId('aube');
-    expect(within(planche).getByTestId('aube-titre')).toHaveTextContent('Aube I');
+    expect(within(planche).getByTestId('aube-titre')).toHaveTextContent('Aube 1');
     expect(within(planche).getByTestId('aube-legende')).toHaveTextContent('« Les balcons n’ont rien vu. »');
     expect(planche).not.toHaveTextContent('La meute');
   });
@@ -357,7 +356,7 @@ describe('la planche d’aube', () => {
     const victime = banc.siege('villageois');
     arrive(banc, () => banc.devorer(victime).jusquAuJour());
     const planche = screen.getByTestId('aube');
-    expect(within(planche).getByTestId('aube-titre')).toHaveTextContent('Aube I');
+    expect(within(planche).getByTestId('aube-titre')).toHaveTextContent('Aube 1');
     expect(within(planche).getByTestId('aube-legende')).toHaveTextContent('« La rue ne dira rien. »');
     expect(planche).not.toHaveTextContent('La meute');
   });
@@ -367,7 +366,7 @@ describe('la planche d’aube', () => {
     const victime = banc.siege('villageois');
     arrive(banc, () => banc.devorer(victime).jusquAuJour());
     const planche = screen.getByTestId('aube');
-    expect(within(planche).getByTestId('aube-titre')).toHaveTextContent('Aube I');
+    expect(within(planche).getByTestId('aube-titre')).toHaveTextContent('Aube 1');
     expect(within(planche).getByTestId('aube-legende')).toHaveTextContent('« La mer ne témoigne pas. »');
     expect(planche).not.toHaveTextContent('La meute');
   });
@@ -377,7 +376,7 @@ describe('la planche d’aube', () => {
     const victime = banc.siege('villageois');
     arrive(banc, () => banc.devorer(victime).jusquAuJour());
     const planche = screen.getByTestId('aube');
-    expect(within(planche).getByTestId('aube-titre')).toHaveTextContent('Aube I');
+    expect(within(planche).getByTestId('aube-titre')).toHaveTextContent('Aube 1');
     expect(within(planche).getByTestId('aube-legende')).toHaveTextContent('« Les cloisons n’ont rien vu. »');
     expect(planche).not.toHaveTextContent('La meute');
   });
@@ -439,7 +438,7 @@ describe('la planche d’aube', () => {
     expect(screen.queryByTestId('aube')).toBeNull();
   });
 
-  it('le deuxième matin : « Aube II »', () => {
+  it('le deuxième matin : « Aube 2 »', () => {
     const { banc } = monterLaNuit();
     arrive(banc, () => banc.jusquAuJour());
     act(() => void vi.advanceTimersByTime(DUREE_PLANCHE_MS));
@@ -448,7 +447,7 @@ describe('la planche d’aube', () => {
     expect(screen.getByTestId('depouillement')).toBeInTheDocument();
     arrive(banc, () => banc.jusquAuJour());
     expect(screen.queryByTestId('depouillement')).toBeNull();
-    expect(screen.getByTestId('aube-titre')).toHaveTextContent('Aube II');
+    expect(screen.getByTestId('aube-titre')).toHaveTextContent('Aube 2');
   });
 });
 
@@ -500,9 +499,5 @@ describe('la file des planches', () => {
     const recu = { ...vote(1, 0), rejoue: true as const };
     expect(planchesArrivees([recu], [recu])).toEqual([]);
     expect(planchesArrivees([vote(2, 0)], [vote(2, 0)]).map((p) => p.genre)).toEqual(['depouillement']);
-  });
-
-  it('les jours en chiffres romains', () => {
-    expect([1, 2, 3, 4, 9, 12, 14, 40].map(chiffreRomain)).toEqual(['I', 'II', 'III', 'IV', 'IX', 'XII', 'XIV', 'XL']);
   });
 });
